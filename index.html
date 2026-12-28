@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Óbolo</title>
+<meta name="description" content="Óbolo é um jogo 3D em primeira pessoa de saque e terror cômico para navegador, em português. Você deve dinheiro a Caronte, compra armas e roupas num porto de monstros e invade academia, vilarejo, ruínas gregas e castelo com vários andares, procurando relíquias escondidas em baús, armários e atrás de quadros, quebrando objetos e fugindo de monstros. Eventos mudam a noite, como a barca indo embora. Visual escuro, com monstros esculpidos em 3D, no estilo de jogos cooperativos de terror. Sozinho ou em grupo de até 4.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700;800&family=Grenze:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/jogo.css">
+</head>
+<body data-tela="carga">
+<canvas id="tela" aria-label="Óbolo, jogo em 3D"></canvas>
+
+<section id="carga"><h1>Óbolo</h1><p>Acendendo as velas…</p></section>
+
+<section id="titulo" hidden>
+  <div class="cartaz">
+    <h1>Óbolo</h1>
+    <p class="lema">Você morreu devendo. O barqueiro cobra a passagem em relíquias, e seu cartão foi recusado.</p>
+    <nav>
+      <button id="tNovo" class="forte" data-foco>Assinar o contrato</button>
+      <button id="tCont" hidden>Continuar a dívida</button>
+      <button id="tGrupo">Jogar em grupo</button>
+      <button id="tRoupa">Provador de roupas</button>
+      <button id="tComo">Como jogar</button>
+      <button id="tAlbum">Álbum</button>
+      <button class="cheia">Tela cheia</button>
+    </nav>
+    <p class="nota">Sozinho ou em grupo de até 4. Use fones, teclado e mouse.</p>
+  </div>
+</section>
+
+<section id="grupo" hidden>
+  <div class="folha">
+    <h1>Jogar em grupo</h1>
+    <div id="gIni">
+      <label for="gNick">Seu apelido</label><input id="gNick" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Devedor" data-foco>
+      <nav><button id="gCria" class="forte">Criar sala</button><button id="gCont" hidden></button></nav>
+      <label for="gCod">Ou entre com o código de um amigo</label>
+      <div class="linha"><input id="gCod" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345"><button id="gEntra">Entrar</button></div>
+    </div>
+    <div id="gAberta" hidden>
+      <label for="gMeu">Código da sua sala</label>
+      <div class="linha"><input id="gMeu" type="text" readonly><button class="copia">Copiar código</button></div>
+      <nav><button id="gVai" class="forte">Ir para o porto</button></nav>
+    </div>
+    <p id="gS" role="status"></p>
+    <nav><button id="gVolta">Voltar</button></nav>
+    <h2>Como chamar os amigos</h2>
+    <ol><li>Clique em “Criar sala” e copie o código que aparece.</li><li>Mande o link do jogo e o código para até 3 amigos.</li><li>Cada um abre o link, clica em “Jogar em grupo”, escreve o código e clica em “Entrar”. Dá para entrar enquanto você está no porto.</li></ol>
+    <p class="nota">Os computadores se ligam direto um no outro, então passe o código só para quem você conhece.</p>
+  </div>
+</section>
+
+<dialog id="como">
+  <h2>Como jogar</h2>
+  <p>Saia da barca, ache relíquias e volte para guardar na arca. Elas estão escondidas: abra baús, armários e gavetas, olhe atrás dos quadros e quebre vasos e caixotes. Cuidado com portas e relíquias falsas. Os lugares podem ter vários andares, e monstro não sobe escada. Não tem tempo para voltar: de tempos em tempos acontece um evento, bom ou ruim. Você tem três noites para juntar a meta. No porto, compre ajuda, armas e peças para a barca.</p>
+  <dl class="teclas">
+    <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>andar</dd></div><div><dt><kbd>Shift</kbd></dt><dd>correr (faz barulho)</dd></div>
+    <div><dt><kbd>C</kbd></dt><dd>agachar (silencioso)</dd></div><div><dt><kbd>E</kbd></dt><dd>usar, ou segurar para pegar</dd></div>
+    <div><dt><kbd>F</kbd></dt><dd>lanterna</dd></div><div><dt><kbd>Q</kbd></dt><dd>gritar</dd></div>
+    <div><dt><kbd>Clique</kbd></dt><dd>atacar com o que está na mão</dd></div><div><dt><kbd>Botão direito</kbd></dt><dd>arremessar o que está na mão</dd></div><div><dt><kbd>G</kbd></dt><dd>soltar o que está na mão</dd></div>
+    <div><dt><kbd>1</kbd> a <kbd>6</kbd></dt><dd>escolher espaço (de novo: volta para a arma)</dd></div><div><dt><kbd>Espaço</kbd></dt><dd>pular</dd></div>
+    <div><dt><kbd>Tab</kbd></dt><dd>abrir o mapa</dd></div><div><dt><kbd>V</kbd></dt><dd>jogar a galinha (loja)</dd></div><div><dt><kbd>T</kbd></dt><dd>chamar o papagaio (loja)</dd></div><div><dt><kbd>Enter</kbd></dt><dd>escrever para o grupo</dd></div>
+  </dl>
+  <h3>Cada monstro obedece a uma regra</h3>
+  <ul id="regras"></ul>
+  <form method="dialog"><button class="forte">Entendi</button></form>
+</dialog>
+
+<dialog id="album"><h2>Álbum do saqueador</h2><p id="aS"></p><div id="aM"></div><div id="aI"></div><form method="dialog"><button class="forte">Fechar</button></form></dialog>
+
+<section id="bencao" hidden><h1></h1><p></p><div id="cartas"></div></section>
+
+<section id="hub" hidden>
+  <header><b id="hNoite"></b><div class="conta"><span class="moeda"></span><strong id="hCart"></strong><div><div class="barra"><i id="hBar"></i></div><small id="hMeta"></small></div></div><ul id="bencaos"></ul></header>
+  <div class="cena"><canvas id="mapa" aria-hidden="true"></canvas><nav id="lugares" aria-label="Destinos"><button data-k="academia">Academia</button><button data-k="vale">Vale</button><button data-k="ilha">Ilha</button><button data-k="castelo">Castelo</button></nav></div>
+  <div class="mesa">
+    <article id="destino"><div class="tit"><div><h2 id="dNome"></h2><p id="dSub"></p></div><button id="zarpar" class="forte" data-foco>Zarpar</button></div><p id="dRis"></p><ul id="dMon"></ul></article>
+    <aside><div class="tit"><h2>O que você leva</h2><button id="voltaP">Voltar às bancas</button></div><ul id="loja"></ul></aside>
+  </div>
+</section>
+
+<section id="hud" hidden>
+  <div id="nomes"></div>
+  <div id="cofre"><span class="moeda"></span><div><strong id="saldo">0</strong> <span id="meta"></span><div class="barra"><i id="metab"></i></div><small id="abordo"></small></div></div>
+  <div id="topo"><div id="vela"><small id="evN">Próximo evento</small><div class="trilho"><div id="cera"><i></i></div></div><b id="hora"></b></div><div id="bussola"><svg viewBox="0 0 20 20" id="agulha" aria-hidden="true"><path d="M10 1 15 17l-5-3.4L5 17Z"/></svg><span id="dist"></span></div></div>
+  <div id="plateia"><span>Plateia</span><div class="barra"><i id="aud"></i></div><small>Encheu, ganhou presente</small></div>
+  <ul id="encs"></ul><canvas id="mapaV" hidden></canvas><div id="cartaV" hidden></div><div id="cartao"></div><div id="sala"></div><div id="bu">BU!</div>
+  <div id="fala" aria-live="polite"><b></b><span></span></div>
+  <div id="revela"></div><div id="pops"></div>
+  <div id="mira"></div><div id="anel" hidden></div><div id="alvo"></div>
+  <div id="corpo">
+    <div class="medida"><span>Vida</span><div class="barra v"><i id="hp"></i></div></div><div class="medida"><span>Fôlego</span><div class="barra a"><i id="ar"></i></div></div><div class="medida" id="sPeso"><span>Peso</span><div class="peso"><div class="barra k"><i id="peso"></i></div><small id="pesoN">0 kg</small></div></div>
+    <div class="sentidos"><div id="sLuz"><span>Luz</span><b></b></div><div id="sBar" data-n="0"><span>Barulho</span><em><i></i><i></i><i></i><i></i><i></i></em><small></small></div></div>
+    <div class="medida" id="sPed" hidden><span>Pedra</span><div class="barra p"><i id="pedra"></i></div></div>
+  </div>
+  <ul id="turma"></ul><ul id="conversa" aria-live="polite"></ul><input id="papo" type="text" maxlength="90" autocomplete="off" placeholder="Escreva e aperte Enter" aria-label="Mensagem para o grupo" hidden><p id="assiste" hidden></p>
+  <div id="cartaEv" hidden></div>
+<div id="medalhaHud" hidden><i></i><span></span></div><div id="vidente" hidden></div><div id="bola"></div><div id="barqueiro" hidden></div><ul id="mochila"></ul><div id="cintura"></div>
+  <div id="dicas" hidden><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</p><p><kbd>Shift</kbd> correr, <kbd>C</kbd> agachar</p><p><kbd>E</kbd> usar, segurar para pegar</p><p><kbd>F</kbd> lanterna</p><p><kbd>Q</kbd> gritar</p><p><kbd>Clique</kbd> atacar, <kbd>Botão direito</kbd> arremessar</p><p><kbd>1</kbd> a <kbd>4</kbd> duas vezes: troca item e arma</p><p><kbd>G</kbd> soltar</p><p><kbd>Tab</kbd> mapa</p></div>
+</section>
+
+<section id="mini" hidden><div class="moldura"><header><b id="miniT"></b><span id="miniA"></span><span id="miniC"></span></header><canvas id="mc"></canvas></div><p id="miniD"></p></section>
+<section id="morte" hidden><h2></h2><p></p></section>
+
+<section id="result" hidden><div class="folha"><h1 id="rT"></h1><p id="rS"></p><ul id="rL"></ul><div class="total"><span class="moeda"></span><strong id="rV">0</strong></div><p id="rF"></p><button id="rGo" class="forte" hidden></button></div></section>
+<section id="over" hidden><canvas id="prancha" aria-hidden="true"></canvas><div class="epitafio"><h1>Contrato encerrado</h1><p id="oS"></p><p id="oR"></p><button id="oGo" class="forte" data-foco>Assinar outro contrato</button><button id="oSai" hidden>Sair do grupo</button></div></section>
+
+<section id="pausa" hidden><div class="folha"><h1>Pausa</h1><button id="pVolta" class="forte">Voltar ao jogo</button>
+  <label for="oSens">Sensibilidade do mouse</label><input id="oSens" type="range" min=".3" max="2.5" step=".05" value="1">
+  <label for="oVol">Volume</label><input id="oVol" type="range" min="0" max="1" step=".05" value=".8">
+  <label for="oRes">Nitidez da imagem</label><select id="oRes"><option value="360">Bem pixelada (mais leve)</option><option value="540">Pixelada</option><option value="720" selected>Normal</option><option value="1080">Nítida (mais pesada)</option></select>
+  <label class="caixa"><input id="oSusto" type="checkbox" checked> Sustos na cara (Zombeteiro)</label>
+  <button class="cheia">Tela cheia</button>
+  <div id="pSala" hidden><span>Código da sala <b id="pCod"></b></span><button class="copia">Copiar código</button></div>
+  <p id="pNota" hidden>No grupo, o jogo continua enquanto você está nesta tela.</p><button id="pSai">Abandonar a noite</button></div></section>
+<div id="aviso" role="status" hidden></div>
+
+<script src="js/three.min.js"></script>
+<div id="provador" hidden></div>
+<script src="js/peerjs.min.js"></script><script src="js/util.js"></script><script src="js/env.js"></script><script src="js/forma.js"></script>
+<script src="js/art.js"></script><script src="js/cast.js"></script><script src="js/modelos.js"></script><script src="js/monstros3d.js"></script><script src="js/props.js"></script><script src="js/level.js"></script><script src="js/andares.js"></script><script src="js/segredos.js"></script><script src="js/gfx.js"></script><script src="js/monsters.js"></script><script src="js/mini.js"></script><script src="js/hub.js"></script><script src="js/ui.js"></script><script src="js/port.js"></script><script src="js/fun.js"></script><script src="js/sala.js"></script><script src="js/rede.js"></script><script src="js/game.js"></script><script src="js/acoes.js"></script><script src="js/armas.js"></script><script src="js/eventos.js"></script>
+<script src="js/vidente.js"></script>
+<script src="js/porao.js"></script><script src="js/portal.js"></script>
+<script src="js/niveis.js"></script>
+<script src="js/roupa.js"></script><script src="js/demonio.js"></script><script src="js/praca.js"></script><script src="js/main.js"></script>
+<div id="dem" hidden><p id="demAviso"></p><div id="demHud"><p id="demTempo"></p><p id="demDica"></p><div class="barra" hidden><i id="demBar"></i></div><p class="ajuda">Mouse olha · WASD voa · Espaço sobe · C desce · Shift arranco · E possuir</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><p id="demTxt"></p></div>
+</body>
+</html>

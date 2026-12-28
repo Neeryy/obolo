@@ -1,0 +1,99 @@
+'use strict';
+
+/* ===== Móveis e cenário ===== b = iluminado, g = brilhante, L = fase ===== */
+const ESTANTE = [0, 1, 2, 3, 4, 5, 6];
+const PROP = {
+  shelf(b, g, L) { const r = L.r, C = ESTANTE; b.peca(b.r2() < .5 ? 'm_estante_a' : 'm_estante_b'); for (let j = 0; j < 5; j++) { let x = -1.34; while (x < 1.25) { const w = r.range(.06, .15); r.range(.32, .48); if (r() < .1) { x += .22; continue; } r.pick(C); r(); x += w + .012; } } L.box(b, 0, .3, 3.1, .75); L.spot(b, .6, 0, 1.25); }, // os sorteios continuam aqui, na mesma ordem, para o resto da fase nascer igual
+  stack(b, g, L) { for (const a of [0, Math.PI]) { b.push(0, 0, 0, a); PROP.shelf(b, g, L); b.pop(); } },
+  desk(b, g, L) { b.peca('m_escrivaninha'); L.flame(b, .6, 1.12, .45, .2); L.box(b, 0, .6, 1.75, .85); L.spot(b, .1, .88, .6); },
+  cauldron(b, g, L) { b.push(0, 0, 1, 0, 0, 0, 2.1); g.push(0, 0, 1, 0, 0, 0, 2.1); ITEMS.caldeirao.draw(b, g); b.pop(); g.pop(); b.peca('m_lenha', 0, 0, 1, 0, 0, 0, 1, { g }); L.lamp(b, 0, 1.5, 1, '#7bff4a', 7, 1); L.circ(b, 0, 1, .62); b.peca('m_prateleira'); const r = L.r; for (let i = 0; i < 7; i++) { const x = -.68 + i * .22, c = r.pick(['#d04a5a', '#4ad0b0', '#d0a04a', '#7a5ad0']); b.peca('m_frasco', x, 1.795, .2, 0, i, 0, 1.05, { g, tintas: {}, k: .9, luz: c }); } L.spot(b, 1.1, 0, .8); },
+  armor(b, g, L) { b.peca('m_armadura'); L.circ(b, 0, .5, .42); },
+  bed(b, g, L) { b.peca('m_cama', 0, 0, 0, 0, 0, 0, 1, { tintas: { pano: L.r.pick(['#7a2a34', '#2f4a6a', '#3f5a3a']) } }); L.box(b, 0, 1.15, 1.35, 2.3); L.spot(b, 0, .66, 1.5); },
+  globe(b, g, L) { b.peca('m_globo'); L.circ(b, 0, .7, .5); L.spot(b, .8, 0, .7); },
+  statue(b, g, L) { b.peca('m_peanha'); b.push(0, .7, .6, 0, 0, 0, 1.8); ITEMS.busto.draw(b, g); b.pop(); L.box(b, 0, .6, .95, .95); L.spot(b, 1, 0, .8); },
+  table(b, g, L) { b.peca('m_mesa'); const r = L.r; for (let i = 0; i < 5; i++) { const x = -2.2 + i * 1.1; for (const s of [-1, 1]) if (r() < .4) b.peca('m_pao', x, .922, s * .44, 0, i * 2.3 + s, 0, 1); } for (const x of [-1.5, 1.5]) { for (const q of [-.2, 0, .2]) L.flame(b, x + q, 1.42, 0, .17); L.lamp(b, x, 1.7, 0, null, 6); } L.box(b, 0, 0, 5.7, 1.5); L.spot(b, 0, .93, .2); L.spot(b, -.7, .93, -.2); L.spot(b, 2.3, .93, 0); },
+  torch(b, g, L) { b.peca('m_tocha'); L.flame(b, 0, 2.6, .28, .55); L.lamp(b, 0, 2.7, .5); },
+  painting(b, g, L, w = 1.1, h = 1.45) { b.peca(w > 1.4 ? 'm_quadro_g' : 'm_quadro'); },
+  banner(b, g, L) { const c = L.r.pick([['#7a2a34', '#d9a032'], ['#2f4a6a', '#c9cfe0'], ['#4a3a6a', '#d9a032']]); b.peca('m_estandarte', 0, 0, 0, 0, 0, 0, 1, { tintas: { pano: c[0], papel: c[1] } }); },
+  window(b, g, L, y = 2.7) { b.peca('m_janela', 0, y, 0, 0, 0, 0, 1, { g, k: .8 / 3, luz: L.B.moon[0] }); L.halo(b, 0, y - .3, .6, 4, L.B.moon[0]); if (L.shafts) L.shafts.add(b, y, 1, 2.2); },
+  pillar(b, g, L, h = 6.4) { b.box(.9, .4, .9, '#4b4656', 0, .2, 0); b.cyl(.3, .36, h - .8, '#6a6478', 0, h / 2, 0, 0, 0, 0, 8); b.box(.9, .4, .9, '#4b4656', 0, h - .2, 0); for (const y of [.5, h - .5]) b.tor(.36, .06, '#5a5568', 0, y, 0, 1.57, 0, 0, TAU, 4, 8); L.circ(b, 0, 0, .45); },
+  // --- vale ---
+  tree(b, g, L, big = 1, far) { const r = L.r; b.open = true; b.eco = true; const tm = b.t; b.t = 'casca'; const C = r.pick(['#2c211e', '#382823', '#30261d']), h = r.range(5, 8.5) * big, lx = r.range(-.8, .8), lz = r.range(-.8, .8); const T = [[0, 0, 0], [lx * .3, h * .3, lz * .2], [lx * .9, h * .62, lz], [lx * .7, h, lz * 1.3]]; b.tube(T, r.range(.3, .46) * big, .06, C, 6); if (!far) for (let i = 0; i < 4; i++) b.limb(0, .25, 0, Math.sin(i * 1.7) * .75, 0, Math.cos(i * 1.7) * .75, .16, .05, C, 4); for (let i = 0; i < 6; i++) { const t = r.range(.35, .95), a = r() * TAU, l = r.range(1, 2.4), y = h * t, x0 = lx * t, z0 = lz * t; const mx = x0 + Math.sin(a) * l * .55, mz = z0 + Math.cos(a) * l * .55; b.tube([[x0, y, z0], [mx, y + l * .2, mz], [mx + Math.sin(a + .7) * l * .5, y + l * .75, mz + Math.cos(a + .7) * l * .5]], .11, .025, C, 4); if (r() < .75) { const q = r.range(.6, 1.15); b.copa(i, q, r.pick(['#8a3f16', '#a8541a', '#6e2a1a', '#7a4a1c']), mx, y + l * .45, mz, 1.25, .85, 1.25); } } b.open = b.eco = false; b.t = tm; },
+  bush(b, g, L) { const r = L.r; for (let i = 0; i < 3; i++) b.copa(i, r.range(.5, .9), r.pick(['#3f3a1e', '#5a3a1c', '#33301c']), r.range(-.9, .9), .35, r.range(-.9, .9), 1.15, 1, 1.15); },
+  tomb(b, g, L) { const r = L.r, k = r.int(0, 2), S = r.pick(['#ffffff', '#dcdce6', '#e8e2d6']); b.push(0, 0, 0, 0, 0, 0); const a = r.range(-.25, .25), c = r.range(-.1, .06), d = r.range(-.1, .1); b.peca('f_lapide' + k, 0, 0, 0, c * .4, a, d, 1, { tintas: { pedra: S } }); b.pop(); L.circ(b, 0, 0, .4); },
+  pumpkins(b, g, L) { const r = L.r; for (let i = 0; i < 4; i++) { const s = r.range(.22, .42), lit = i < 2, x = r.range(-1, 1), z = r.range(-.8, .8); b.push(x, s * .75, z, r.range(-.8, .8)); g.push(x, s * .75, z, r.range(-.8, .8)); g.m.copy(b.m); pumpkin(b, g, 0, 0, 0, s, lit); if (lit && i === 0) { L.lamp(b, 0, .4, s + .4, '#ff8a2a', 5); L.halo(b, 0, .1, s, 2, '#ff8a2a'); } b.pop(); g.pop(); } },
+  lamppost(b, g, L) { b.peca('f_poste'); L.flame(b, .5, 2.8, 0, .3); L.lamp(b, .5, 2.7, 0, null, 12); L.circ(b, 0, 0, .15); },
+  well(b, g, L) { b.peca('f_poco'); L.circ(b, 0, 0, 1); L.spot(b, 1.4, 0, .4); },
+  scarecrow(b, g, L) { b.peca('f_espantalho', 0, 0, 0, 0, 0, 0, 1, { g }); L.circ(b, 0, 0, .2); },
+  cart(b, g, L) { b.peca('pr_carroca', 0, 0, 0, .08, .3, 0); for (let i = 0; i < 14; i++) L.r(); L.circ(b, -.3, 0, 1); L.spot(b, -.2, 1.12, 0); },
+  house(b, g, L, w = 6, d = 6, church = 0, fundo = 0) { // fachada voltada para +z; fundo: casa lá atrás, só com o que se vê de longe
+    const r = L.r, W = r.pick(['#8a7a66', '#7a6a5a', '#6f6a66']), T = '#33211a', h = church ? 5 : r.range(3.2, 4), rh = church ? 4.2 : r.range(3, 4.4); b.push(0, 0, 0, 0, 0, r.range(-.02, .02)); g.push(0, 0, 0); g.m.copy(b.m);
+    const R = r.pick(['#3a2a3a', '#2f2f3f', '#472a24']), lit = r() < .75, X = w / 2 + .5, H = t => h - .2 + rh * Math.pow(t, 1.15), viga = (x0, y0, x1, y1, z, e = .15) => b.box(e, Math.hypot(x1 - x0, y1 - y0), .1, T, (x0 + x1) / 2, (y0 + y1) / 2, z, 0, 0, -Math.atan2(x1 - x0, y1 - y0));
+    b.em('reboco', () => { b.box(w, h, d, W, 0, h / 2, 0); for (const s of [-1, 1]) b.plate([[-w / 2, 0], [w / 2, 0], [0, rh * .96]], .1, W, 0, h - .1, s * d / 2 - .05); if (church) b.box(2.2, 9, 2.2, W, 0, 4.5, d / 2 - 1.2); }); b.em('blocos', () => b.box(w + .12, .5, d + .12, '#5d5856', 0, .25, 0));
+    b.em('madeira', () => { // esqueleto de madeira à mostra
+      for (const x of [-w / 2, -w / 6, w / 6, w / 2]) for (const s of [-1, 1]) b.box(.2, h, .16, T, x, h / 2, s * d / 2); for (const s of [-1, 1]) for (const z of [-d / 2, 0, d / 2]) b.box(.16, h, .2, T, s * w / 2, h / 2, z); for (const y of [.6, h * .7, h]) b.box(w + .16, .16, d + .16, T, 0, y, 0);
+      for (const s of [-1, 1]) { viga(s * (w / 2 - .1), h * .7, s * (w / 6 + .1), h, d / 2 + .02); if (!church) viga(s * w * .3, h, s * .12, h - .1 + rh * .56, d / 2 + .02); viga(s * w / 2, h - .1, 0, h - .1 + rh * .96, d / 2 + .04, .18); } if (!church) { b.box(.15, rh * .9, .1, T, 0, h + rh * .42, d / 2 + .02); b.box(w * .46, .14, .1, T, 0, h + rh * .46, d / 2 + .03); }
+      b.box(.2, .2, d + 1.1, T, 0, H(1) - .02, 0); for (const s of [-1, 1]) for (const z of [-1, 1]) for (let i = 0; i < 2; i++) { const a = i / 2, c = a + .5; viga(s * X * (1 - a), H(a) - .04, s * X * (1 - c), H(c) - .04, z * (d / 2 + .52), .2); }
+    });
+    b.em('telha', () => { for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const x0 = X * (1 - i / 5), x1 = X * (1 - (i + 1) / 5), y0 = H(i / 5), y1 = H((i + 1) / 5), l = Math.hypot(x0 - x1, y1 - y0); b.box(d + 1, l + .1, .12, R, s * (x0 + x1) / 2, (y0 + y1) / 2 + .05, 0, -Math.atan2(x0 - x1, y1 - y0), s * Math.PI / 2); } if (church) { const e = b.eco; b.eco = 1; b.cone(1.9, 5.5, R, 0, 11.6, d / 2 - 1.2, 0, Math.PI / 4, 0, 4); b.eco = e; } });
+    const jan = (x, y, z, a) => { if (fundo || z < d / 2) { b.push(x, y, z, a); g.push(x, y, z, a); g.k = lit ? 1.7 : .12; g.box(.8, .95, .05, '#ff9a3a', 0, 0, .04); b.box(.06, 1, .08, T, 0, 0, .06); b.box(.9, .06, .08, T, 0, 0, .06); b.box(1, .1, .12, T, 0, .5, .06); b.box(1, .08, .16, T, 0, -.5, .07); b.pop(); g.pop(); } else b.peca('pr_janela', x, y, z + .02, 0, a, 0, [1.1, 1.06, 1], { g, k: lit ? 1 : .07 }); };
+    if (fundo) { b.box(1.1, 2.1, .12, '#2a1a14', 0, 1.05, d / 2 + .06); b.box(1.36, .2, .16, T, 0, 2.2, d / 2 + .05); } else b.peca('pr_porta', 0, 0, d / 2 + .02);
+    for (const x of [-w / 3, w / 3]) for (const s of [1, -1]) { jan(x, 1.75, s * d / 2, s > 0 ? 0 : Math.PI); if (lit && s > 0) L.halo(b, x, 1.75, d / 2 + .3, 2.6, '#ff9a3a'); } for (const s of [-1, 1]) for (const z of [-d / 4, d / 4]) jan(s * w / 2, 1.75, z, s * Math.PI / 2); if (lit) L.lamp(b, w / 3, 1.8, d / 2 + 1, '#ff9a3a', 8);
+    if (church) { for (const y of [4.95, 8.95]) b.em('pedra', () => b.box(2.36, .18, 2.36, '#5a5250', 0, y, d / 2 - 1.2)); b.box(.1, 1.2, .1, GOLD, 0, 14.8, d / 2 - 1.2); b.box(.7, .1, .1, GOLD, 0, 14.9, d / 2 - 1.2); b.peca('pr_rosacea', 0, 6.8, d / 2 - .09, 0, 0, 0, 1, { g }); } else b.peca('pr_chamine', w * .3, h + rh * .7, -d * .2);
+    b.pop(); g.pop();
+  },
+  // --- ilha ---
+  column(b, g, L, broken) { const r = L.r, h = broken ? r.range(1, 3) : 5.4, a = r() * 2; if (!broken) b.peca('i_coluna', 0, 0, 0, 0, a * .1, 0); else { const c = r() * 3; b.peca('i_coluna_base'); b.peca('i_coluna_fuste', 0, .32, 0, 0, a, 0, [1, h, 1]); b.peca('i_coluna_topo', 0, h + .32, 0, 0, a, 0); b.peca('i_tambor', 1, .37, .5, 0, 0, 0); } L.circ(b, 0, 0, .52); if (broken) L.circ(b, 1, .5, .5); },
+  victim(b, g, L) { const r = L.r; b.push(0, 0, 0, r() * TAU); b.peca('i_vitima' + r.int(0, 2)); b.pop(); L.circ(b, 0, 0, .42); },
+  brazier(b, g, L) { b.peca('pr_braseiro', 0, 0, 0, 0, 0, 0, 1, { g }); L.flame(b, 0, 1.6, 0, .9, '#3affc0'); L.lamp(b, 0, 1.9, 0, '#3affc8', 13); L.circ(b, 0, 0, .4); },
+  amphoras(b, g, L) { const r = L.r; for (let i = 0; i < 4; i++) { const lay = r() < .3; b.push(r.range(-.8, .8), lay ? .22 : 0, r.range(.4, 1.1), r() * 6, lay ? 1.5 : 0, 0, r.range(.9, 1.3)); ITEMS.anfora.draw(b, g); b.pop(); } L.circ(b, 0, .7, .8); L.spot(b, 1.2, 0, 1); },
+  cypress(b, g, L) { const h = L.r.range(5, 8); b.peca('f_cipreste', 0, 0, 0, 0, h * 7, 0, [1, h * .52, 1], { tintas: { folhas: '#31594b' } }); },
+  rock(b, g, L, s = 1) { const r = L.r, q = r.range(.8, 1.5) * s, c = r.pick(['#5c625e', '#6d7068', '#4d5a58']); b.peca('f_pedra' + (q * 100 & 1), 0, .3 * s, 0, 0, q * 40, 0, [q * r.range(.9, 1.3), q * r.range(.7, 1.5), q * r.range(.9, 1.3)], { tinta: c }); },
+  altar(b, g, L) { b.peca('i_altar'); L.box(b, 0, 0, 2.8, 1.8); L.spot(b, 0, 1.18, 0); L.spot(b, .8, 1.18, .1); L.spot(b, -.8, 1.18, -.1); },
+  wreck(b, g, L) { b.peca('i_naufragio'); for (let i = 0; i < 28; i++) L.r(); L.circ(b, -4, 0, .8); L.circ(b, -2, -.9, .9); L.circ(b, 0, -1.2, .9); L.circ(b, 2, -1.1, .9); L.circ(b, 4, -.4, .8); L.spot(b, 1, 0, .7); L.spot(b, -1.4, 0, .8); L.spot(b, 3, 0, 1); },
+  // --- telas 2D dentro da fase ---
+  arcade(b, g, L) { b.peca('m_fliper', 0, 0, 0, 0, 0, 0, 1, { g, k: .8 }); L.lamp(b, 0, 1.5, 1.6, '#4ae0d8', 6); L.halo(b, 0, 1.5, 1.1, 2.6, '#4ae0d8'); L.box(b, 0, .5, 1.05, .9); },
+  chest(b, g, L) { b.push(0, 0, .6, 0, 0, 0, 1.7); g.push(0, 0, .6, 0, 0, 0, 1.7); ITEMS.bau.draw(b, g); b.pop(); g.pop(); L.box(b, 0, .6, 1.1, .7); },
+  // --- cômodos novos da academia e do castelo ---
+  telescope(b, g, L) { b.peca('m_telescopio'); L.circ(b, 0, 0, .7); L.spot(b, 1.4, 0, .3); },
+  plants(b, g, L) { const r = L.r; b.peca('pr_canteiro'); for (let i = 0; i < 6; i++) { const x = -1.1 + i * .44, h = r.range(.3, .9), C = r.pick(['#3f6a3a', '#5a7a34', '#2f5a48']); b.push(x, .7, .4); b.pushS(.62 + h * .3, h * 1.12, .4); b.peca('pr_planta', 0, 0, 0, 0, i * 2.1, 0, 1, { tinta: new THREE.Color(C).multiplyScalar(1.7) }); b.pop(); b.pop(); if (r() < .45) { const c = r.pick(['#ff7ad0', '#7affd0', '#ffd05a']); b.limb(x, .7, .4, x, .78 + h * .7, .45, .009, .007, C, 5); b.peca('pr_flor', x, .78 + h * .7, .45, .35, i, 0, 1.25, { g, tinta: c }); } } L.box(b, 0, .5, 2.9, .9); L.spot(b, r.range(-1, 1), 0, 1.4); },
+  shrooms(b, g, L) { const r = L.r; for (let i = 0; i < 7; i++) { const x = r.range(-1, 1), z = r.range(-.8, .9), h = r.range(.12, .5); b.peca('m_cogumelo', x, 0, z, (i % 3 - 1) * .1, i * 1.7, (i % 2 - .5) * .16, [h * 1.15, h, h * 1.15], { g, k: .42, luz: '#58d8b8' }); } L.halo(b, 0, .3, 0, 2.6, '#58d8b8'); L.lamp(b, 0, .7, 0, '#58d8b8', 5, 1); },
+  trophies(b, g, L) { b.peca('m_vitrine'); for (let j = 0; j < 3; j++) { const y = .5 + j * .85; for (let i = 0; i < 4; i++) { b.push(-1 + i * .66, y + .05, .3, L.r() * 6, 0, 0, L.r.range(1.1, 1.6)); (L.r.pick([ITEMS.calice, ITEMS.elmo, ITEMS.calice, ITEMS.gancho])).draw(b, g); b.pop(); } } L.box(b, 0, .3, 2.9, .7); L.spot(b, 0, 0, 1.2); },
+  fireplace(b, g, L) { b.peca('m_lareira', 0, 0, 0, 0, 0, 0, 1, { g }); L.flame(b, 0, .75, .4, 1.2); L.flame(b, -.35, .55, .45, .8); L.flame(b, .35, .55, .45, .8); L.lamp(b, 0, 1, 1.2, '#ff8a3a', 14); L.box(b, 0, .4, 2.9, .9); b.push(.8, 2.125, .5, .2, 0, 0, 1.2); ITEMS.relogio.draw(b, g); b.pop(); L.spot(b, 1.3, 0, 1.5); },
+  kitchen(b, g, L) { b.peca('m_cozinha'); for (let i = 0; i < 5; i++) L.r(); L.box(b, 0, .5, 2.9, 1); L.spot(b, .8, .97, .5); },
+  candelabra(b, g, L) { b.peca('m_candelabro'); for (const x of [-.32, 0, .32]) L.flame(b, x, 1.94, 0, .24); L.lamp(b, 0, 2.1, 0, null, 8); L.circ(b, 0, 0, .25); },
+  rug(b, g, L, w, d, c = '#7a2230') { // faixas lado a lado, sem uma por baixo da outra: tapete grande pinta a tela uma vez só
+    const O = '#c9982f', f = (x0, z0, x1, z1, C) => b.geo(new THREE.PlaneGeometry(x1 - x0, z1 - z0), C, (x0 + x1) / 2, .024, (z0 + z1) / 2, -Math.PI / 2), W = w / 2, D = d / 2, aro = (e, i, C) => { for (const q of [-1, 1]) { f(-W + e, q < 0 ? -D + e : D - i, W - e, q < 0 ? -D + i : D - e, C); f(q < 0 ? -W + e : W - i, -D + i, q < 0 ? -W + i : W - e, D - i, C); } };
+    b.em('pano', () => { for (const q of [-1, 1]) { b.box(w, .024, .15, c, 0, .012, q * (D - .075)); b.box(.15, .024, d - .3, c, q * (W - .075), .012, 0); } aro(.15, .21, O); aro(.21, .31, c); aro(.31, .335, O); f(-W + .335, -D + .335, W - .335, D - .335, new THREE.Color(c).multiplyScalar(.62)); }); for (let i = 0; i < Math.floor(d / 1.4); i++) b.peca('m_florao', 0, .029, -d / 2 + 1 + i * 1.4); for (const s of [-1, 1]) for (let i = 0, n = Math.max(1, Math.round(w)); i < n; i++) b.peca('m_franja', s * (-w / 2 + (i + .5) * w / n), 0, s * d / 2, 0, s < 0 ? Math.PI : 0, 0, [w / n, 1, 1]); },
+  web(b, g, L, h) { b.peca('m_teia', 0, h, 0, 0, 0, 0, 1); },
+  crates(b, g, L) { const r = L.r; for (const [x, y, z, s] of [[-.5, 0, .5, .8], [.45, 0, .6, .9], [-.1, .8, .5, .65]]) b.peca('o_caixote', x, y, z, 0, r.range(-.3, .3), 0, s / .56); L.box(b, 0, .55, 1.9, 1); L.spot(b, 1.3, 0, .8); },
+  barrels(b, g, L) { const r = L.r; for (const [x, z, y] of [[-.6, .5, 0], [.15, .5, 0], [.9, .55, 0], [-.2, .5, .9]]) b.peca('o_barril', x, y, z, 0, r() * 6, 0, [1.26, 1.387, 1.26]); L.box(b, .15, .5, 2.2, .85); L.spot(b, 1.6, 0, 1); },
+  coffin(b, g, L) { b.peca('m_sarcofago'); b.push(0, 0, 1.3, L.r.range(-.05, .05)); const x = L.r.range(0, .35), a = L.r.range(0, .18); b.peca('m_tampa', x, .915, 0, 0, a, 0); b.pop(); L.box(b, 0, 1.3, 1.2, 2.5); L.spot(b, 1.1, 0, 1.4); },
+  organ(b, g, L) { b.peca('m_orgao'); L.box(b, 0, .6, 4.1, 1.2); L.flame(b, -1.8, 1.5, 1.1, .3); L.flame(b, 1.8, 1.5, 1.1, .3); L.lamp(b, 0, 2, 1.8, '#ff7a48', 10); },
+  fountain(b, g, L) { b.peca('m_chafariz'); b.peca('m_chafariz_agua', 0, 0, 0, 0, 0, 0, 1, { g, k: .34, luz: L.B.water[1] }); L.circ(b, 0, 0, 1.65); L.spot(b, 2.1, 0, .6); },
+  mirror(b, g, L) { b.peca('m_espelho'); g.k = .42; g.box(1.2, 2.35, .02, '#8fb0c8', 0, 1.52, .1); L.box(b, 0, .15, 1.5, .4); },
+  winerack(b, g, L) { b.peca('m_adega'); for (let i = 0; i < 35; i++) if (L.r() < .75) L.r(); L.box(b, 0, .25, 2.8, .6); L.spot(b, .4, 0, 1.2); },
+  throne(b, g, L) { b.peca('m_trono', 0, 0, 0, 0, 0, 0, 1, { g }); L.box(b, 0, .7, 1.6, 1.4); },
+  cage(b, g, L) { b.peca('m_jaula'); b.push(.2, .2, .55, .5, 0, 0, 1.1); skull(b, g, 0, 0, 0, 1); b.pop(); L.box(b, 0, .8, 2.5, 1.5); L.spot(b, 0, 0, 2.2); },
+  gargoyle(b, g, L) { b.peca('m_gargula', 0, 0, 0, 0, 0, 0, 1, { g }); L.box(b, 0, .6, 1, 1); L.spot(b, 1.1, 0, .9); },
+  snow(b, g, L) { const r = L.r; for (let i = 0; i < 3; i++) { const q = r.range(.5, 1.1); b.peca('f_neve', r.range(-1, 1), 0, r.range(-.8, .8), 0, q * 30, 0, [q * 1.4, q * .8, q * 1.2], { tinta: i % 2 ? '#c9d6ea' : '#b4c4dc' }); } },
+  pine(b, g, L) { const h = L.r.range(4, 7); b.em('casca', () => b.cyl(.14, .2, 1.4, '#33241e', 0, .65, 0, 0, 0, 0, 7)); b.peca('f_pinheiro', 0, .85, 0, 0, h * 9, 0, [3.6, h * .98, 3.6]); L.circ(b, 0, 0, .3); },
+  // --- vilarejo ---
+  pew(b, g, L) { b.peca('pr_banco'); L.box(b, 0, .05, 2.7, .6); },
+  godaltar(b, g, L) { b.peca('i_altar_igreja', 0, 0, 0, 0, 0, 0, 1, { g }); for (const x of [-.9, .9]) L.flame(b, x, 1.6, .6, .3); L.lamp(b, 0, 2, 1.4, '#ff8a6a', 9); L.box(b, 0, .7, 2.6, 1.1); L.spot(b, .3, 1.09, .7); },
+  windmill(b, g, L) { b.peca('f_moinho', 0, 0, 0, 0, 0, 0, 1, { g }); L.halo(b, 0, 3.8, 2, 2.6, '#ff9a3a'); L.lamp(b, .9, 2, 2.6, '#ff9a3a', 9); L.circ(b, 0, 0, 2.15); const p = b.at(0, 6.6, 2.1); L.spin = L.spin || []; L.spin.push({ x: p.x, y: p.y, z: p.z }); L.spot(b, 2, 0, 2); L.spot(b, -2, 0, 1.8); },
+  hay(b, g, L) { b.peca('f_feno'); L.circ(b, 0, .7, .75); L.spot(b, 1, 0, .8); },
+  fence(b, g, L, n = 3) { const A = []; for (let i = 0; i <= n; i++) A.push(L.r.range(-.1, .1)); L.r(); L.r(); for (let i = 0; i <= n; i++) b.peca(i < n ? 'f_cerca' : 'f_mourao', (i - n / 2) * 1.1, 0, 0, 0, 0, A[i] * .5); L.box(b, 0, 0, n * 1.1, .2); },
+  tent(b, g, L) { b.peca('f_barraca', 0, 0, 0, 0, 0, 0, 1, { tintas: { pano: L.r.pick(['#8a4636', '#5a6c7e', '#7c6c48']) } }); L.box(b, 0, -.9, 2.2, .6); L.spot(b, 0, 0, .1); },
+  bonfire(b, g, L) { b.peca('f_fogueira', 0, 0, 0, 0, 0, 0, 1, { g }); L.flame(b, 0, .9, 0, 1.5); L.flame(b, .2, .6, .1, .9); L.lamp(b, 0, 1.2, 0, '#ff8a3a', 16); L.circ(b, 0, 0, .8); },
+  // --- ilha ---
+  colossus(b, g, L) { b.peca('i_colosso'); for (let i = 0; i < 15; i++) L.r(); L.circ(b, 0, 0, 2); L.spot(b, 2.6, 0, 1); L.spot(b, -2.4, 0, 1.4); },
+  pool(b, g, L, w, d) { g.k = .42; g.box(w, .02, d, '#3ae0d0', 0, -.12, 0); L.lamp(b, 0, .8, 0, '#4ae8d8', 12, 1); for (let i = 0; i < 5; i++) L.halo(b, L.r.range(-w / 2, w / 2), .3, L.r.range(-d / 2, d / 2), 2.4, '#4ae8d8'); },
+  pedestal(b, g, L) { b.peca('i_pedestal'); L.circ(b, 0, 0, .42); L.spot(b, 0, 1.07, 0); },
+  gold(b, g, L) { const r = L.r, D = PECAS.d.moedinha.b; b.peca('tesouro'); for (let i = 0; i < 70; i++) { const a = r() * TAU, q = Math.sqrt(r()) * 1.3, M = g.m.clone().multiply(mtx(Math.sin(a) * q, .42 * (1 - q * q / 1.9) + .03, Math.cos(a) * q * .85, r.range(-.5, .5) + 1.57, 0, r.range(-.5, .5), 1.45)); if (i % 2) g.cola(D, M, { k: i % 5 ? .42 : .7 }); } L.circ(b, 0, 0, 1.1); L.lamp(b, 0, 1.4, 0, '#ffc23d', 9, 1); },
+  // --- porto ---
+  stall(b, g, L, c1, c2, W = 5.2) { b.peca('pr_banca'); b.peca('pr_toldo_a', 0, 0, 0, 0, 0, 0, 1, { tinta: c2 }); b.peca('pr_toldo_b', 0, 0, 0, 0, 0, 0, 1, { tinta: c1 }); for (const s of [-1, 1]) { L.flame(b, s * W * .44, 2.5, 1.2, .3); L.halo(b, s * W * .44, 2.45, 1.2, 1.8, '#ffa850'); } L.lamp(b, 0, 2.5, 1.35, '#ffb868', 3.4); L.box(b, 0, .6, W + .2, 1); L.box(b, 0, -1.6, W, .3); for (const s of [-1, 1]) L.box(b, s * W / 2, -.4, .2, 2.4); },
+  crane(b, g, L) { b.peca('pr_guindaste'); b.peca('o_caixote', 3.3, 2.08, 0, 0, .5, 0, .9 / .56); L.box(b, 0, 0, 1.4, 1.4); },
+  dinghy(b, g, L) { b.peca('pr_bote'); },
+  coinfount(b, g, L) { b.peca('pr_fonte'); b.peca('pr_fonte_agua', 0, 0, 0, 0, 0, 0, 1, { g }); b.peca('pr_moedao', 0, 2.5, 0); L.lamp(b, 0, 1.4, 2.4, '#5fe0cc', 6.5, 1); L.circ(b, 0, 0, 2.4); }
+};
