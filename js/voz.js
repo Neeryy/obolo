@@ -88,13 +88,13 @@ const VOZ = (() => {
   // de onde vem e como chega: devolve volume, lado (-1 a 1), abafado e se é voz do além
   const escuta = id => {
     const a = NET.A.get(id); if (!NET.on || !a || !G.L || !(G.state === 'noite' || G.state === 'mini') || document.body.classList.contains('demonio')) return { v: 1, l: 0, ab: 0, al: 0 };
-    let p = a.pos, al = 0, alcance = LONGE; if (a.morto && !G.port) { const o = typeof ALMA === 'object' && ALMA.onde ? ALMA.onde(a) : null; if (G.dead) { if (!o || !o.poss) return { v: .85, l: 0, ab: 0, al: 0 }; } else if (!o || !o.poss) return { v: 0, l: 0, ab: 0, al: 0 }; else { p = o; al = 1; alcance = 20; } if (o && o.poss) p = o; }
+    let p = a.pos, al = 0, alcance = LONGE; if (a.morto && !G.port) { const o = typeof ALMA === 'object' && ALMA.onde ? ALMA.onde(a) : null; if (G.dead) return { v: .85, l: 0, ab: 0, al: 0 }; if (!o || !o.poss) return { v: 0, l: 0, ab: 0, al: 0 }; p = o; al = 1; alcance = 20; }
     const E = SND.ear, dx = p.x - E.x, dz = p.z - E.z, d = Math.hypot(dx, dz); let v = clamp(1 - (d - PERTO) / (alcance - PERTO)) ** 2, ab = 0; if (v > 0 && !G.L.los(E.x, E.z, p.x, p.z)) { ab = 1; v *= .6; } if (G.port) { v = Math.max(.6, v); ab = 0; }
     return { v, l: clamp(Math.sin(Math.atan2(dx, -dz) + E.yaw) * Math.min(1, d / 2.5), -1, 1) * .8, ab, al };
   };
   const forca = (an, b) => { an.getByteTimeDomainData(b); let s = 0; for (let i = 0; i < b.length; i++) { const v = (b[i] - 128) / 128; s += v * v; } return Math.sqrt(s / b.length); };
   const mistura = () => {
-    const t = agora(); for (const e of C.values()) { if (!e.g) continue; const o = e.o = escuta(e.id); if (o.al && !e.gx) alem(e); suave(e.g.gain, o.al ? 0 : o.v); if (e.gx) suave(e.gx.gain, o.al ? o.v * 1.25 : 0); suave(e.lp.frequency, o.ab ? 750 : 16000); if (e.pan) suave(e.pan.pan, o.l); if (forca(e.an, e.bf) > .018) e.fala = t + 350; }
+    const t = agora(); for (const e of C.values()) { if (!e.g) continue; const o = e.o = escuta(e.id); if (o.al && e.gx === null) try { alem(e); } catch (x) { e.gx = false; console.warn('voz:', x && x.message); } suave(e.g.gain, o.al && e.gx ? 0 : o.v); if (e.gx) suave(e.gx.gain, o.al ? o.v * 1.25 : 0); suave(e.lp.frequency, o.ab ? 750 : 16000); if (e.pan) suave(e.pan.pan, o.l); if (forca(e.an, e.bf) > .018) e.fala = t + 350; }
     if (anEu) { nivel = forca(anEu, bfEu); if (nivel > .018 && passa()) falando = t + 350; } else nivel = 0;
   };
   const bfEu = new Uint8Array(512);
