@@ -215,6 +215,7 @@ const litHook = s => {
   s.fragmentShader = '#define OBOLO\n' + GL_REL + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 uvL=vec3(vU,vL);vec3 mC=texture(tCor,uvL).rgb,mR=texture(tRel,uvL).rgb;vec4 mP=parM[int(vL+.5)];diffuseColor.rgb*=mC*mC*4.;')
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mR.b,.12,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mP.x*.45;')
     .replace('#include <normal_fragment_maps>', 'normal=relevo(normal,-vViewPosition,vec3((mR.xy*2.-1.)*mP.z*1.15,1.));').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mP.y;material.specularF90*=min(1.,mP.y);');
+  REAL.leva(s); if (VIS.real) VIS.real.tinta(s); // versão realista (js/realista.js)
 };
 // luz que não chega num ponto (longe, de costas ou na sombra) não entra na conta: a imagem é a mesma e o quadro sai mais rápido
 

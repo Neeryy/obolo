@@ -27,6 +27,7 @@
       <button id="tRoupa">Provador de roupas</button>
       <button id="tComo">Como jogar</button>
       <button id="tAlbum">Álbum</button>
+      <button id="tVis">Visual: clássico</button>
       <button class="cheia">Tela cheia</button>
     </nav>
     <p class="nota">Sozinho ou em grupo de até 4. Use fones, teclado e mouse.</p>
@@ -115,6 +116,7 @@
 <section id="pausa" hidden><div class="folha"><h1>Pausa</h1><button id="pVolta" class="forte">Voltar ao jogo</button>
   <label for="oSens">Sensibilidade do mouse</label><input id="oSens" type="range" min=".3" max="2.5" step=".05" value="1">
   <label for="oVol">Volume</label><input id="oVol" type="range" min="0" max="1" step=".05" value=".8">
+  <label for="oVis">Visual do jogo</label><select id="oVis"><option value="0">Clássico (mais leve)</option><option value="1">Realista (mais pesado, dá mais medo)</option></select>
   <label for="oRes">Nitidez da imagem</label><select id="oRes"><option value="360">Bem pixelada (mais leve)</option><option value="540">Pixelada</option><option value="720" selected>Normal</option><option value="1080">Nítida (mais pesada)</option></select>
   <label class="caixa"><input id="oSusto" type="checkbox" checked> Sustos na cara (Zombeteiro)</label>
   <button class="cheia">Tela cheia</button>
@@ -132,6 +134,7 @@
 <script src="js/mato.js"></script>
 <script src="js/roupa.js"></script><script src="js/demonio.js"></script><script src="js/praca.js"></script>
 <script src="js/voz.js"></script><script src="js/alma.js"></script>
+<script src="js/realista.js"></script>
 <script src="js/main.js"></script>
 <div id="dem" hidden><p id="demAviso"></p><div id="demHud"><p id="demTempo"></p><p id="demDica"></p><div class="barra" hidden><i id="demBar"></i></div><p class="ajuda">Mouse olha · WASD voa · Espaço sobe · C desce · Shift arranco · E possuir</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><p id="demTxt"></p></div>
 </body>
