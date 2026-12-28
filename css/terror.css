@@ -1,0 +1,12 @@
+/* Aviso do feitiço, hipnose, mordida e câmera da morte */
+#feitico{position:absolute;left:50%;top:62%;transform:translateX(-50%);text-align:center;font:700 26px/1.25 var(--got);color:var(--osso);text-shadow:0 2px 0 #120710,0 0 16px #120710;min-width:280px}
+#feitico b{color:var(--ouro)}#feitico .barra{margin:10px auto 0;width:260px;height:12px}#feitico .barra i{background:var(--coral);transition:width .08s}
+body.hipno #hud::before,body.mordida #hud::before{content:"";position:absolute;inset:0;pointer-events:none}
+body.hipno #hud::before{background:radial-gradient(ellipse at 50% 46%,transparent 14%,#7a103a66 48%,#2a0418e6 100%);animation:pulso 1.15s ease-in-out infinite alternate}
+body.mordida #hud::before{background:radial-gradient(ellipse at 50% 50%,transparent 20%,#a0101a55 60%,#4a0208e0 100%);animation:pulso .4s ease-in-out infinite alternate}
+@keyframes pulso{from{opacity:.55}to{opacity:1}}
+/* câmera da morte: tela de cinema, sem barra de vida nem mochila; o texto só entra no fim */
+body.matou #hud>*:not(#fala):not(#cartao),body.matou #mochila,body.matou #mira,body.matou #alvo,body.matou #bola{visibility:hidden}
+body.matou::before,body.matou::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;z-index:3;pointer-events:none;animation:faixa .35s ease-out both}
+body.matou::before{top:0}body.matou::after{bottom:0}@keyframes faixa{from{height:0}}
+body.matou #morte{z-index:4;animation:morreu .7s 2.55s both}@keyframes morreu{from{opacity:0;transform:translateY(14px)}}
