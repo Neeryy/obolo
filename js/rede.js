@@ -4,7 +4,7 @@
    Os outros mandam pedidos (ask) e copiam o resultado (tell). Tudo viaja no "estado" de cada pessoa:
    uma lista numerada de avisos (q) que só anda quando o outro lado confirma, então nada se perde. */
 const R2 = v => Math.round(v * 100) / 100 || 0, I2 = v => Math.round(v * 100) || 0;
-const CORES = ['#ff7a66', '#5fe0cc', '#ffc23d', '#c79aff'], META = [1, 1, 1.6, 2.2, 2.8], LIMITE = 4, VER = 4;
+const CORES = ['#ff7a66', '#5fe0cc', '#ffc23d', '#c79aff'], META = [1, 1, 1.6, 2.2, 2.8], LIMITE = 4, VER = 5;
 const limpa = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').trim().slice(0, n).replace(/[\ud800-\udbff]$/, '');
 const nums = a => Array.isArray(a) && a.every(v => typeof v === 'number' && isFinite(v));
 const lista = A => A.length < 2 ? A[0] || '' : A.slice(0, -1).join(', ') + ' e ' + A[A.length - 1];

@@ -81,15 +81,15 @@ const PREV = {
   destino() { const r = G.run; if (NET.cli) return r.sorteio; const ok0 = LUGARES.filter(k => !(BIOMES[k].trava > r.tier)), ok = ok0.filter(k => k !== r.ultimo).length ? ok0.filter(k => k !== r.ultimo) : ok0; if (!r.sorteio || r.sorteio.n !== r.night || !ok.includes(r.sorteio.k)) r.sorteio = { n: r.night, k: RND.pick(ok.length ? ok : ['academia']) }; return r.sorteio; },
   calc() {
     const r = G.run, s = r.sorteio; if (!s || s.n !== r.night) return null; const bio = s.k, nv = r.nivel || 1, seed = NIVEL.seed(r, bio), mons = NIVEL.monstros(bio, nv, seed), nf = andares(seed), raiva = NIVEL.raiva(nv), u = r.up, gente = NET.on ? NET.A.size + 1 : 1;
-    // chance de morrer: curva ajustada às 32 noites do robô de teste (níveis 1 a 8, 4 mapas): 0 mortes até o nível 5, 1 em 4 no 6 e 2 em 4 no 8.
+    // chance de morrer: curva ajustada a 55 noites do robô de teste depois da chegada dos monstros novos (níveis 1 a 8, 4 mapas), pela metade, porque o robô não corre, não grita e não se esconde.
     // u junta o que pesa nessas noites: quantos monstros, quanta raiva e quantos andares. Ambrosia, moeda, fogão, pantufas, óculos e amigos baixam.
     const u0 = mons.length * raiva * (1 + .06 * (nf - 1)), D = 1 + .12 * Math.min(3, u.ambrosia || 0) + (u.moeda ? .35 : 0) + (u.cozinha ? .2 : 0) + (u.botas && mons.some(k => LORE[k].sent === 'Barulho') ? .12 : 0) + (u.oculos && mons.includes('gorgona') ? .15 : 0) + (gente - 1) * .12,
-      morte = clamp(1 / (1 + Math.exp(-(u0 - 8.9) / 1.45)) / D, .02, .9),
+      morte = clamp(.5 / (1 + Math.exp(-(u0 - 6.2) / 4.4)) / D, .02, .9),
       // ganho: a média que vocês mesmos trouxeram por noite neste jogo; sem noite jogada ainda, metade do que o robô trouxe nesse tipo de lugar
       jog = (r.tier * NIGHTS + r.night - 1), media = jog > 0 && r.total > 0 ? r.total / jog : 0, base = media || 700 * BIOMES[bio].mult * (1 + r.tier * .2) * Math.pow(gente, .7) * .5, ganho = base * (1 - morte * .5),
       noites = Math.max(1, NIGHTS - r.night + 1), falta = Math.max(0, r.quota - r.wallet), pede = Math.ceil(falta / noites / 10) * 10,
       sucesso = pede <= 0 ? 1 : clamp(1 / (1 + Math.exp(-2.5 * (ganho / pede - 1))), .03, .97), fonte = media ? 'a sua média' : 'o robô de teste',
-      dif = morte < .05 ? 'Tranquila' : morte < .15 ? 'Média' : morte < .3 ? 'Difícil' : 'Mortal', sent = {}; for (const k of mons) sent[LORE[k].sent] = (sent[LORE[k].sent] || 0) + 1;
+      dif = morte < .1 ? 'Tranquila' : morte < .21 ? 'Média' : morte < .32 ? 'Difícil' : 'Mortal', sent = {}; for (const k of mons) sent[LORE[k].sent] = (sent[LORE[k].sent] || 0) + 1;
     const cc = r.caca || {}, quem = Object.keys(cc).sort((a, b) => cc[b] - cc[a])[0], alvo = !NET.on ? 'Você. Está sozinho, então todos vêm atrás de você' : quem ? `${quem === NET.me ? 'Você' : NET.nome(quem)}. Foi quem os monstros mais perseguiram na última noite` : 'Ainda não sei. Preciso ver vocês numa noite primeiro';
     return { nv, dif, morte, sucesso, pede, fonte, n: mons.length, sent, nf, mald: nv >= 2, trato: nv >= 2, alvo };
   }

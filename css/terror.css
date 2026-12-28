@@ -10,3 +10,6 @@ body.matou #hud>*:not(#fala):not(#cartao),body.matou #mochila,body.matou #mira,b
 body.matou::before,body.matou::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;z-index:3;pointer-events:none;animation:faixa .35s ease-out both}
 body.matou::before{top:0}body.matou::after{bottom:0}@keyframes faixa{from{height:0}}
 body.matou #morte{z-index:4;animation:morreu .7s 2.55s both}@keyframes morreu{from{opacity:0;transform:translateY(14px)}}
+/* seda da Tecelã por cima da tela */
+body.seda #hud::after,body.teia #hud::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(17deg,#dfe8f200 0 46px,#dfe8f230 47px 49px,#dfe8f200 50px 92px),repeating-linear-gradient(-28deg,#dfe8f200 0 61px,#dfe8f22b 62px 64px,#dfe8f200 65px 118px),radial-gradient(ellipse at 50% 50%,transparent 34%,#cfdbe844 74%,#e4edf6a0 100%);opacity:.55}
+body.seda #hud::after{opacity:1}
