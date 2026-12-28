@@ -9,7 +9,7 @@ const SALA = (() => {
   const LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', TAM = 8, PRE = 'obolo-barca-'; // sem 0, O, 1, I e L, que se confundem
   const MAX_AMIGO = 16384, MAX_CAP = 131072, MAX_LIG = 8, RITMO = 45, FOLGA = 160, VOLTA = 8000; // bytes por aviso, ligações, avisos por segundo, rajada, ms para voltar com o mesmo lugar
   const agora = () => performance.now(), avisa = [];
-  let vez = 0, papel = null, peer = null, codigo = '', eu = null, cap = null, mim = {}, arr = [], seq = 0;
+  let vez = 0, papel = null, peer = null, codigo = '', eu = null, cap = null, mim = {}, arr = [], seq = 0, atende = null;
   let L = new Set(), casa = new Map(), n = 0;      // capitão: ligações abertas e quem é quem
   let g = null, chave = '', outros = [], volta = 0; // amigo: a ligação com o capitão
 
@@ -51,13 +51,14 @@ const SALA = (() => {
     const p = new Peer(id, { debug: 0, config: { iceServers: caminhos(), sdpSemantics: 'unified-plan' } }); let fim = false; const t = setTimeout(() => sai('semservidor'), espera);
     const sai = m => { if (fim) return; fim = true; clearTimeout(t); try { p.destroy(); } catch (e) { } nao(erro(m)); };
     p.on('open', () => { if (fim) return; fim = true; clearTimeout(t); ok(p); }); p.on('error', e => sai(e && e.type === 'unavailable-id' ? 'ocupado' : e && e.type === 'browser-incompatible' ? 'navegador' : 'semservidor'));
+    p.on('call', c => { if (atende && v === vez) return atende(c); try { c.close(); } catch (e) { } }); // chamada de voz: quem decide é o voz.js
     // caiu a conversa com o servidor: quem já está jogando continua, mas é preciso voltar para outros poderem entrar
     p.on('disconnected', () => { const de = () => { if (v !== vez || p.destroyed) return; if (p.disconnected) try { p.reconnect(); } catch (e) { } }; if (fim) setTimeout(de, 2000 + Math.random() * 1500); });
   });
 
   // ---------- capitão ----------
-  const resumo = p => ({ v: VER, n: limpa(p.n, 14), sala: limpa(p.sala, 24), p: nums(p.p) ? p.p.slice(0, 16) : null, r: ROUPA.de(p.r), c: nums(p.c) ? p.c.slice(0, 3) : null }); // o que um amigo sabe do outro: posição, roupa e carrinho
-  const pacote = () => JSON.stringify({ e: ++seq, g: [[eu, mim], ...[...L].filter(q => q.id && q.vivo && q.pres).map(q => [q.id, resumo(q.pres)])] });
+  const resumo = p => ({ v: VER, n: limpa(p.n, 14), sala: limpa(p.sala, 24), p: nums(p.p) ? p.p.slice(0, 16) : null, r: ROUPA.de(p.r), c: nums(p.c) ? p.c.slice(0, 3) : null, vz: p.vz | 0, al: nums(p.al) ? p.al.slice(0, 8) : null }); // o que um amigo sabe do outro: posição, roupa, carrinho, microfone e alma
+  const pacote = () => JSON.stringify({ e: ++seq, g: [[eu, mim], ...[...L].filter(q => q.id && q.vivo && q.pres).map(q => [q.id, { ...resumo(q.pres), z: q.c.peer }])] }); // z: por onde chamar aquele amigo para conversar
   const solta = q => { if (!L.delete(q)) return; const h = q.k && casa.get(q.k); if (h && h.q === q) { h.q = null; h.t = q.caiu || agora(); } monta(); };
   const recebe = (c, v) => {
     if (v !== vez || L.size >= MAX_LIG) { try { c.close(); } catch (e) { } if (v === vez) setTimeout(() => { try { c.close(); } catch (e) { } }, 3000); return; } const q = nova(c); L.add(q);
@@ -99,6 +100,14 @@ const SALA = (() => {
     p.on('connection', c => { try { c.close(); } catch (e) { } }); try { const id = await conecta(v, p); if (v !== vez) throw erro('desistiu'); monta(); return id; } catch (e) { if (v === vez) fecha(); throw e; }
   };
 
+  // ---------- conversa por voz (voz.js): cada um fala direto com cada um, pelos mesmos caminhos ----------
+  const AMIGO = new RegExp('^' + PRE + 'g-[' + LETRAS + ']{16}$');
+  const voz = () => {
+    if (papel === 'capitao') return [...L].filter(q => q.id && q.vivo && q.pres).map(q => ({ id: q.id, z: q.c.peer }));
+    if (papel !== 'amigo' || !g || !g.vivo) return []; const V = [{ id: cap, z: PRE + codigo }]; for (const [id, p] of outros) if (id !== eu && id !== cap && typeof p.z === 'string' && AMIGO.test(p.z)) V.push({ id, z: p.z }); return V;
+  };
+  const chama = (z, som) => peer && !peer.destroyed && !peer.disconnected ? peer.call(z, som) || null : null;
+
   // ---------- o que o rede.js usa ----------
   function presence(o) {
     mim = { ...mim, ...JSON.parse(JSON.stringify(o)) }; for (const k in mim) if (mim[k] === null) delete mim[k]; if (!papel) return;
@@ -109,5 +118,5 @@ const SALA = (() => {
   const bonito = c => c.slice(0, 4) + '-' + c.slice(4);
   addEventListener('pagehide', () => { if (peer) try { peer.destroy(); } catch (e) { } }); // fechou a página: solta a ligação na hora
   addEventListener('online', () => { if (papel === 'capitao' && peer && !peer.destroyed && !peer.disconnected) peer.disconnect(); }); // a internet voltou: refaz a conversa com o servidor
-  return { tira, pode: () => typeof Peer === 'function' && typeof RTCPeerConnection === 'function', abre, entra, fecha, presence, peers: () => arr, onPeers(f) { avisa.push(f); }, codigoDe, get codigo() { return codigo && bonito(codigo); }, get eu() { return eu; } };
+  return { tira, pode: () => typeof Peer === 'function' && typeof RTCPeerConnection === 'function', abre, entra, fecha, presence, peers: () => arr, onPeers(f) { avisa.push(f); }, voz, chama, onVoz(f) { atende = f; }, get z() { return peer && !peer.destroyed ? peer.id : ''; }, codigoDe, get codigo() { return codigo && bonito(codigo); }, get eu() { return eu; } };
 })();

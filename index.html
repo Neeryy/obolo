@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700;800&family=Grenze:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="css/jogo.css">
+<link rel="stylesheet" href="css/voz.css">
 </head>
 <body data-tela="carga">
 <canvas id="tela" aria-label="Óbolo, jogo em 3D"></canvas>
@@ -63,6 +64,7 @@
     <div><dt><kbd>Clique</kbd></dt><dd>atacar com o que está na mão</dd></div><div><dt><kbd>Botão direito</kbd></dt><dd>arremessar o que está na mão</dd></div><div><dt><kbd>G</kbd></dt><dd>soltar o que está na mão</dd></div>
     <div><dt><kbd>1</kbd> a <kbd>6</kbd></dt><dd>escolher espaço (de novo: volta para a arma)</dd></div><div><dt><kbd>Espaço</kbd></dt><dd>pular</dd></div>
     <div><dt><kbd>Tab</kbd></dt><dd>abrir o mapa</dd></div><div><dt><kbd>V</kbd></dt><dd>jogar a galinha (loja)</dd></div><div><dt><kbd>T</kbd></dt><dd>chamar o papagaio (loja)</dd></div><div><dt><kbd>Enter</kbd></dt><dd>escrever para o grupo</dd></div>
+    <div><dt><kbd>N</kbd></dt><dd>desligar e ligar seu microfone (em grupo)</dd></div>
   </dl>
   <h3>Cada monstro obedece a uma regra</h3>
   <ul id="regras"></ul>
@@ -125,7 +127,9 @@
 <script src="js/vidente.js"></script>
 <script src="js/porao.js"></script><script src="js/portal.js"></script>
 <script src="js/niveis.js"></script>
-<script src="js/roupa.js"></script><script src="js/demonio.js"></script><script src="js/praca.js"></script><script src="js/main.js"></script>
+<script src="js/roupa.js"></script><script src="js/demonio.js"></script><script src="js/praca.js"></script>
+<script src="js/voz.js"></script>
+<script src="js/main.js"></script>
 <div id="dem" hidden><p id="demAviso"></p><div id="demHud"><p id="demTempo"></p><p id="demDica"></p><div class="barra" hidden><i id="demBar"></i></div><p class="ajuda">Mouse olha · WASD voa · Espaço sobe · C desce · Shift arranco · E possuir</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><p id="demTxt"></p></div>
 </body>
 </html>
