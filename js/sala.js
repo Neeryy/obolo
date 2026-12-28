@@ -38,9 +38,17 @@ const SALA = (() => {
   const estado = (q, s) => { const era = q.vivo; if (s === 'disconnected' || s === 'failed' || s === 'closed') morre(q); else if (s === 'connected' || s === 'completed') q.vivo = true; if (era !== q.vivo) monta(); };
   const nova = c => ({ c, id: null, vivo: true, caiu: 0, pres: null, ult: 0, bal: FOLGA, tb: agora(), ruim: 0 });
 
+  // ---------- por onde a ligação passa ----------
+  // o navegador tenta primeiro direto; se não der, usa o caminho reserva do reserva.js, quando ele estiver preenchido
+  const caminhos = () => {
+    const s = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }], R = typeof RESERVA === 'object' && RESERVA || {}, t = v => typeof v === 'string' ? v.trim() : '', u = [];
+    for (const x of t(R.servidor).split(/[\s,;]+/)) { const m = /^(?:(turns?):)?([a-z0-9][a-z0-9.-]*)(?::(\d{1,5}))?(?:\?transport=(udp|tcp))?$/i.exec(x); if (!m || +m[3] > 65535) continue; const seg = /^turns$/i.test(m[1] || ''), b = `${seg ? 'turns' : 'turn'}:${m[2]}:${m[3] || (seg ? 443 : 3478)}?transport=`; for (const k of seg ? ['tcp'] : m[4] ? [m[4].toLowerCase()] : ['udp', 'tcp']) if (!u.includes(b + k)) u.push(b + k); }
+    if (u.length && t(R.usuario) && t(R.senha)) s.push({ urls: u.slice(0, 4), username: t(R.usuario), credential: t(R.senha) }); return s;
+  };
+
   // ---------- falar com o servidor que apresenta os dois lados ----------
   const liga = (id, v, espera = 20000) => new Promise((ok, nao) => {
-    const p = new Peer(id, { debug: 0 }); let fim = false; const t = setTimeout(() => sai('semservidor'), espera);
+    const p = new Peer(id, { debug: 0, config: { iceServers: caminhos(), sdpSemantics: 'unified-plan' } }); let fim = false; const t = setTimeout(() => sai('semservidor'), espera);
     const sai = m => { if (fim) return; fim = true; clearTimeout(t); try { p.destroy(); } catch (e) { } nao(erro(m)); };
     p.on('open', () => { if (fim) return; fim = true; clearTimeout(t); ok(p); }); p.on('error', e => sai(e && e.type === 'unavailable-id' ? 'ocupado' : e && e.type === 'browser-incompatible' ? 'navegador' : 'semservidor'));
     // caiu a conversa com o servidor: quem já está jogando continua, mas é preciso voltar para outros poderem entrar
