@@ -184,7 +184,7 @@ const PECAS = {
   async textura(nome, u) { // recorta a folha de materiais em camadas de 512
     const im = await MODELOS.foto(nome), T = 512, C = Math.round(im.width / T), n = MATN.length, a = new Uint8Array(T * T * 4 * n), c = document.createElement('canvas'); c.width = c.height = T; const x = c.getContext('2d', { willReadFrequently: true });
     for (let i = 0; i < n; i++) { x.drawImage(im, i % C * T, (i / C | 0) * T, T, T, 0, 0, T, T); a.set(x.getImageData(0, 0, T, T).data, i * T * T * 4); } if (im.close) im.close();
-    const t = new THREE.DataArrayTexture(a, T, T, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = u === TEXM.cor ? 2 : 1; t.generateMipmaps = true; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; }; u.value = t; // depois de ir para a placa de vídeo, solta a cópia
+    const t = new THREE.DataArrayTexture(a, T, T, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = u === TEXM.cor ? 8 : 2; t.generateMipmaps = true; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; }; u.value = t; // depois de ir para a placa de vídeo, solta a cópia
   },
   async pecas() { // um arquivo só, comprimido: cada número é a diferença para o anterior (feito em junta.py)
     const J = await (await MODELOS.arq('pecas.json')).json(), s = atob(J.d), Z = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) Z[i] = s.charCodeAt(i); const B = new Uint8Array(await new Response(new Blob([Z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
@@ -215,7 +215,7 @@ const litHook = s => {
   s.fragmentShader = '#define OBOLO\n' + GL_REL + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 uvL=vec3(vU,vL);vec3 mC=texture(tCor,uvL).rgb,mR=texture(tRel,uvL).rgb;vec4 mP=parM[int(vL+.5)];diffuseColor.rgb*=mC*mC*4.;')
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mR.b,.12,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mP.x*.45;')
     .replace('#include <normal_fragment_maps>', 'normal=relevo(normal,-vViewPosition,vec3((mR.xy*2.-1.)*mP.z*1.15,1.));').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor*=mP.y;material.specularF90*=min(1.,mP.y);');
-  REAL.leva(s); if (VIS.real) VIS.real.tinta(s); // versão realista (js/realista.js)
+  REAL.leva(s); if (VIS.real) VIS.real.tinta(s); else if (!POL.nao) POL.tinta(s); // acabamento de cada versão (js/realista.js e js/polido.js)
 };
 // luz que não chega num ponto (longe, de costas ou na sombra) não entra na conta: a imagem é a mesma e o quadro sai mais rápido
 

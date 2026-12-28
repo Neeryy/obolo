@@ -30,7 +30,7 @@ const PORTAL = {
     const C = []; for (const e of this.ends) { if (e.L !== L || !e.on || !e.to || !e.to.on) continue; const d = cp.distanceTo(e.O); if (d > 22) continue; if (this.frente(e, cp) < -.02) continue; this._sp.center.copy(e.O).addScaledVector(e.up, (e.h || 0) * .4); this._sp.radius = Math.max(e.w, e.h || 1) * 1.1; if (!this._f.intersectsSphere(this._sp)) continue; C.push([d, e]); }
     if (!C.length) return; C.sort((a, b) => a[0] - b[0]);
     const R = GFX.R, vc = this.vc || (this.vc = new THREE.PerspectiveCamera()), sup = this.ends.map(e => e.mesh), pool = GFX.pool.map(l => [l.position.clone(), l.color.clone(), l.intensity, l.distance]), spot = GFX.spot.shadow.autoUpdate, vm = G.vm && G.vm.visible;
-    vc.matrixAutoUpdate = false; vc.matrixWorldAutoUpdate = false; for (const m of sup) m.visible = false; if (G.vm) G.vm.visible = false; GFX.spot.shadow.autoUpdate = false;
+    vc.layers.set(0); if (!VIS.real) { vc.layers.enable(POL.C1); vc.layers.enable(POL.C2); } vc.matrixAutoUpdate = false; vc.matrixWorldAutoUpdate = false; for (const m of sup) m.visible = false; if (G.vm) G.vm.visible = false; GFX.spot.shadow.autoUpdate = false;
     C.slice(0, 2).forEach(([, e], k) => {
       const M = this.M(e); vc.projectionMatrix.copy(cam.projectionMatrix); vc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); vc.matrixWorld.multiplyMatrices(M, cam.matrixWorld); vc.matrixWorldInverse.copy(vc.matrixWorld).invert(); vc.matrix.copy(vc.matrixWorld);
       const vp = new V3().setFromMatrixPosition(vc.matrixWorld); this.luz(L, vp);
