@@ -21,6 +21,6 @@
     // com a aba escondida o navegador para o desenho; no grupo o jogo continua por um relógio à parte
     const vivo = () => { if (!NET.on || !document.hidden || window.__parado) return; const now = performance.now(), dt = Math.min(.5, (now - last) / 1000); last = now; frame(dt, false); }; try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'], { type: 'text/javascript' }))); w.onmessage = vivo; w.onerror = () => setInterval(vivo, 250); } catch (e) { setInterval(vivo, 250); }
   };
-  window.frame = (dt, draw = true) => { NET.tick(dt); if (UI.paused && !NET.on) return; if (G.state === 'menu') return HUB.draw(dt); let r = dt; while (r > 1e-6) { const s = Math.min(r, 1 / 40); G.step(s); r -= s; } if (draw && G.state !== 'menu') GFX.render(); };
+  window.frame = (dt, draw = true) => { NET.tick(dt); try { TRILHA.passo(dt); } catch (e) { if (!TRILHA.erro) console.warn(TRILHA.erro = e); } if (UI.paused && !NET.on) return; if (G.state === 'menu') return HUB.draw(dt); let r = dt; while (r > 1e-6) { const s = Math.min(r, 1 / 40); G.step(s); r -= s; } if (draw && G.state !== 'menu') GFX.render(); };
   setTimeout(boot, 30);
 }
