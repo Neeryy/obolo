@@ -89,7 +89,7 @@ const VOZ = (() => {
   const escuta = id => {
     const a = NET.A.get(id); if (!NET.on || !a || !G.L || !(G.state === 'noite' || G.state === 'mini') || document.body.classList.contains('demonio')) return { v: 1, l: 0, ab: 0, al: 0 };
     let p = a.pos, al = 0, alcance = LONGE; if (a.morto && !G.port) { const o = typeof ALMA === 'object' && ALMA.onde ? ALMA.onde(a) : null; if (G.dead) return { v: .85, l: 0, ab: 0, al: 0 }; if (!o || !o.poss) return { v: 0, l: 0, ab: 0, al: 0 }; p = o; al = 1; alcance = 20; }
-    const E = SND.ear, dx = p.x - E.x, dz = p.z - E.z, d = Math.hypot(dx, dz); let v = clamp(1 - (d - PERTO) / (alcance - PERTO)) ** 2, ab = 0; if (v > 0 && !G.L.los(E.x, E.z, p.x, p.z)) { ab = 1; v *= .6; } if (G.port) { v = Math.max(.6, v); ab = 0; }
+    p = PORTAL.ouve(p, alcance); const E = SND.ear, dx = p.x - E.x, dz = p.z - E.z, d = Math.hypot(dx, dz); let v = clamp(1 - (d - PERTO) / (alcance - PERTO)) ** 2, ab = 0; if (v > 0 && !(p.pt ? p.livre : G.L.los(E.x, E.z, p.x, p.z))) { ab = 1; v *= .6; } if (G.port) { v = Math.max(.6, v); ab = 0; }
     return { v, l: clamp(Math.sin(Math.atan2(dx, -dz) + E.yaw) * Math.min(1, d / 2.5), -1, 1) * .8, ab, al };
   };
   const forca = (an, b) => { an.getByteTimeDomainData(b); let s = 0; for (let i = 0; i < b.length; i++) { const v = (b[i] - 128) / 128; s += v * v; } return Math.sqrt(s / b.length); };

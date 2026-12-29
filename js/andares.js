@@ -54,25 +54,41 @@ Object.assign(Level.prototype, {
 });
 
 // desenho da escada: sobe até uma porta em arco (ou desce para o escuro)
+// o arco da escada que sobe: a mesma peça, com a tábua da placa em cima do arco em vez de pendurada no vão, e com as pedras
+// recolhidas para trás do vão (três centímetros delas apareciam soltos no ar para quem desce)
+const ARCO = {
+  dy: .8, dz: -.115,
+  cima() {
+    const T = PECAS.d; if (!T.c_arco || T.c_arco_cima) return T.c_arco ? 'c_arco_cima' : 'c_arco'; const B = T.c_arco.b, P = B.P.slice();
+    for (let i = 0; i < P.length; i += 3) {
+      const x = Math.abs(P[i]), y = P[i + 1], z = P[i + 2]; if (x < .5 && y > 2.8 && z > .655) { P[i + 1] += this.dy; P[i + 2] += this.dz; } // a tábua
+      else if (y > 3.362 && z > .6 && Math.abs(x - .36) < .03) { P[i] = 0; P[i + 1] = 3.5; P[i + 2] = .45; } // os ganchos dela
+      else if (y > .2 && z > .3) P[i + 2] = .3 + (z - .3) * (y > 2.44 && y < 2.56 && x > .77 ? .78 : .9);
+    }
+    T.c_arco_cima = { ...T.c_arco, b: { ...B, P, m: null } }; return 'c_arco_cima';
+  }
+};
 PROP.stairs = function (b, g, L, up, f) {
   const S = L.bio === 'castelo' ? '#4b4656' : L.bio === 'ilha' ? '#b0a68c' : L.bio === 'vale' ? '#5a4030' : '#5a5568';
-  b.peca('c_arco', 0, 0, 0, 0, 0, 0, 1, { tintas: { pedra: S } });
+  b.peca(up ? ARCO.cima() : 'c_arco', 0, 0, 0, 0, 0, 0, 1, { tintas: { pedra: S } });
   // o vão da porta é um portal (portal.js): mostra o outro andar
   b.peca(up ? 'c_degraus' : 'c_descida');
-  b.peca('c_seta', 0, 3.1, .715, 0, 0, up ? 0 : Math.PI, 1, { g, k: .6, luz: up ? '#5fe0cc' : '#ffb04a' });
-  L.lamp(b, 0, 3.5, 1.4, up ? '#5fe0cc' : '#ffb04a', 4, 1); for (const s of [-1, 1]) { L.box(b, s * 1.05, .3, .5, .62); L.box(b, s * .97, 1.15, .16, 1.9); }
+  // na escada que sobe, a placa e o clarão ficam em cima do arco: pendurados no vão, batiam no rosto de quem passa pela porta
+  b.peca('c_seta', 0, up ? 3.1 + ARCO.dy : 3.1, up ? .715 + ARCO.dz : .715, 0, 0, up ? 0 : Math.PI, 1, { g, k: .6, luz: up ? '#5fe0cc' : '#ffb04a' });
+  L.lamp(b, 0, 3.5, 1.4, up ? '#5fe0cc' : '#ffb04a', 4, 1); if (up) { const c = b.at(0, 3.9, .7); Object.assign(L.fl[L.fl.length - 1], { x: c.x, y: c.y, z: c.z }); } for (const s of [-1, 1]) { L.box(b, s * 1.05, .3, .5, .62); L.box(b, s * .97, 1.15, .16, 1.9); }
 };
 
 /* ----- escada sem carregamento: você anda pela escada e já está no outro andar, sem tela, corte ou tecla ----- */
 const ESCADA = {
   // posição na escada: u = distância da parede, v = de lado
   uv(o, X, Z) { const [a, c] = DIRS[o.k], dx = X - o.X, dz = Z - o.Z; return [-(dx * a + dz * c), dx * c - dz * a]; },
-  noDegrau(L, X, Z) { const o = L.stairCell && L.stairCell.get(L.i(L.gx(X), L.gz(Z))); if (!o || !o.up) return null; const [u, v] = this.uv(o, X, Z); if (Math.abs(v) > .78 || u > 2.05 || u < 0) return null; return clamp((1.98 - u) / 1.28, 0, 1) * 1.3; },
-  cd: 0,
-  step(dt) { const L = G.L; if (!L || !L.stairCell || G.dead || G.state !== 'noite' || G.port) return; if ((this.cd -= dt) > 0) return; const p = G.p, o = L.stairCell.get(L.i(L.gx(p.pos.x), L.gz(p.pos.z))); if (!o) return;
-    if (!o.pt) { const [u, v] = this.uv(o, p.pos.x, p.pos.z); if (Math.abs(v) < .7 && u < .9) { this.cd = 1.5; SND.no(); G.pop('A escada desabou. Ache outra.', '#c9b98a'); } return; }
-    const e = o.pt, c = GFX.cam.position, z = PORTAL.frente(e, c), x = PORTAL.lado(e, p.pos), vin = p.vel.x * e.n.x + p.vel.z * e.n.z; if (Math.abs(x) > .72 || z > .12 || z < -.6 || vin > -.05) return; this.passa(o); },
-  passa(o) { if (BARCA.cart && BARCA.cart.held) { BARCA.cart.held = false; G.pop('O carrinho não sobe escada', '#c9b98a'); } PORTAL.passa(o.pt, G.p); this.cd = .35; SND.step(false);
+  noDegrau(L, X, Z) { const o = L.stairCell && L.stairCell.get(L.i(L.gx(X), L.gz(Z))); if (!o || !o.up) return null; const [u, v] = this.uv(o, X, Z); if (Math.abs(v) > .78 || u > 2.22 || u < 0) return null; return this.rampa(u); },
+  // altura do pé: sobe junto com os degraus e arredonda no começo e no fim, para o passo não dar um tranco ao chegar em cima
+  rampa(u) { const A = .82, B = 2.02, r = .2, F = x => x <= A ? 0 : x >= B ? (B - A) / 2 + (x - B) : (x - A) ** 2 / 2 / (B - A); return 1.3 * (1 - (F(u + r) - F(u - r)) / (2 * r)); },
+  step(dt) { const L = G.L; if (!L || !L.stairCell || G.dead || G.state !== 'noite' || G.port) return; this.cd = Math.max(0, (this.cd || 0) - dt); const p = G.p, o = L.stairCell.get(L.i(L.gx(p.pos.x), L.gz(p.pos.z))); if (!o) return;
+    if (!o.pt) { if (this.cd) return; const [u, v] = this.uv(o, p.pos.x, p.pos.z); if (Math.abs(v) < .7 && u < .9) { this.cd = 1.5; SND.no(); G.pop('A escada desabou. Ache outra.', '#c9b98a'); } return; }
+    if (PORTAL.cruzou(o.pt, .78)) this.passa(o); },
+  passa(o) { if (BARCA.cart && BARCA.cart.held) { BARCA.cart.held = false; G.pop('O carrinho não sobe escada', '#c9b98a'); } PORTAL.passa(o.pt, G.p);
     if (!G.run.dicaAndar) { G.run.dicaAndar = 1; G.q.push({ t: 1.2, f: () => G.say('Monstro não sobe escada. Mas cada andar tem os seus.', 4.2) }); } }
 };
 { const fl = Level.prototype.floor; Level.prototype.floor = function (X, Z) { const y = this.stairCell ? ESCADA.noDegrau(this, X, Z) : null; return y === null ? fl.call(this, X, Z) : Math.max(y, fl.call(this, X, Z)); }; }
