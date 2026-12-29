@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Sustos a noite inteira =====
-   O Zombeteiro não tem mais limite de vezes e ganhou entradas novas (de cabeça para baixo, espiando pelo lado, chegando
-   pelo corredor). Também há sustos que não são dele: visagens, mãos, olhos no escuro, vulto que corre em você.
+   O Zombeteiro não tem mais limite de vezes; os sustos dele estão em js/palhaco.js. Aqui ficam os que não são dele:
+   visagens, olhos no escuro, vulto que corre em você.
    Este arquivo decide QUAL susto e QUANDO; os antigos (fun.js) continuam sendo usados por dentro. */
 Object.assign(SND, {
   urro(at, v = .5, f = 70) { this.tone(f, 1.3, 'sawtooth', v, { to: f * .45, vib: 29, vibD: .3, at, reach: 16 }); this.tone(f * 1.51, 1.1, 'square', v * .4, { to: f * .6, vib: 37, vibD: .2, at, reach: 16 }); this.noise(1.2, 520, .8, v * 1.1, { to: 140, at, reach: 16 }); },
@@ -43,22 +43,7 @@ const SUSTO = {
 
   /* ---------- sustos grandes ---------- */
   GRANDES: {
-    // os dois de antes: luz falha e ele aparece; ou "psiu" nas costas
-    cara() { const b = SUSTO.atras(2.4); G.flick = 1.5; GFX.blackout = 1.6; SND.whisper(b); ZOMB.modo = 'baixo'; ZOMB.wait = { k: 'cara', t: 1.1 + RND() * .9 }; return true; },
-    tras() { SND.psiu(SUSTO.atras(2.4)); ZOMB.modo = 'baixo'; ZOMB.wait = { k: 'tras', t: 6, yaw: G.p.yaw }; return true; },
-    // despenca do teto, de cabeça para baixo
-    teto() { SND.creak(SUSTO.atras(1)); const p = G.p; for (let i = 0; i < 3; i++) G.q.push({ t: .25 + i * .3, f: () => G.puff(p.pos.x + G.fwd.x, p.Y + 2.6, p.pos.z + G.fwd.z, '#8a7f6a', 5) }); ZOMB.modo = 'teto'; ZOMB.wait = { k: 'cara', t: 1.25 }; return true; },
-    // a cabeça vai entrando devagar pelo canto da tela, sem som nenhum
-    espia() { ZOMB.modo = 'lado'; ZOMB.lado = RND() < .5 ? 1 : -1; const v = ZOMB.mesh(), r = v.root, m = { t: 0 }; let t = 0, riu = 0; GFX.cam.add(r); r.scale.setScalar(.5); SUSTO.cena = { passo(dt) { t += dt; m.t += dt; m.bu = false; m.laugh = false; const k = smooth(.2, 2.1, t), s = ZOMB.lado; r.position.set(s * lerp(1.75, .86, k), -.93, -.92); r.rotation.set(0, -s * .62 * k, s * lerp(.05, .3, k)); v.anim(dt, m); if (t > 1.5 && !riu) { riu = 1; SND.risinho(); } if (t > 2.25) { SUSTO.cena = null; ZOMB.scare('espia'); } }, fim() { SUSTO.tira(v); } }; return true; },
-    // parado no fundo do corredor. A luz pisca, ele está mais perto. Pisca de novo...
-    longe() {
-      let P = null, D = 0; for (const d of [13, 11.5, 10, 8.5]) if ((P = SUSTO.frente(d, RND() * .16 - .08))) { D = d; break; } if (!P) return false;
-      const v = SUSTO.figura('zombeteiro'), p = G.p, m = { t: RND() * 9 }, O = { x: P.x - p.pos.x, z: P.z - p.pos.z }, h = Math.hypot(O.x, O.z); O.x /= h; O.z /= h; let f = 0, t = 0; const poe = d => { let x = p.pos.x + O.x * d, z = p.pos.z + O.z * d; if (!G.L.los(p.pos.x, p.pos.z, x, z)) { x = p.pos.x + O.x * d * .5; z = p.pos.z + O.z * d * .5; } SUSTO.poe(v, { x, z, y: G.L.floor(x, z) }, Math.atan2(p.pos.x - x, p.pos.z - z)); }; poe(D);
-      SUSTO.cena = { passo(dt) { t += dt; m.t += dt * .25; m.bu = f > 1; v.anim(dt, m); const q = v.root.position, dx = q.x - p.pos.x, dz = q.z - p.pos.z, d = Math.hypot(dx, dz) || 1, ve = Math.acos(clamp((dx * G.fwd.x + dz * G.fwd.z) / d / (Math.hypot(G.fwd.x, G.fwd.z) || 1), -1, 1)) < .5; v.root.rotation.y = Math.atan2(-dx, -dz);
-        if (f === 0) { if ((ve && t > 1.1) || d < 5) { f = 1; t = 0; SUSTO.apaga(.4); SND.click(0); SND.tone(62, 1.2, 'sine', .5, { to: 40 }); G.q.push({ t: .2, f: () => SUSTO.cena && poe(Math.min(d * .55, 6)) }); } else if (t > 7) SUSTO.fim(); }
-        else if (f === 1 && t > 1.25) { f = 2; t = 0; SUSTO.apaga(.34); SND.click(0); SND.tone(62, 1, 'sine', .6, { to: 38 }); G.q.push({ t: .17, f: () => SUSTO.cena && poe(2.3) }); }
-        else if (f === 2 && t > .85) { SUSTO.apaga(.16); SUSTO.fim(); ZOMB.modo = 'baixo'; ZOMB.scare('longe'); } }, fim() { SUSTO.tira(v); } }; return true;
-    },
+    // os do palhaço ficam em js/palhaco.js
     // um dos monstros da casa surge gritando e vira fumaça: era só uma visagem
     visagem() {
       const P = SUSTO.frente(3.4) && SUSTO.frente(2.3); if (!P) return false; const K = [...new Set(G.mons.map(m => m.k))].filter(k => !['cavaleiro', 'zombeteiro', 'sopravela'].includes(k)); if (!K.length) return false; const k = RND.pick(K), v = SUSTO.figura(k), p = G.p, m = { t: 1, pos: new V3(P.x, 0, P.z), yaw: 0, moving: true, hunt: true, near: true, speed: 4, stun: 0, sing: false, reset: 1 }; let t = -.42, foi = 0; SUSTO.apaga(.42); SND.click(0); SND.vento(null, .25); const O = { x: P.x - p.pos.x, z: P.z - p.pos.z }, h = Math.hypot(O.x, O.z); O.x /= h; O.z /= h;

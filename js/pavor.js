@@ -44,8 +44,8 @@ const PAVOR = {
   },
   // cópia do monstro só para o susto, com material próprio, boca que rasga e olhos fundos
   figura(k) {
-    if (this.F[k]) return this.F[k]; if (!this.CARAS[k] || !MODELOS.d[k] || !MON[k]) return null; this.monta(); const q = this.CARAS[k], R = ROSTOS.R[k], v = MON[k](), B = {}, F = { k, q, v, B, m: { t: 2, pos: GFX.cam.position, yaw: 0, moving: false, hunt: true, near: true, speed: 0, stun: 0, sing: false, awake: 1, reset: 1, ato: { tecela: 2, sosia: 1, sopravela: 3 }[k] || 0 } };
-    ROSTOS.uni(F, MODELOS.d[k].H.ossos.find(b => b.n === (q.o || 'cabeca')).o); v.root.traverse(n => { if (n.isBone && !B[n.name]) B[n.name] = n; if (n.isSkinnedMesh) { let o = {}; const D = n.userData.lod; for (const c in D.m || {}) if (D.m[c] === n.material) o = JSON.parse(c); n.material = this.carne(this.cru.call(MODELOS, D, { ...o, luz: (o.luz || 1.2) * .92 }), o, R && D === MODELOS.d[k] ? F : null); n.castShadow = n.receiveShadow = false; n.frustumCulled = false; } }); if (R) for (const c of v.root.children) if (c !== v.raiz && !c.isSkinnedMesh) c.traverse(n => { if (n.material === MAT.glow) n.visible = false; });
+    if (this.F[k]) return this.F[k]; const q = this.CARAS[k], M = q && q.de || k; if (!q || !MODELOS.d[M] || !MON[M]) return null; this.monta(); const R = ROSTOS.R[k], v = MON[M](), B = {}, F = { k, q, v, B, m: { t: 2, pos: GFX.cam.position, yaw: 0, moving: false, hunt: true, near: true, speed: 0, stun: 0, sing: false, awake: 1, reset: 1, ato: { tecela: 2, sosia: 1, sopravela: 3 }[k] || 0 } };
+    ROSTOS.uni(F, MODELOS.d[M].H.ossos.find(b => b.n === (q.o || 'cabeca')).o); v.root.traverse(n => { if (n.isBone && !B[n.name]) B[n.name] = n; if (n.isSkinnedMesh) { let o = {}; const D = n.userData.lod; for (const c in D.m || {}) if (D.m[c] === n.material) o = JSON.parse(c); n.material = this.carne(this.cru.call(MODELOS, D, { ...o, luz: (o.luz || 1.2) * .92 }), o, R && D === MODELOS.d[M] ? F : null); n.castShadow = n.receiveShadow = false; n.frustumCulled = false; } }); if (R) for (const c of v.root.children) if (c !== v.raiz && !c.isSkinnedMesh) c.traverse(n => { if (n.material === MAT.glow) n.visible = false; });
     const h = F.h = B[q.o || 'cabeca']; F.s0 = h.scale.clone(); if (R) for (const c of h.children) if (!c.isBone) c.traverse(n => { if (n.material === MAT.glow) n.visible = false; });
     ROSTOS.faz(F);
     this.F[k] = F; return F;
@@ -85,12 +85,12 @@ Object.assign(SND, {
 
 Object.assign(PAVOR, {
   b: null, r: null, pos: 0, ult: -9, saco: {}, vez: {},
-  on(k) { return G.opt.susto && !!this.CARAS[k] && !!MODELOS.d[k] && !!GFX.R; },
+  on(k) { const q = this.CARAS[k]; return G.opt.susto && !!q && !!MODELOS.d[q.de || k] && !!GFX.R; },
   // tira um da sacola; só repete depois que todos saíram
   tira(n, L) { const S = this.saco; if (!S[n] || !S[n].length) { S[n] = RND.shuffle(L.slice()); if (S[n].length > 1 && S[n][S[n].length - 1] === this.vez[n]) S[n].unshift(S[n].pop()); } return this.vez[n] = S[n].pop(); },
   grita(k, v, o) { const i = this.gi = 1 - (this.gi || 0); SND.pavor(k + i, v, { vel: .93 + RND() * .14, ...o }); },
   // a cara pula na tela. o: jeito, d (duração), v (volume), k (quanto o mundo some), lado
-  bam(k, o) { const F = this.figura(k); if (!F) return false; F.calmo = null; F.m.t = 2 + RND() * 20; this.b = { F, t: 0, d: .5, v: 1, k: 1, lado: RND() < .5 ? 1 : -1, vira: RND() < .5 ? 1 : -1, ...o }; this.grita(k, this.b.v, { ate: this.b.d + (o.eco || 0), lado: o.pan || 0 }); G.shake(1); this.passo(0); return true; },
+  bam(k, o) { const F = this.figura(k); if (!F) return false; F.calmo = null; F.m.t = 2 + RND() * 20; this.b = { F, t: 0, d: .5, v: 1, k: 1, lado: RND() < .5 ? 1 : -1, vira: RND() < .5 ? 1 : -1, ...o }; this.grita(F.q.de || k, this.b.v, { ate: this.b.d + (o.eco || 0), lado: o.pan || 0 }); G.shake(1); this.passo(0); return true; },
   // onde a cara está a cada instante, conforme o jeito
   JEITO: {
     bote(b, t, u) { const p = 1 - Math.pow(1 - clamp(t / .1), 4), e = smooth(b.d - .12, b.d, t); return { d: lerp(lerp(4.6, .8, p), .56, u) * lerp(1, .3, e), a: smooth(.02, .15, t), rol: b.vira * lerp(.35, .1, p), zb: lerp(.55, .025, p) + e * .5, tr: t > .1 ? .3 : 0, fov: lerp(108, 88, p) }; },
@@ -133,7 +133,7 @@ Object.assign(PAVOR, {
   },
   acaba() { if (!this.r) return; this.r = null; this.b = null; this.q = null; this.pos = 0; document.body.classList.remove('pavor', 'pavor-txt'); SND.cala(1, .8); },
   // deixa tudo pronto no começo da noite, um pouquinho por vez, para o susto não engasgar
-  prepara() { const n = this.np = (this.np || 0) + 1; SND.cala(1); if (!G.opt.susto || !GFX.R) return; const L = [...new Set(G.mons.map(m => m.k))].filter(k => this.CARAS[k] && !this.F[k]), passo = () => { if (n !== this.np) return; const k = L.shift(); if (!k) return; if (this.b || this.r || !this.on(k)) return void setTimeout(passo, 400); const F = this.figura(k); if (F) { const q0 = this.q; this.pose(F, { a: 1, d: F.q.d, luz: 1 }, .02); const R = GFX.R, t = this.mini || (this.mini = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 })), usa = f => { const w = R.getRenderTarget(); R.setRenderTarget(t); try { return f(); } finally { R.setRenderTarget(w); } };
+  prepara() { const n = this.np = (this.np || 0) + 1; SND.cala(1); if (!G.opt.susto || !GFX.R) return; const L = [...new Set([...G.mons.map(m => m.k), ...(this.EXTRA || [])])].filter(k => this.CARAS[k] && !this.F[k]), passo = () => { if (n !== this.np) return; const k = L.shift(); if (!k) return; if (this.b || this.r || !this.on(k)) return void setTimeout(passo, 400); const F = this.figura(k); if (F) { const q0 = this.q; this.pose(F, { a: 1, d: F.q.d, luz: 1 }, .02); const R = GFX.R, t = this.mini || (this.mini = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 })), usa = f => { const w = R.getRenderTarget(); R.setRenderTarget(t); try { return f(); } finally { R.setRenderTarget(w); } };
       // a placa de vídeo prepara o desenho em segundo plano; só depois a cara é desenhada uma vez, bem pequena, para não engasgar na hora do susto
       const fim = () => { if (n !== this.np) return; if (!this.b && !this.r && this.on(k)) { const q1 = this.q; this.pose(F, { a: 1, d: F.q.d, luz: 1 }, .02); usa(() => R.render(this.S, this.C)); this.q = q1; } setTimeout(passo, 180); }; let p = null; try { if (R.compileAsync && R.extensions.has('KHR_parallel_shader_compile')) p = usa(() => R.compileAsync(this.S, this.C)); } catch (e) { p = null; } this.q = q0; if (p) p.then(fim, fim); else fim(); return; } setTimeout(passo, 180); }; setTimeout(passo, 600); }
 });
