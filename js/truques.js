@@ -141,7 +141,7 @@ Object.assign(Mon.prototype, {
   },
 
   /* ---------- Conde Purpurina ----------
-     Luz na cara ainda faz ele posar, mas ele aprendeu a soprar a lanterna, a hipnotizar quem fica no escuro,
+     Na luz ele faz um ensaio de fotos inteiro (js/conde.js) e vai embora em revoada. Se a luz sai no meio, ele sopra a lanterna. Também hipnotiza quem fica no escuro,
      a virar morcego e voltar pelas costas. E a mordida agora segura: dá para se soltar. */
   vampiro(dt, d, rage) {
     const C = NET.gente(); this.ap = (this.ap ?? 4) - dt; this.hp = (this.hp ?? 0) - dt;
@@ -150,10 +150,11 @@ Object.assign(Mon.prototype, {
     const L = C.find(T => T.lan && this.dist(T.pos) < Math.min(20, 14 * G.lum) && this.see(T) && this.aim(T) < .4); if (L) this.T = L; const T = this.T, los = this.dist() < 20 && this.see(); this.lit = !!L;
     if (this.lit) {
       this.stop(); this.face(dt); this.lum = (this.lum || 0) + dt; if (this.snd < 0) { SND.violin(this.pos); this.snd = 2.2; if (RND() < .5) G.quip('vampiro'); }
-      if (this.lum > .95 && this.ap < 0) { this.ap = RND.range(17, 26); this.lum = 0; this.cd = Math.min(this.cd, 0); this.lit = false; SND.vento(this.pos, .7); SND.laugh(this.pos, 210); for (const o of C) if (this.dist(o.pos) < 15) this.manda(o, 'apaga', 1.4); this.hp = .7; return; }
-      if (this.lum > (G.lum > 1 ? 1.5 : 2.5)) { G.aud(12); ENC.ev('conde'); if ((this.rev = !this.rev)) return this.revoada(T); this.poof(); G.say('O Conde sumiu numa nuvem de morcegos e vergonha.', 3); } return;
+      this.sem = 0; if (this.lum > (G.lum > 1 ? CONDE.T2 : CONDE.T)) { G.aud(12); ENC.ev('conde'); if ((this.rev = !this.rev)) return this.revoada(T); this.poof(); G.say('Fim do ensaio. O Conde saiu numa revoada cor-de-rosa.', 3); } return;
     }
-    this.lum = Math.max(0, (this.lum || 0) - dt * .5); if (this.cd > 0 || T.safe || !(d < 9 || (d < 18 && los))) return this.roam(2.6, dt); this.hunt = true;
+    // tirou a luz dele no meio das poses: ele se ofende e sopra a lanterna de quem está perto
+    if (this.lum > 1 && this.ap < 0 && (this.sem = (this.sem || 0) + dt) > .5 && los) { this.ap = RND.range(17, 26); this.lum = 0; this.cd = Math.min(this.cd, 0); SND.vento(this.pos, .7); SND.laugh(this.pos, 210); G.pop('Você estragou a foto dele!', '#ff8ac8'); for (const o of C) if (this.dist(o.pos) < 15) this.manda(o, 'apaga', 1.4); this.hp = .7; return; }
+    this.lum = Math.max(0, (this.lum || 0) - dt * .4); if (this.cd > 0 || T.safe || !(d < 9 || (d < 18 && los))) return this.roam(2.6, dt); this.hunt = true;
     // no escuro, quem encara os olhos dele vai andando sozinho até a boca
     if (this.hp < 0 && !T.lan && los && d > 2 && d < 12 && this.aim(T) < .55) { this.hp = 9; this.manda(T, 'hip'); this.lento = 3.4; }
     if (this.lento > 0) { this.lento -= dt; if (T.lan) this.lento = 0; } this.go(T.pos.x, T.pos.z, (this.lento > 0 ? 1.1 : 4 + G.run.tier * .25) * rage, dt); if (this.snd < 0) { SND.laugh(this.pos, 190); this.snd = 5; }
@@ -161,11 +162,11 @@ Object.assign(Mon.prototype, {
   },
   solta(ok) { this.preso = null; this.morde = false; if (ok) { this.stun = 1.6; this.cd = 5; SND.guincho(this.pos, .3, 600); G.q.push({ t: 1.5, f: () => { if (!this.sum && this.stun <= .3 && G.mons.includes(this)) { NET.mon = this; this.poof(); NET.mon = null; } } }); } else this.poof(); },
   revoada(T) { // vira morcego, passa por cima de você e reaparece atrás
-    const L = G.L, a = this.pos; SND.fumo(a.x, this.y0 + 1.1, a.z, 'breu', 22, .5); SND.bats(this.pos); SND.revoada(R2(a.x), R2(this.y0 + 1.3), R2(a.z), R2(T.pos.x), R2(T.pos.z), 20); let p = null; for (let k = 0; k < 24; k++) { const q = L.rnd(6, T.pos.x, T.pos.z, 11 + k * .3), dx = q.x - T.pos.x, dz = q.z - T.pos.z, h = Math.hypot(dx, dz) || 1; if ((dx * T.fwd.x + dz * T.fwd.z) / h < -.15) { p = q; break; } }
+    const L = G.L, a = this.pos; SND.fumo(a.x, this.y0 + 1.1, a.z, 'rosa', 20, .5); SND.bats(this.pos); SND.revoada(R2(a.x), R2(this.y0 + 1.3), R2(a.z), R2(T.pos.x), R2(T.pos.z), 20); let p = null; for (let k = 0; k < 24; k++) { const q = L.rnd(6, T.pos.x, T.pos.z, 11 + k * .3), dx = q.x - T.pos.x, dz = q.z - T.pos.z, h = Math.hypot(dx, dz) || 1; if ((dx * T.fwd.x + dz * T.fwd.z) / h < -.15) { p = q; break; } }
     if (!p) return this.poof(); this.pos.set(p.x, 0, p.z); this.fl = 1; this.path = this.goal = null; this.lum = 0; this.lit = false; this.esp = 1.7; this.cd = 0; this.ap = 8; this.hp = 1.5; },
-  poof() { SND.fumo(this.pos.x, this.y0 + 1.1, this.pos.z, 'breu', 20, .5); SND.bats(this.pos); SND.revoada(R2(this.pos.x), R2(this.y0 + 1.4), R2(this.pos.z), R2(this.pos.x + RND.range(-4, 4)), R2(this.pos.z + RND.range(-4, 4)), 10); SND.noise(.5, 900, .8, .3, { at: this.pos, to: 3000 }); this.flee(); this.cd = 11; this.lum = 0; this.lit = false; }
+  poof() { SND.fumo(this.pos.x, this.y0 + 1.1, this.pos.z, 'rosa', 18, .5); SND.bats(this.pos); SND.revoada(R2(this.pos.x), R2(this.y0 + 1.4), R2(this.pos.z), R2(this.pos.x + RND.range(-4, 4)), R2(this.pos.z + RND.range(-4, 4)), 10); SND.noise(.5, 900, .8, .3, { at: this.pos, to: 3000 }); this.flee(); this.cd = 11; this.lum = 0; this.lit = false; }
 });
-Object.assign(LORE.vampiro, { regra: 'Com luz na cara, ele brilha e faz pose.', dica: 'Se ele soprar a lanterna, acenda de novo (F). Mordeu? Aperte E sem parar.' });
+Object.assign(LORE.vampiro, { regra: 'Com luz na cara, ele brilha e faz pose.', dica: 'Segure a luz nele até ele ir embora: se tirar no meio das poses, ele sopra a lanterna. Mordeu? Aperte E sem parar.' });
 // bruxa montada: deita na vassoura no rasante, e a mira levanta voo
 { const f = MON.bruxa; MON.bruxa = () => { const v = f(), an = v.anim, r = v.root.children[0]; let R = 0, M = 0; v.anim = (dt, m) => { an(dt, m); R = damp(R, m.ras ? 1 : 0, 9, dt); M = damp(M, m.mira ? 1 : 0, 6, dt); if (r) { r.position.y += M * .5 + R * .35; r.rotation.x += R * .75 - M * .25; } }; return v; }; }
 // vampiro mordendo: boca aberta e corpo jogado para a frente
