@@ -1,10 +1,10 @@
 'use strict';
 /* ===== Monstros: cada um obedece a UMA regra de luz, olhar ou barulho ===== */
 const LORE = {
-  anjo: { n: 'Anjo de Pedra', sent: 'Olhar', regra: 'Só anda quando ninguém está olhando.', dica: 'Fique de olho nele e saia de ré.', morte: 'O anjo só queria um abraço. Um abraço de oitocentos quilos.' },
+  anjo: { n: 'Anjo de Pedra', sent: 'Olhar', regra: 'Só anda quando ninguém está olhando, e só vai atrás de quem ele vê.', dica: 'Saia de ré e suma da vista dele. Porta fechada ele não abre.', morte: 'O anjo só queria um abraço. Um abraço de oitocentos quilos.' },
   vampiro: { n: 'Conde Purpurina', sent: 'Luz', regra: 'Com luz na cara, ele brilha e faz pose.', dica: 'Mire a lanterna nele até ele sumir de vergonha.', morte: 'O Conde tomou você de canudinho.' },
   cavaleiro: { n: 'Cavaleiro Sem Cabeça', sent: 'Luz', regra: 'Enxerga a sua lanterna de muito longe.', dica: 'Ouviu casco de cavalo? Apague a luz (F).', morte: 'Ele finalmente achou uma cabeça. A sua.' },
-  lobisomem: { n: 'Lobisomem', sent: 'Barulho', regra: 'Enxerga mal, mas escuta tudo.', dica: 'Agache (C), ande devagar e não derrube nada.', morte: 'Você virou petisco. Da próxima, tire o sapato.' },
+  lobisomem: { n: 'Lobisomem', sent: 'Barulho', regra: 'Enxerga mal, mas escuta tudo.', dica: 'Agache (C) e ande devagar. Falou no microfone perto dele? Ele pula em você.', morte: 'Você virou petisco. Da próxima, tire o sapato.' },
   gorgona: { n: 'Górgona', sent: 'Olhar', regra: 'Quem olha para ela vira pedra.', dica: 'Olhe para o chão e siga o som do chiado.', morte: 'Você agora é decoração de jardim.' },
   esqueleto: { n: 'Pirata Mão-Leve', sent: 'Barulho', regra: 'Rouba a sua melhor relíquia e corre.', dica: 'Grite (Q) perto dele: ele desmonta de susto.', morte: 'Como você conseguiu morrer para um ladrão de galinha?' },
   bruxa: { n: 'Bruxa Desafinada', sent: 'Movimento', regra: 'Ande só enquanto ela canta.', dica: 'Parou a música? Fique imóvel ou vire sapo.', morte: 'Você morreu de unhada de bruxa. Nem foi o feitiço.' },
@@ -31,15 +31,21 @@ class Mon {
   }
   aim(T = this.T) { const f = T.fwd, p = T.pos, d = this.dist(p) || 1; return Math.acos(clamp(((this.pos.x - p.x) * f.x + (this.pos.z - p.z) * f.z) / d / (Math.hypot(f.x, f.z) || 1), -1, 1)); }
   go(x, z, sp, dt) {
-    const L = G.L, q = this.pos, nod = this.k === 'noiva'; this.pt -= dt; if (this.pt <= 0 || !this.path) { this.pt = .35 + RND() * .25; this.path = L.clear(q.x, q.z, x, z, nod) ? Object.assign([[x, z]], { ok: true }) : L.path(q.x, q.z, x, z, nod); }
+    const L = G.L, q = this.pos, nod = this.k === 'noiva' || this.k === 'anjo' || this.largou > 12 || !!(this.viu && this.viu.t); this.pt -= dt; if (this.pt <= 0 || !this.path) { this.pt = .35 + RND() * .25; this.path = L.clear(q.x, q.z, x, z, nod) ? Object.assign([[x, z]], { ok: true }) : L.path(q.x, q.z, x, z, nod); }
     const P = this.path; if (!P || !P.length) { this.moving = false; this.speed = 0; return this.dist({ x, z }); }
     let [a, b] = P[0], d = Math.hypot(a - q.x, b - q.z); if (d < .35 && P.length > 1) { P.shift();[a, b] = P[0]; d = Math.hypot(a - q.x, b - q.z); }
-    if (L.dm.size && d > .1) { const X = L.gx(q.x), Z = L.gz(q.z), A = L.gx(q.x + (a - q.x) / d * 1.1), B = L.gz(q.z + (b - q.z) / d * 1.1); if ((A !== X || B !== Z) && L.in(X, Z)) { const e = L.door(X, Z, A > X ? 1 : A < X ? 3 : B > Z ? 2 : 0); if (e && e.o < .5 && !nod) { if (!e.w && !e.lock) G.openDoor(e, 'monstro'); this.moving = false; this.speed = 0; return Math.hypot(x - q.x, z - q.z); } } }
+    if (L.dm.size && d > .1) { const X = L.gx(q.x), Z = L.gz(q.z), A = L.gx(q.x + (a - q.x) / d * 1.1), B = L.gz(q.z + (b - q.z) / d * 1.1); if ((A !== X || B !== Z) && L.in(X, Z)) { const e = L.door(X, Z, A > X ? 1 : A < X ? 3 : B > Z ? 2 : 0); if (e && e.o < .5) { if (nod) this.path = null; else if (!e.w && !e.lock) G.openDoor(e, 'monstro'); this.moving = false; this.speed = 0; return Math.hypot(x - q.x, z - q.z); } } }
     if (d > .02) { const s = Math.min(d, sp * dt); q.x += (a - q.x) / d * s; q.z += (b - q.z) / d * s; L.collide(q, Math.min(.6, this.v.r), 'm'); this.yaw += angD(this.yaw, Math.atan2(a - q.x, b - q.z)) * (1 - Math.exp(-9 * dt)); }
     this.moving = sp > 0; this.speed = sp; return Math.hypot(x - q.x, z - q.z);
   }
   face(dt, k = 8) { const p = this.T.pos; this.yaw += angD(this.yaw, Math.atan2(p.x - this.pos.x, p.z - this.pos.z)) * (1 - Math.exp(-k * dt)); }
   stop() { this.moving = false; this.speed = 0; }
+  // quem ele enxerga agora: mesmo andar, até r metros, sem parede nem porta fechada no meio
+  enxerga(r) { let b = null; for (const T of NET.gente()) { const d = this.dist(T.pos); if (!T.safe && d < r && G.L.andar(T.pos.x) === G.L.andar(this.pos.x) && this.see(T)) { r = d; b = T; } } return b; }
+  // anjo e carrasco só perseguem quem veem. Perdeu de vista, vão até onde a pessoa estava por no máximo t segundos; sem achar ninguém, desistem.
+  // Devolve o ponto para onde ir, ou null quando não há ninguém para perseguir
+  rastro(dt, r, t) { const V = this.enxerga(this.viu ? r + 6 : r), q = this.viu; if (V) { this.T = V; this.pt = q && q.t ? 0 : this.pt; return this.viu = { x: V.pos.x, z: V.pos.z, t: 0 }; } if (!q) return null; q.t += dt; const P = this.path; if (q.t > t || this.dist(q) < 1.2 || P && P.ok === false && q.t > .5) { this.perde(); return null; } return q; }
+  perde() { this.viu = null; this.path = null; this.goal = null; this.largou = 25; this.stop(); }
   roam(sp, dt, min = 9) { if (!this.goal || this.go(this.goal.x, this.goal.z, sp, dt) < 1.2 || (this.gt -= dt) < 0) { const V = RND() < .4 && G.t > 22 ? G.items.filter(i => i.st === 'mundo' && !i.v && !i.d.obj && (i.rar === 2 || i.d.big) && G.L.andar(i.pos.x) === G.L.andar(this.pos.x)) : [], o = V.length && RND.pick(V); this.goal = o ? G.L.rnd(0, o.pos.x, o.pos.z, 6) : G.L.rnd(min, this.pos.x, this.pos.z); this.gt = 25; this.path = null; } }
   flee(min = 24) { this.fl = 1; const p = G.L.rnd(min, this.T.pos.x, this.T.pos.z); this.pos.set(p.x, 0, p.z); this.path = null; this.goal = null; this.reset = 1; }
   hear(x, z, r) { if (this.sum || this.st === 'recua') return; if (this.k === 'lobisomem' && this.stun <= 0 && Math.hypot(x - this.pos.x, z - this.pos.z) < r && G.L.andar(x) === G.L.andar(this.pos.x)) { if (this.st !== 'caça' && this.lt <= 0) { SND.growl(this.pos); this.lt = 3; } this.goal = { x, z }; this.gt = 9; this.mem = 2.2; this.st = 'investiga'; this.path = null; } }
@@ -70,8 +76,8 @@ class Mon {
     NET.mon = this; SND.chega(this.pos); NET.mon = null; }
   update(dt) {
     if (this.ciclo(dt)) return;
-    this.T = this.pick(); NET.mon = this; this.viva = this.parado = false; this.t += dt; this.cd -= dt; this.snd -= dt; this.lt -= dt; const d = this.dist(); this.hunt = false; const outro = G.L.nf > 1 && G.L.andar(this.T.pos.x) !== G.L.andar(this.pos.x);
-    if (this.stun > 0) { this.stun -= dt; this.stop(); this.lit = false; } else if (outro) { this.near = this.lit = false; this.sing = true; if (this.k === 'anjo') this.stop(); else this.roam(2, dt); } else if (G.lure && !this.loot && d > 3 && ['vampiro', 'bruxa', 'esqueleto', 'lobisomem', 'gorgona', 'noiva', 'cavaleiro'].includes(this.k) && this.dist(G.lure) < 24) { this.near = this.lit = this.sing = false; if (this.go(G.lure.x, G.lure.z, 4.4, dt) < 1.3) this.stop(); } else if (G.t < 9 && d > 9) { this.near = false; this.roam(this.k === 'cavaleiro' ? 4.5 : this.k === 'anjo' ? 0 : 2, dt); } else this[this.k](dt, d, G.rage);
+    this.T = this.pick(); NET.mon = this; this.viva = this.parado = false; this.t += dt; this.cd -= dt; this.snd -= dt; this.lt -= dt; if (this.largou > 0) this.largou -= dt; const d = this.dist(); this.hunt = false; const outro = G.L.nf > 1 && G.L.andar(this.T.pos.x) !== G.L.andar(this.pos.x);
+    if (this.stun > 0) { this.stun -= dt; this.stop(); this.lit = false; } else if (outro) { this.viu = null; this.near = this.lit = false; this.sing = true; if (this.k === 'anjo') this.stop(); else this.roam(2, dt); } else if (G.lure && !this.loot && d > 3 && ['vampiro', 'bruxa', 'esqueleto', 'lobisomem', 'gorgona', 'noiva', 'cavaleiro'].includes(this.k) && this.dist(G.lure) < 24) { this.near = this.lit = this.sing = false; if (this.go(G.lure.x, G.lure.z, 4.4, dt) < 1.3) this.stop(); } else if (G.t < 9 && d > 9) { this.near = false; this.roam(this.k === 'cavaleiro' ? 4.5 : this.k === 'anjo' ? 0 : 2, dt); } else this[this.k](dt, d, G.rage);
     this.sente(); NET.mon = null; this.pinta(dt);
   }
   pinta(dt) {
@@ -79,11 +85,12 @@ class Mon {
   }
   attack(dmg) { const T = this.T, p = T.pos, d = this.dist() || 1, x = (p.x - this.pos.x) / d, z = (p.z - this.pos.z) / d; if (T.eu) return G.hurt(dmg, this.k, { x, z }); NET.tell('dn', T.id, dmg, this.k, R2(x), R2(z)); return true; }
 
-  anjo(dt, d, rage) {
-    this.nap = (this.nap || 0) - dt; const v = NET.gente().some(T => this.seen(1.06, T)); if (!this.awake) { this.stop(); this.near = false; if (this.nap < 0 && ((v && d < 20) || G.t > 50)) { this.awake = 1; this.tire = 45; } return; }
-    if (v && d < 16) ENC.ev('anjo', dt); if (v || this.T.safe) { if (this.moving) SND.thud(this.pos, .3); this.stop(); this.v.freeze = 1; this.parado = true; if (this.T.safe) this.near = false; return; }
-    this.tire -= dt; if (this.tire < 0) { this.awake = 0; this.nap = 14; } this.near = d < 7; if (d > 36) return this.stop(); this.go(this.T.pos.x, this.T.pos.z, (4.6 + G.run.tier * .35) * rage, dt); this.hunt = true; if (this.snd < 0) { SND.scrape(this.pos); this.snd = .26; }
-    if (d < 1.15) { this.attack(45); this.flee(); this.near = false; this.awake = 0; this.nap = 10; }
+  anjo(dt, d, rage) { // despistou, ele vira estátua de novo e só acorda se vir alguém
+    this.nap = (this.nap || 0) - dt; if (!this.awake) { this.stop(); this.near = false; this.viu = null; const V = this.nap < 0 && this.enxerga(20); if (V) { this.T = V; this.awake = 1; this.tire = 45; } return; }
+    const v = NET.gente().some(T => this.seen(1.06, T)), A = this.rastro(v ? 0 : dt, 26, 3); if (!A) { this.awake = 0; this.nap = 1.5; this.near = false; return; } d = this.dist();
+    if (v && d < 16) ENC.ev('anjo', dt); if (v) { if (this.moving) SND.thud(this.pos, .3); this.stop(); this.v.freeze = 1; this.parado = true; return; }
+    this.tire -= dt; if (this.tire < 0) { this.awake = 0; this.nap = 14; } this.near = d < 7 && !A.t; this.go(A.x, A.z, (4.6 + G.run.tier * .35) * rage, dt); this.hunt = true; if (this.moving && this.snd < 0) { SND.scrape(this.pos); this.snd = .26; }
+    if (d < 1.15 && !A.t) { this.attack(45); this.flee(); this.near = false; this.awake = 0; this.nap = 10; }
   }
   // vampiro e bruxa: js/truques.js
   cavaleiro(dt, d, rage) {
@@ -93,10 +100,13 @@ class Mon {
     else if (this.st === 'carga') { this.hunt = true; if (vis) this.last = { x: T.pos.x, z: T.pos.z }; if (this.go(this.last.x, this.last.z, 10.2 * rage, dt) < .8 && !vis) { this.st = 'procura'; this.w = 2.4; this.cd = 1; G.aud(10); } if (d < 1.7) { this.attack(50); this.st = 'ronda'; this.cd = 10; this.goal = G.L.rnd(18, this.pos.x, this.pos.z); this.gt = 12; this.path = null; } }
     if (this.moving && this.snd < 0) { SND.hoof(this.pos, .9 + RND() * .3); this.snd = this.speed > 8 ? .12 : .21; }
   }
+  // quem está falando no microfone perto dele: até 12 m à vista, 8 m atrás de parede. Um estalo solto não conta, só fala
+  ouve(dt) { let b = null, r = 99; const O = this.ouvidos || (this.ouvidos = new Map()); for (const T of NET.gente()) { const d = this.dist(T.pos), t = T.falando && !T.safe ? (O.get(T) || 0) + dt : 0; O.set(T, t); if (t > .4 && d < r && (d < 8 || d < 12 && this.see(T))) { r = d; b = T; } } return b; }
   lobisomem(dt, d, rage) {
+    const V = this.ouve(dt); this.voz = (this.voz || 0) - dt; if (V && this.st !== 'recua') { if (this.voz <= 0 || this.st !== 'caça') { SND.growl(this.pos, .6); SND.sting(); G.pop('O Lobisomem ouviu uma voz!', '#ff6a5a'); } this.quem = V; this.voz = 1.6; this.st = 'caça'; this.mem = 1.7; } if (this.voz > 0 && this.st === 'caça' && NET.gente().includes(this.quem)) { this.T = this.quem; d = this.dist(); }
     this.sniff = false; this.mem -= dt; this.hw = (this.hw ?? 12 + RND() * 20) - dt; if (this.hw < 0) { this.hw = 40 + RND() * 25; SND.howl(this.pos); }
     const T = this.T, loud = !T.safe && ((d < 9 && T.nz > .3) || (d < 4.5 && T.nz > .08) || d < 1.7); if (loud && this.cd < 0) { if (this.st !== 'caça') { SND.growl(this.pos, .5); SND.sting(); } this.st = 'caça'; this.mem = 1.7; }
-    if (this.st === 'caça') { if (this.mem < 0 || this.T.safe) { this.st = 'fareja'; this.w = 3; G.aud(10); return; } this.hunt = true; this.go(this.T.pos.x, this.T.pos.z, (6.5 + G.run.tier * .2) * rage, dt); if (this.snd < 0) { SND.growl(this.pos, .22); this.snd = 1.1; } if (d < 1.35) { this.attack(38); this.cd = 9; this.st = 'recua'; this.w = 6; this.goal = G.L.rnd(15, this.pos.x, this.pos.z, 30); this.path = null; } }
+    if (this.st === 'caça') { if (this.mem < 0 || this.T.safe) { this.st = 'fareja'; this.w = 3; G.aud(10); return; } this.hunt = true; this.go(this.T.pos.x, this.T.pos.z, (this.voz > 0 ? 9.4 : 6.5 + G.run.tier * .2) * rage, dt); if (this.snd < 0) { SND.growl(this.pos, .22); this.snd = 1.1; } if (d < 1.35) { this.attack(38); this.cd = 9; this.st = 'recua'; this.w = 6; this.goal = G.L.rnd(15, this.pos.x, this.pos.z, 30); this.path = null; } }
     // mordeu, recua para o escuro e uiva: é a sua chance de ficar quieto
     else if (this.st === 'recua') { if (this.go(this.goal.x, this.goal.z, 6.2, dt) < 1.4 || (this.w -= dt) < 0) { SND.howl(this.pos); this.st = 'fareja'; this.w = 2.4; } }
     else if (this.st === 'investiga') { this.hunt = true; if (this.go(this.goal.x, this.goal.z, 5.8 * rage, dt) < 1.4 || (this.gt -= dt) < 0) { this.st = 'fareja'; this.w = 3.4; } }

@@ -5,7 +5,7 @@
 MODELOS.LISTA.push('sopravela', 'carrasco', 'tecela', 'sosia');
 Object.assign(LORE, {
   sopravela: { n: 'Sopra-Vela', foto: [.6, .7], sent: 'Luz', regra: 'Sopra a sua lanterna e pula na sua cara.', dica: 'Viu uma chaminha andando sozinha? Grite (Q) quando ele chegar perto.', morte: 'Ele fez um pedido e soprou você.' },
-  carrasco: { n: 'Carrasco de Pano', foto: [.8, .46], sent: 'Passo', regra: 'Nunca corre, nunca para e sabe onde você está.', dica: 'Ergueu o machado? Saia da frente: a lâmina prende no chão.', morte: 'Você perdeu a cabeça com esse trabalho.' },
+  carrasco: { n: 'Carrasco de Pano', foto: [.8, .46], sent: 'Passo', regra: 'Nunca corre, mas não larga quem ele está vendo.', dica: 'Suma da vista dele e ele desiste. Ergueu o machado? Saia da frente.', morte: 'Você perdeu a cabeça com esse trabalho.' },
   tecela: { n: 'Dona Tecelã', foto: [.82, .4], sent: 'Teia', regra: 'Pisou na teia em pé, ela vem correndo.', dica: 'Passe pela teia com calma, agachando (C). Grudou? Aperte E sem parar.', morte: 'Você foi embrulhado para viagem.' },
   sosia: { n: 'Falso Amigo', foto: [.7, .8], sent: 'Confiança', regra: 'Parece gente, mas a chama da lanterna dele é verde.', dica: 'Não chegue perto de quem não fala. Se ele se abrir, corra e feche a porta.', morte: 'Amigo é para essas coisas. Esse não era.' }
 });
@@ -136,11 +136,12 @@ PEDIDOS.tz = (a, id) => { if (typeof id === 'number') { TEIA.tira(id); NET.tell(
 { const c0 = Mon.prototype.scare; Mon.prototype.scare = function (p = G.p.pos) { if (this.k === 'sopravela' && !this.sum && this.stun <= 0 && this.dist(p) < 10) { NET.mon = this; if (this.preso) { const T = this.preso.T; this.solta(true); this.manda(T, 'descara'); } else { this.ato = 0; this.stun = 3; this.foge = 6; this.cd = 12; SND.guincho(this.pos, .25, 1300); } G.aud(8); NET.mon = null; return; } return c0.call(this, p); }; }
 { const h0 = Mon.prototype.hear; Mon.prototype.hear = function (x, z, r) { if (this.k === 'tecela' && !this.sum && !(this.alerta > 0) && r > 12 && this.dist({ x, z }) < r * .8 && G.L.andar(x) === G.L.andar(this.pos.x)) { this.goal = { x, z }; this.gt = 9; this.path = null; } return h0.call(this, x, z, r); }; }
 Object.assign(Mon.prototype, {
-  carrasco(dt, d, rage) { // reto na sua direção, devagar, a noite inteira
+  carrasco(dt, d, rage) { // reto na sua direção, devagar, enquanto estiver vendo você
     const T = this.T; this.pa = (this.pa || 0) - dt;
     if (this.ato === 1) { this.stop(); this.hunt = true; if ((this.w -= dt) > .3) this.face(dt, 5); if (this.w < 0) { this.ato = 2; this.w = 2.5; this.cc = .8; SND.pancada(this.pos, 1); SND.crash(this.pos); SND.fumo(this.pos.x + Math.sin(this.yaw) * 1.6, this.y0 + .2, this.pos.z + Math.cos(this.yaw) * 1.6, 'cinza', 14, .5); for (const o of NET.gente()) { if (o.safe) continue; const x = o.pos.x - this.pos.x, z = o.pos.z - this.pos.z, h = Math.hypot(x, z); if (h < 2.35 && (h < .7 || Math.abs(angD(this.yaw, Math.atan2(x, z))) < .55) && this.see(o)) { const t0 = this.T; this.T = o; this.attack(52); this.T = t0; this.w = 4.2; this.cc = 5; } if (h < 7 && o.eu) this.sozinho(() => G.shake(.5)); } } return; }
     if (this.ato === 2) { this.stop(); this.hunt = true; if ((this.w -= dt) < 0) { this.ato = 0; this.cd = this.cc; SND.arrasta(this.pos); } return; }
-    if (T.safe || d > 60) return this.roam(1.6, dt); this.hunt = d < 13; if (d < 1.2) { this.stop(); this.face(dt, 5); } else if (this.go(T.pos.x, T.pos.z, 1.85 * rage, dt) && this.moving && this.snd < 0) { this.snd = .95; SND.arrasta(this.pos); SND.thud(this.pos, .34); } if (d < 1.9 && this.cd < 0 && this.see()) { this.ato = 1; this.w = 1.1; this.stop(); SND.urro(this.pos, .3, 62); this.sozinho(() => T.eu && !G.run.dicaCa && (G.run.dicaCa = 1, G.pop('Saia da frente do machado!', '#ffb04a'))); }
+    const arrasta = () => { if (this.moving && this.snd < 0) { this.snd = .95; SND.arrasta(this.pos); SND.thud(this.pos, .34); } }, era = !!this.viu, A = this.rastro(dt, 22, 1.5); if (!A) { if (era) this.goal = G.L.rnd(14, this.pos.x, this.pos.z, 40), this.gt = 25; this.roam(1.6, dt); return arrasta(); }
+    if (this.T !== T) return this.carrasco(0, this.dist(), rage); this.hunt = d < 13; if (d < 1.2) { this.stop(); this.face(dt, 5); } else { this.go(A.x, A.z, 1.85 * rage, dt); arrasta(); } if (d < 1.9 && this.cd < 0 && this.see()) { this.ato = 1; this.w = 1.1; this.stop(); SND.urro(this.pos, .3, 62); this.sozinho(() => T.eu && !G.run.dicaCa && (G.run.dicaCa = 1, G.pop('Saia da frente do machado!', '#ffb04a'))); }
   },
   sopravela(dt, d, rage) {
     const T = this.T;
@@ -170,7 +171,7 @@ Object.assign(Mon.prototype, {
     this.ac = (this.ac ?? 3) - dt; if (this.ac < 0) { this.ac = this.sing ? RND.range(4, 8) : 1.6; this.sing = !this.sing && los && d < 16; if (this.sing) SND.whisper && SND.whisper(this.pos); } if (this.sing || los && d < 6.5) { this.stop(); this.face(dt, 5); return; } if (d > 9) this.go(T.pos.x, T.pos.z, 3.1, dt); else this.roam(2.4, dt, 4);
   }
 });
-{ const v0 = Mon.prototype.volta; Mon.prototype.volta = function (...a) { this.ato = 0; this.fg = 0; this.foge = 0; this.bote = 0; return v0.apply(this, a); }; }
+{ const v0 = Mon.prototype.volta; Mon.prototype.volta = function (...a) { this.viu = null; this.largou = 0; this.ato = 0; this.fg = 0; this.foge = 0; this.bote = 0; return v0.apply(this, a); }; }
 
 /* ---------- câmera da morte dos novos ---------- */
 Object.assign(MORTE.CENAS, {

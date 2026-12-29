@@ -121,7 +121,7 @@ const VOZ = (() => {
   addEventListener('keyup', seguro(e => { if (e.code === 'KeyN' && seg) { seg = false; aplica(); tela(); } })); addEventListener('blur', seguro(() => { if (seg) { seg = false; aplica(); } }));
 
   return {
-    C, op, get mudo() { return mudo; }, get estado() { return estado(); }, get falta() { return falta; }, escuta, painel, pinta,
+    C, op, get mudo() { return mudo; }, get falando() { return falando > agora() && passa(); }, get estado() { return estado(); }, get falta() { return falta; }, escuta, painel, pinta,
     entra() { quer = true; mudo = false; ctx(); pede(); }, // criou ou entrou numa sala
     para() { quer = false; for (const e of C.values()) corta(e); C.clear(); for (const p of PEND.values()) try { p.c.close(); } catch (e) { } PEND.clear(); seg = false; solta(); },
     fala: id => { const e = C.get(id); return !!(e && e.fala > agora()); },
@@ -135,3 +135,6 @@ const VOZ = (() => {
 { const p0 = NET.pres; NET.pres = function (o) { if (o && 'q' in o && o.q) o.vz = VOZ.estado; return p0.call(this, o); }; const r0 = Amigo.prototype.recebe; Amigo.prototype.recebe = function (d) { r0.call(this, d); this.vz = d.vz === 1 || d.vz === 2 ? d.vz : 0; }; }
 { const sh = UI.show; UI.show = function (n) { if (n === 'titulo' && NET.est === 'fora' && !NET.faz) VOZ.para(); return sh.call(this, n); }; const pa = UI.pause; UI.pause = function (on, q) { const v = $('#pausa .voz'); if (v && on) { v.hidden = !NET.on; VOZ.pinta(); } return pa.call(this, on, q); }; }
 { const n = $('#gS'); if (n) n.before(VOZ.painel('#grupo', false)); const s = $('#pSala'); if (s) s.before(VOZ.painel('#pausa', true)); VOZ.pinta(); }
+// "estou falando agora": só este sim ou não viaja junto com a posição, para o Lobisomem saber quem ele ouviu (monsters.js)
+{ const e0 = NET.eu; NET.eu = function () { const p = e0.call(this); if (p && !G.dead && VOZ.falando) p[5] |= 8192; return p; }; }
+Object.defineProperty(Amigo.prototype, 'falando', { get() { return !!(this.f & 8192) && !this.morto; } }); Object.defineProperty(EU, 'falando', { configurable: true, get() { return NET.on && VOZ.falando; } });

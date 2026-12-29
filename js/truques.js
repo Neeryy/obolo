@@ -22,7 +22,7 @@ const RITMO = {
   respiro(T, f) { const L = G.L, P = G.mons.filter(m => !m.sum && L.andar(m.pos.x) === f && m.dist(T.pos) < 18); if (P.some(m => m.hunt && m.dist(T.pos) < 9)) return false; for (const m of P) { if (m.loot || m.stun > 0) continue; if (!NET.gente().some(q => m.dist(q.pos) < 32 && m.seen(1.15, q))) { m.some(); m.vida = RND.range(22, 40); continue; } m.goal = L.rnd(26, T.pos.x, T.pos.z); m.gt = 30; m.path = null; m.cd = Math.max(m.cd, 9); if (m.k === 'anjo') { m.awake = 0; m.nap = 22; m.near = false; } } return true; },
   // manda o melhor candidato para perto da pessoa: um do mesmo andar vai andando; se não houver, um que estava fora chega de surpresa
   chama(T, f) {
-    const L = G.L, livre = m => !m.loot && !m.hunt && m.stun <= 0, C = G.mons.filter(m => !m.sum && livre(m) && L.andar(m.pos.x) === f).sort((a, b) => a.dist(T.pos) - b.dist(T.pos)), m = C.find(m => m.k !== 'anjo' && m.dist(T.pos) < 48);
+    const L = G.L, livre = m => !m.loot && !m.hunt && m.stun <= 0 && !(m.largou > 0), C = G.mons.filter(m => !m.sum && livre(m) && L.andar(m.pos.x) === f).sort((a, b) => a.dist(T.pos) - b.dist(T.pos)), m = C.find(m => m.k !== 'anjo' && m.dist(T.pos) < 48);
     if (m) { m.goal = L.rnd(0, T.pos.x, T.pos.z, 6); m.gt = 22; m.path = null; m.isca = 8; return; }
     const V = NET.gente(), o = G.mons.filter(m => m.sum).sort((a, b) => a.vida - b.vida)[0] || RND.pick(G.mons.filter(m => livre(m) && !V.some(q => m.dist(q.pos) < 20))); if (o) o.volta(T);
   }
