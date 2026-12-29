@@ -119,10 +119,10 @@ const MEDO = {
   sussurra() {
     if (!SOM.tem('sus_medo')) return; if (!G.opt.susto || !this.pode()) { if (G.state === 'noite' && !G.dead) SOM.toca(this.frase(), { at: PASSOS.atras(this.sorte(-6, 7), this.sorte(-6, 6)), reach: 5 }); return; }
     const l = Math.random() < .5 ? -1 : 1; let k = Math.random(); if (k < .4 && this.ult === 'o') k = .5; const f = this.frase();
-    if (k < .4) { this.ult = 'o'; let d = 0; if (Math.random() < .35) { SOM.toca('respira', { rel: [l * .97, 0, .22], v: .55, ate: 1.3 }); d = 1.25; } SOM.toca(f, { rel: [l * .97, 0, .22], v: .95, delay: d, varia: .04 }); } // no ouvido
-    else if (k < .62) { this.ult = 'p'; SOM.toca(f, { rel: [-l, 0, .25], rel3: [0, 0, 1], rel2: [l, 0, .25], v: 1, varia: .05 }); } // passa por trás da cabeça
-    else if (k < .86) { this.ult = 'a'; SOM.toca(f, { at: PASSOS.atras(2, l * .8), reach: 6, v: 1.25, livre: 1 }); } // logo atrás
-    else if (k < .94) { this.ult = 'c'; SOM.toca('sus_coro', { rel: [0, .2, 1], v: .8 }); } // muitos ao mesmo tempo
+    if (k < .4) { this.ult = 'o'; let d = 0; if (Math.random() < .35) { SOM.toca('respira', { rel: [l * .97, 0, .22], v: .55, ate: 1.3 }); d = 1.25; } SOM.toca(f, { rel: [l * .97, 0, .22], v: 1.2, delay: d, varia: .04 }); } // no ouvido
+    else if (k < .62) { this.ult = 'p'; SOM.toca(f, { rel: [-l, 0, .25], rel3: [0, 0, 1], rel2: [l, 0, .25], v: 1.25, varia: .05 }); } // passa por trás da cabeça
+    else if (k < .86) { this.ult = 'a'; SOM.toca(f, { at: PASSOS.atras(2, l * .8), reach: 6, v: 1.5, livre: 1 }); } // logo atrás
+    else if (k < .94) { this.ult = 'c'; SOM.toca('sus_coro', { rel: [0, .2, 1], v: 1 }); } // muitos ao mesmo tempo
     else { this.ult = 's'; SOM.toca('psiu', { at: PASSOS.atras(1.6, -l), reach: 6, v: 1.1, livre: 1 }); }
   },
   longe(lug, v = 1) {
