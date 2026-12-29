@@ -27,7 +27,7 @@ Copyright (C) Olga Yakovleva, Fernando H. F. Botelho
 Licença: Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0)
 https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br
 O que mudou: a voz sintetizada foi refeita como sussurro, resmungo e grito, com outro tom e outro tamanho de boca.
-Os trechos falados e sussurrados de sons/jogo.mp3 e sons/noite.mp3 ficam sob a mesma licença CC BY-SA 4.0.
+Os trechos falados e sussurrados de sons/jogo.mp3, sons/noite.mp3 e sons/gato.mp3 ficam sob a mesma licença CC BY-SA 4.0.
 
 ================================================================
 Instrumentos das músicas: FluidR3 GM (Fluid SoundFont)

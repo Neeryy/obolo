@@ -97,7 +97,7 @@ const TRILHA = {
     if (!this.caca) this.dura = 0; if (d >= 10.5) this.calor = 0; p('mus_' + lug, m, s); p('amb_' + lug, a, s); if (lug === 'mar' && G.bio) p('amb_' + G.bio, .12); p('mus_tensao', t * this.TEN, s); p('mus_caca', c * this.CAC, s); if (t < .01 && d < 40) SOM.pega('mus_tensao').then(() => SOM.pega('mus_caca')); this.faz(D); MEDO.passo(q, lug, false);
   },
   // solta da memória a música dos lugares por onde ninguém anda mais
-  limpa() { const fora = this.lug === 'menu' || this.lug === 'porto' ? ['mus_menu', 'mus_porto', 'amb_porto'] : [], fica = [...fora, 'jogo', 'noite', 'amb_mar', 'mus_tensao', 'mus_caca', 'mus_' + this.lug, 'amb_' + this.lug, 'mus_' + G.bio, 'amb_' + G.bio, 'mus_mar']; for (const n in SOM.b) if (!fica.includes(n) && !this.L[n]) SOM.solta(n); }
+  limpa() { const fora = this.lug === 'menu' || this.lug === 'porto' ? ['mus_menu', 'mus_porto', 'amb_porto'] : [], fica = [...fora, 'jogo', 'noite', 'gato', 'amb_mar', 'mus_tensao', 'mus_caca', 'mus_' + this.lug, 'amb_' + this.lug, 'mus_' + G.bio, 'amb_' + G.bio, 'mus_mar']; for (const n in SOM.b) if (!fica.includes(n) && !this.L[n]) SOM.solta(n); }
 };
 // a música antiga só toca se o arquivo da nova não veio
 { const f = SND.tick; SND.tick = function () { const s = this.song; if (SOM.on && s && !SOM.falhou('mus_' + (TRILHA.noPorto() ? 'porto' : s))) return; return f.call(this); }; }
@@ -137,5 +137,5 @@ const MEDO = {
 };
 
 /* ----- começa a buscar os sons depois que a tela inicial já apareceu, um de cada vez, do mais usado ao menos usado ----- */
-SOM.busca = async function () { if (this.foi) return; this.foi = true; for (const n of ['jogo', 'mus_menu', 'amb_mar', 'noite', 'mus_porto', 'amb_porto', 'mus_tensao', 'mus_caca']) { if (!await this.pega(n)) await this.pega(n); } };
+SOM.busca = async function () { if (this.foi) return; this.foi = true; for (const n of ['jogo', 'mus_menu', 'amb_mar', 'noite', 'mus_porto', 'amb_porto', 'gato', 'mus_tensao', 'mus_caca']) { if (!await this.pega(n)) await this.pega(n); } };
 setTimeout(() => { const v = () => { const c = document.querySelector('#carga'); if (!c || c.hidden) SOM.busca(); else setTimeout(v, 300); }; v(); }, 900);
