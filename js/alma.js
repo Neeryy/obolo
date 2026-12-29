@@ -13,7 +13,7 @@ const ALMA = {
   liga() {
     if (FANT.on || !G.dead || !NET.on || !G.L) return; const p = G.p, c = this.corpo; FANT.on = true; this.poss = null; this.f = 1; this.alt = 1.5; this.vol.set(0, 0, 0); this.mt = 0; this.lista = [];
     if (c && c.L === G.L && !this.voltou) { p.pos.set(c.x, 0, c.z); p.Y = c.Y; } this.afasta(p); p.Y = G.L.floor(p.pos.x, p.pos.z); p.pitch = 0; this.voltou = 1; document.body.classList.add('fantasma', 'assiste'); this.olho(true); SND.almaLiga();
-    if (!G.run.dicaF) { G.run.dicaF = 1; UI.card('Você virou uma alma', 'Entre nas coisas e assuste quem ficou vivo'); G.say('Os vivos não veem você, só o que você mexe. O barulho atrai os monstros. Para voltar, alguém precisa falar com Caronte.', 7, 'Caronte'); }
+    if (!G.run.dicaF) { G.run.dicaF = 1; UI.card('Você virou uma alma', 'Entre nas coisas e assuste quem ficou vivo'); G.say('Os vivos não veem você, só o que você mexe. O barulho atrai os monstros. Para voltar, peça para alguém falar com Caronte, ou espere a volta ao porto.', 7, 'Caronte'); }
   },
   // quem assistia estava no lugar do amigo: a alma começa uns passos atrás dele, não dentro da cabeça
   afasta(p) { const V = NET.vivos(), a = V.find(a => Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) < 1.2); if (!a) return; const X = a.pos.x, Z = a.pos.z; for (let i = 0; i < 12; i++) { const g = p.yaw + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * .52, x = X + Math.sin(g) * 2, z = Z + Math.cos(g) * 2; if (G.L.at(x, z) === SOLID || !G.L.los(X, Z, x, z) || V.some(b => Math.hypot(b.pos.x - x, b.pos.z - z) < 1.1)) continue; p.pos.set(x, 0, z); this.bate(p); this.alt = 1.8; return; } },
