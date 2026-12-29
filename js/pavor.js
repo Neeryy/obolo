@@ -15,7 +15,7 @@ const PAVOR = {
     anjo: { o: 'rostoB', tr: .4, p: [0, .08, .12], l: '#cfe0ff', d: .25 },
     carrasco: { p: [0, .1, .09], la: 2.2, l: '#ffc890', d: .28 },
     esqueleto: { p: [0, .07, .08], l: '#bfe8ff', d: .33 },
-    lobisomem: { p: [0, -.04, .16], cx: .3, l: '#ffd0a0', d: .72, fv: .5, la: 1.7, g: .5, y: -.25 },
+    lobisomem: { p: [0, -.075, .14], cx: .24, l: '#ffd0a0', d: .64, fv: .5, la: 2.3, g: .42, y: -.15 },
     cavaleiro: { o: 'abobora', p: [0, .22, .1], l: '#ff9a40', d: .47 },
     sosia: { p: [0, .15, .05], l: '#ffc8b8', d: .3, la: 2 },
     sopravela: { p: [0, .14, .1], l: '#ffb060', d: .3 }
@@ -45,7 +45,7 @@ const PAVOR = {
   // cópia do monstro só para o susto, com material próprio, boca que rasga e olhos fundos
   figura(k) {
     if (this.F[k]) return this.F[k]; const q = this.CARAS[k], M = q && q.de || k; if (!q || !MODELOS.d[M] || !MON[M]) return null; this.monta(); const R = ROSTOS.R[k], v = MON[M](), B = {}, F = { k, q, v, B, m: { t: 2, pos: GFX.cam.position, yaw: 0, moving: false, hunt: true, near: true, speed: 0, stun: 0, sing: false, awake: 1, reset: 1, ato: { tecela: 2, sosia: 1, sopravela: 3 }[k] || 0 } };
-    ROSTOS.uni(F, MODELOS.d[M].H.ossos.find(b => b.n === (q.o || 'cabeca')).o); v.root.traverse(n => { if (n.isBone && !B[n.name]) B[n.name] = n; if (n.isSkinnedMesh) { let o = {}; const D = n.userData.lod; for (const c in D.m || {}) if (D.m[c] === n.material) o = JSON.parse(c); n.material = this.carne(this.cru.call(MODELOS, D, { ...o, luz: (o.luz || 1.2) * .92 }), o, R && D === MODELOS.d[M] ? F : null); n.castShadow = n.receiveShadow = false; n.frustumCulled = false; } }); if (R) for (const c of v.root.children) if (c !== v.raiz && !c.isSkinnedMesh) c.traverse(n => { if (n.material === MAT.glow) n.visible = false; });
+    ROSTOS.uni(F, MODELOS.d[M].H.ossos.find(b => b.n === (q.o || 'cabeca')).o); v.root.traverse(n => { if (n.isBone && !B[n.name]) B[n.name] = n; if (n.isSkinnedMesh && !n.userData.pelo) { let o = {}; const D = n.userData.lod; for (const c in D.m || {}) if (D.m[c] === n.material) o = JSON.parse(c); n.material = this.carne(this.cru.call(MODELOS, D, { ...o, luz: (o.luz || 1.2) * .92 }), o, R && D === MODELOS.d[M] ? F : null); n.castShadow = n.receiveShadow = false; n.frustumCulled = false; } }); if (R) for (const c of v.root.children) if (c !== v.raiz && !c.isSkinnedMesh) c.traverse(n => { if (n.material === MAT.glow) n.visible = false; });
     const h = F.h = B[q.o || 'cabeca']; F.s0 = h.scale.clone(); if (R) for (const c of h.children) if (!c.isBone) c.traverse(n => { if (n.material === MAT.glow) n.visible = false; });
     ROSTOS.faz(F);
     this.F[k] = F; return F;
