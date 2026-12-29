@@ -57,7 +57,7 @@ Object.assign(Level.prototype, {
     // chão para objetos soltos
     this.osp = []; for (const R of this.rooms.slice(1)) { if (R.tag === 'cofre') continue; const m = clamp(Math.round(R.w * R.d / 5), 2, 9); for (let q = 0; q < m * 3 && this.osp.length < 400; q++) { const x = r.int(R.x, R.x + R.w - 1), z = r.int(R.z, R.z + R.d - 1), i = this.i(x, z); if (this.c(x, z) !== FLOOR || this.nav[i] || this.rdir[i] >= 0 || this.kind[i] === 3) continue; const X = this.wx(x) + r.range(-1.2, 1.2), Z = this.wz(z) + r.range(-1.2, 1.2); if (this.at(X, Z) !== FLOOR) continue; this.osp.push({ x: X, y: this.floor(X, Z), z: Z, R, chao: 1 }); if (this.osp.filter(o => o.R === R).length >= m) break; } }
   },
-  tickHides(dt) { for (const o of this.hides) { const w = o.on ? 0 : 1; if (o.op === w) continue; o.op = w ? Math.min(1, o.op + dt * 2.6) : Math.max(0, o.op - dt * 3); const k = smooth(0, 1, o.op), H = HIDE[o.kind]; for (const p of o.parts) H.open(p.m, k, p.s); } }
+  tickHides(dt) { for (const o of this.hides) { const w = o.forca ?? (o.on ? 0 : 1); if (o.op === w) continue; const v = o.vel || 1; o.op = w > o.op ? Math.min(w, o.op + dt * 2.6 * v) : Math.max(w, o.op - dt * 3 * v); const k = smooth(0, 1, o.op), H = HIDE[o.kind]; for (const p of o.parts) H.open(p.m, k, p.s); } }
 });
 
 /* ----- objetos soltos: qualquer coisa que dá para pegar, jogar, bater e quebrar ----- */

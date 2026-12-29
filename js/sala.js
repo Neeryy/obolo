@@ -57,7 +57,7 @@ const SALA = (() => {
   });
 
   // ---------- capitão ----------
-  const resumo = p => ({ v: VER, n: limpa(p.n, 14), sala: limpa(p.sala, 24), p: nums(p.p) ? p.p.slice(0, 16) : null, r: ROUPA.de(p.r), c: nums(p.c) ? p.c.slice(0, 3) : null, vz: p.vz | 0, al: nums(p.al) ? p.al.slice(0, 8) : null }); // o que um amigo sabe do outro: posição, roupa, carrinho, microfone e alma
+  const resumo = p => ({ v: VER, n: limpa(p.n, 14), sala: limpa(p.sala, 24), p: nums(p.p) ? p.p.slice(0, 16) : null, r: ROUPA.de(p.r), c: nums(p.c) ? p.c.slice(0, 3) : null, vz: p.vz | 0, al: nums(p.al) ? p.al.slice(0, 8) : null, ar: nums(p.ar) ? p.ar.slice(0, 2) : null }); // o que um amigo sabe do outro: posição, roupa, carrinho, microfone, alma e armário
   const pacote = () => JSON.stringify({ e: ++seq, g: [[eu, mim], ...[...L].filter(q => q.id && q.vivo && q.pres).map(q => [q.id, { ...resumo(q.pres), z: q.c.peer }])] }); // z: por onde chamar aquele amigo para conversar
   const solta = q => { if (!L.delete(q)) return; const h = q.k && casa.get(q.k); if (h && h.q === q) { h.q = null; h.t = q.caiu || agora(); } monta(); };
   const recebe = (c, v) => {

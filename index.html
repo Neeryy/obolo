@@ -62,7 +62,7 @@
   <p>Saia da barca, ache relíquias e volte para guardar na arca. Elas estão escondidas: abra baús, armários e gavetas, olhe atrás dos quadros e quebre vasos e caixotes. Cuidado com portas e relíquias falsas. Os lugares podem ter vários andares, e monstro não sobe escada. Não tem tempo para voltar: de tempos em tempos acontece um evento, bom ou ruim. Você tem três noites para juntar a meta. No porto, compre ajuda, armas e peças para a barca.</p>
   <dl class="teclas">
     <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>andar</dd></div><div><dt><kbd>Shift</kbd></dt><dd>correr (faz barulho)</dd></div>
-    <div><dt><kbd>C</kbd></dt><dd>agachar (silencioso)</dd></div><div><dt><kbd>E</kbd></dt><dd>usar, ou segurar para pegar</dd></div>
+    <div><dt><kbd>C</kbd></dt><dd>agachar (silencioso)</dd></div><div><dt><kbd>E</kbd></dt><dd>usar, ou segurar para pegar</dd></div><div><dt><kbd>X</kbd></dt><dd>se esconder no armário, ou sair dele</dd></div>
     <div><dt><kbd>F</kbd></dt><dd>lanterna</dd></div><div><dt><kbd>Q</kbd></dt><dd>gritar</dd></div>
     <div><dt><kbd>Clique</kbd></dt><dd>atacar com o que está na mão</dd></div><div><dt><kbd>Botão direito</kbd></dt><dd>arremessar o que está na mão</dd></div><div><dt><kbd>G</kbd></dt><dd>soltar o que está na mão</dd></div>
     <div><dt><kbd>1</kbd> a <kbd>6</kbd></dt><dd>escolher espaço (de novo: volta para a arma)</dd></div><div><dt><kbd>Espaço</kbd></dt><dd>pular</dd></div>
@@ -105,7 +105,7 @@
   <ul id="turma"></ul><ul id="conversa" aria-live="polite"></ul><input id="papo" type="text" maxlength="90" autocomplete="off" placeholder="Escreva e aperte Enter" aria-label="Mensagem para o grupo" hidden><p id="assiste" hidden></p>
   <div id="cartaEv" hidden></div>
 <div id="medalhaHud" hidden><i></i><span></span></div><div id="vidente" hidden></div><div id="bola"></div><div id="barqueiro" hidden></div><ul id="mochila"></ul><div id="cintura"></div>
-  <div id="dicas" hidden><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</p><p><kbd>Shift</kbd> correr, <kbd>C</kbd> agachar</p><p><kbd>E</kbd> usar, segurar para pegar</p><p><kbd>F</kbd> lanterna</p><p><kbd>Q</kbd> gritar</p><p><kbd>Clique</kbd> atacar, <kbd>Botão direito</kbd> arremessar</p><p><kbd>1</kbd> a <kbd>4</kbd> duas vezes: troca item e arma</p><p><kbd>G</kbd> soltar</p><p><kbd>Tab</kbd> mapa</p></div>
+  <div id="dicas" hidden><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</p><p><kbd>Shift</kbd> correr, <kbd>C</kbd> agachar</p><p><kbd>E</kbd> usar, segurar para pegar</p><p><kbd>F</kbd> lanterna</p><p><kbd>Q</kbd> gritar</p><p><kbd>Clique</kbd> atacar, <kbd>Botão direito</kbd> arremessar</p><p><kbd>1</kbd> a <kbd>4</kbd> duas vezes: troca item e arma</p><p><kbd>G</kbd> soltar, <kbd>X</kbd> se esconder em armário</p><p><kbd>Tab</kbd> mapa</p></div>
 </section>
 
 <section id="mini" hidden><div class="moldura"><header><b id="miniT"></b><span id="miniA"></span><span id="miniC"></span></header><canvas id="mc"></canvas></div><p id="miniD"></p></section>
@@ -139,6 +139,7 @@
 <script src="js/arca.js"></script>
 <script src="js/realista.js"></script>
 <script src="js/somlista.js"></script><script src="js/som.js"></script><script src="js/trilha.js"></script><script src="js/palhaco.js"></script><script src="js/gato.js"></script>
+<script src="js/armario.js"></script>
 <script src="js/main.js"></script>
 <div id="dem" hidden><p id="demAviso"></p><div id="demHud"><p id="demTempo"></p><p id="demDica"></p><div class="barra" hidden><i id="demBar"></i></div><p class="ajuda">Mouse olha · WASD voa · Espaço sobe · C desce · Shift arranco · E possuir</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><p id="demTxt"></p></div>
 </body>
