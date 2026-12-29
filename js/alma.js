@@ -12,7 +12,7 @@ const ALMA = {
   // ---------- entrar e sair do modo ----------
   liga() {
     if (FANT.on || !G.dead || !NET.on || !G.L) return; const p = G.p, c = this.corpo; FANT.on = true; this.poss = null; this.f = 1; this.alt = 1.5; this.vol.set(0, 0, 0); this.mt = 0; this.lista = [];
-    if (c && c.L === G.L && !this.voltou) { p.pos.set(c.x, 0, c.z); p.Y = c.Y; } this.afasta(p); p.Y = G.L.floor(p.pos.x, p.pos.z); p.pitch = 0; this.voltou = 1; document.body.classList.add('fantasma', 'assiste'); this.olho(true); SND.tone(300, .9, 'sine', .15, { to: 140, vib: 9 });
+    if (c && c.L === G.L && !this.voltou) { p.pos.set(c.x, 0, c.z); p.Y = c.Y; } this.afasta(p); p.Y = G.L.floor(p.pos.x, p.pos.z); p.pitch = 0; this.voltou = 1; document.body.classList.add('fantasma', 'assiste'); this.olho(true); SND.almaLiga();
     if (!G.run.dicaF) { G.run.dicaF = 1; UI.card('Você virou uma alma', 'Entre nas coisas e assuste quem ficou vivo'); G.say('Os vivos não veem você, só o que você mexe. O barulho atrai os monstros. Para voltar, alguém precisa falar com Caronte.', 7, 'Caronte'); }
   },
   // quem assistia estava no lugar do amigo: a alma começa uns passos atrás dele, não dentro da cabeça
@@ -42,9 +42,9 @@ const ALMA = {
   entra(m) {
     if (!m) return SND.no(); if (this.f < .2) { SND.no(); return G.pop('Sem força. Espere um pouco.', '#9ab8ff'); } const o = this.ocupado(m.k, m.i); if (o) { SND.no(); return G.pop(`${o.n} já está aí dentro`, '#9ab8ff'); }
     if (!this.lugar(m.k, m.i)) return SND.no(); this.poss = { k: m.k, i: m.i, n: m.n, t: 0 }; this.f -= .1; this.prox = 0; if (m.k === 'r' || m.k === 'q') { const P = this.lugar(m.k, m.i), q = P.m && P.m.getWorldQuaternion(new THREE.Quaternion()); if (q) { const n = new V3(0, 0, 1).applyQuaternion(q); this.poss.nor = n; G.p.yaw = Math.atan2(-n.x, -n.z); G.p.pitch = -.1; } }
-    SND.tone(500, .35, 'sine', .16, { to: 170 }); SND.noise(.3, 900, 1, .1, { to: 300 }); G.puff(m.x, m.y, m.z, '#9ab8ff', 8);
+    SND.almaEntra(); G.puff(m.x, m.y, m.z, '#9ab8ff', 8);
   },
-  sai(quieto) { const o = this.poss; if (!o) return; this.poss = null; const P = this.lugar(o.k, o.i), L = G.L, p = G.p; if (P && L) { const n = o.nor; p.pos.set(P.x + (n ? n.x * .7 : 0), 0, P.z + (n ? n.z * .7 : 0)); this.bate(p); p.Y = L.floor(p.pos.x, p.pos.z); this.alt = clamp(P.y - p.Y + .4, .6, 2); } if (!quieto) SND.tone(200, .3, 'sine', .14, { to: 520 }); },
+  sai(quieto) { const o = this.poss; if (!o) return; this.poss = null; const P = this.lugar(o.k, o.i), L = G.L, p = G.p; if (P && L) { const n = o.nor; p.pos.set(P.x + (n ? n.x * .7 : 0), 0, P.z + (n ? n.z * .7 : 0)); this.bate(p); p.Y = L.floor(p.pos.x, p.pos.z); this.alt = clamp(P.y - p.Y + .4, .6, 2); } if (!quieto) SND.almaSai(); },
 
   // ---------- assustar: a alma pede, o capitão confere e espalha ----------
   golpe() { // clique dentro de uma coisa
@@ -66,7 +66,7 @@ const ALMA = {
   efeito(quem, k, i, ac) {
     const P = this.lugar(k, i); if (!P) return; const at = { x: P.x, z: P.z }, E = SND.ear, d = Math.hypot(P.x - E.x, P.z - E.z), vivo = !G.dead && G.L.los(E.x, E.z, P.x, P.z), perto = vivo && d < 7;
     if (!ac) return SND.thud(at, .22); const a = NET.A.get(quem), cor = CORES[(a ? a.i : NET.i) & 3];
-    if (k === 'r' || k === 'q') { FANT.olhos(P, k); SND.laugh(at, 130 + RND() * 50); SND.tone(620, .8, 'sawtooth', .3, { to: 240, vib: 13, vibD: .08, at, reach: 10 }); if (perto) { const f = G.fwd, l = Math.hypot(f.x, f.z) || 1, olha = ((P.x - E.x) * f.x + (P.z - E.z) * f.z) / l / (d || 1); this.assombra(P, olha > .45 && d < 5.5, cor); } }
+    if (k === 'r' || k === 'q') { FANT.olhos(P, k); SND.laugh(at, 130 + RND() * 50); SND.almaGrita(at); if (perto) { const f = G.fwd, l = Math.hypot(f.x, f.z) || 1, olha = ((P.x - E.x) * f.x + (P.z - E.z) * f.z) / l / (d || 1); this.assombra(P, olha > .45 && d < 5.5, cor); } }
     else if (k === 'p') { SND.knock(at); if (perto) { G.shake(.25); SND.whisper(at); } }
     else if (k === 'l') { this.apaga(P.l); SND.noise(.5, 2400, .8, .35, { to: 200, at, reach: 9 }); SND.whisper(at); if (vivo && d < 9) G.flick = Math.max(G.flick || 0, 1.1); }
     else { SND.scrape(at); SND.whisper(at); if (perto) { SND.sting(); G.shake(.3); G.flick = Math.max(G.flick || 0, .7); if (P.mao !== NET.me) G.pop(`${P.it.d.n} se mexeu sem ninguém encostar!`, '#9ab8ff'); } }
@@ -152,7 +152,7 @@ const ALMA = {
 
 /* ----- a assombração antiga passa a usar o modo alma ----- */
 Object.assign(FANT, {
-  liga() { if (this.on) { ALMA.desliga(); ALMA.quis = 1; SND.tone(600, .6, 'sine', .15, { to: 900, vib: 9 }); } else ALMA.liga(); },
+  liga() { if (this.on) { ALMA.desliga(); ALMA.quis = 1; SND.almaVe(false); } else ALMA.liga(); },
   reset() { ALMA.desliga(); this.on = false; this.cd = 0; for (const q of this.fx) { q.t = 0; try { q.f(q, 0); } catch (e) { } } this.fx = []; this.hc = {}; this.mira = null; document.body.classList.remove('fantasma'); },
   usa() { if (ALMA.poss) ALMA.golpe(); else ALMA.entra(ALMA.mira); },
   tecla(c) { if (c === 'KeyF') { this.liga(); return true; } if (this.on && c === 'KeyE') { if (ALMA.poss) ALMA.sai(); else ALMA.entra(ALMA.mira); return true; } return false; },

@@ -25,7 +25,7 @@ const VID = {
   },
   // ---------- quem a bola pode mostrar ----------
   visoes() { const V = NET.on ? NET.vivos().filter(a => a.a).map(a => ({ k: 'a', a, n: a.n })) : []; G.mons.forEach((m, i) => { if (m.sum || m.pos.x > 9000 || !m.v || !(m.v.root.visible || this.oculto === m.v.root)) return; V.push({ k: 'm', m, i, n: (LORE[m.k] && LORE[m.k].n) || 'Um monstro' }); }); return V; },
-  abre() { if (G.frog > 0) return SND.croak(); this.on = true; this.alvo = 0; this.fala = 2.5; SND.tone(240, 1.2, 'sine', .25, { to: 760, vib: 6 }); G.say(RND.pick(['Sente aí, querido. A bola mostra, mas não devolve troco.', 'Hum... vejo gente correndo. Sempre vejo gente correndo.', 'Toque na bola não. Ela morde. Brincadeira. Ou não.']), 4, 'Sibila'); document.body.classList.add('cristal'); this.draw(); },
+  abre() { if (G.frog > 0) return SND.croak(); this.on = true; this.alvo = 0; this.fala = 2.5; SND.bola(); G.say(RND.pick(['Sente aí, querido. A bola mostra, mas não devolve troco.', 'Hum... vejo gente correndo. Sempre vejo gente correndo.', 'Toque na bola não. Ela morde. Brincadeira. Ou não.']), 4, 'Sibila'); document.body.classList.add('cristal'); this.draw(); },
   fecha() { if (!this.on) return; this.on = false; this.esconde(null); document.body.classList.remove('cristal'); $('#vidente').hidden = true; if (G.vm) G.vm.visible = true; GFX.cam.fov = 72; GFX.cam.updateProjectionMatrix(); },
   atual() { const V = this.visoes(); if (!V.length) return null; this.alvo = ((this.alvo % V.length) + V.length) % V.length; return V[this.alvo]; },
   draw() { const e = $('#vidente'), T = this.atual(), cd = k => this.cd[k] > 0 ? ` <i>${Math.ceil(this.cd[k])} s</i>` : '', amigo = T && T.k === 'a', nV = this.visoes().length;
@@ -43,11 +43,11 @@ const VID = {
     if (P) G.puff(P.x, P.y + 1, P.z, k === 'cura' ? '#7fe08a' : '#b78cff', 18);
     if (quem === NET.me) { this.fala = 2.4; G.say({ tp: `Pronto. ${na} vem voando. De nada.`, cura: `Mandei um chazinho espiritual para ${na}.`, susto: `Hihihi. ${na} vai precisar trocar de roupa.` }[k], 3.4, 'Sibila'); }
     if (!eu) { if (this.on) this.draw(); return; }
-    if (k === 'tp') this.puxa(nq); else if (k === 'cura') { const p = G.p; p.hp = Math.min(p.max, p.hp + 30); SND.pick(1); SND.tone(520, .8, 'sine', .15, { to: 1040 }); this.pop(`${nq} mandou uma bênção pela bola de cristal: +30 de vida`, '#7fe08a'); }
+    if (k === 'tp') this.puxa(nq); else if (k === 'cura') { const p = G.p; p.hp = Math.min(p.max, p.hp + 30); SND.pick(1); SND.bola(1.3); this.pop(`${nq} mandou uma bênção pela bola de cristal: +30 de vida`, '#7fe08a'); }
     else { const p = G.p, at = { x: p.pos.x - G.fwd.x * 1.4, z: p.pos.z - G.fwd.z * 1.4 }; SND.laugh(at, 190); SND.whisper(at); G.flick = 1.6; G.shake(.25); GFX.fx.hurt = .25; this.pop(`${nq} te deu um susto pela bola de cristal. Sem dano, só vergonha.`, '#b78cff'); }
   },
   pop(t, c) { G.pop(t, c); },
-  puxa(quem) { const p = G.p, b = G.L.boat; if (G.state === 'mini') MINI.close(); if (BARCA.cart) BARCA.cart.held = false; if (MAPA.on) MAPA.toggle(); G.grab = null; UI.ring(0); p.pos.set(b.x + 7.3, 0, b.z - 1.6 + RND.range(-.6, .6)); p.Y = p.vy = 0; p.vel.set(0, 0, 0); p.yaw = -Math.PI / 2; p.pitch = 0; p.inv = Math.max(p.inv || 0, 2); MAPA.cur = null; GFX.fx.fade = 1; GFX.fx.flash = .5; SND.bell(); SND.tone(900, .9, 'sine', .2, { to: 180 }); G.say(`${quem} te puxou pela bola de cristal. Bem-vindo de volta à barca!`, 4, 'Sibila'); },
+  puxa(quem) { const p = G.p, b = G.L.boat; if (G.state === 'mini') MINI.close(); if (BARCA.cart) BARCA.cart.held = false; if (MAPA.on) MAPA.toggle(); G.grab = null; UI.ring(0); p.pos.set(b.x + 7.3, 0, b.z - 1.6 + RND.range(-.6, .6)); p.Y = p.vy = 0; p.vel.set(0, 0, 0); p.yaw = -Math.PI / 2; p.pitch = 0; p.inv = Math.max(p.inv || 0, 2); MAPA.cur = null; GFX.fx.fade = 1; GFX.fx.flash = .5; SND.bell(); SND.desce(); G.say(`${quem} te puxou pela bola de cristal. Bem-vindo de volta à barca!`, 4, 'Sibila'); },
   esconde(o) { if (this.oculto && this.oculto !== o) this.oculto.visible = true; this.oculto = o; if (o) o.visible = false; },
   step(dt) {
     for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt); for (const k in this.hc) this.hc[k] = Math.max(0, this.hc[k] - dt); this.fala = Math.max(0, (this.fala || 0) - dt);
@@ -61,7 +61,7 @@ const VID = {
 /* ----- assombração: quem morreu possui quadros, portas e objetos ----- */
 const FANT = {
   on: false, pos: new V3(), Y: 0, cd: 0, fx: [], hc: {},
-  liga() { const p = G.p, c = GFX.cam; this.on = !this.on; SND.tone(this.on ? 300 : 600, .6, 'sine', .15, { to: this.on ? 140 : 900, vib: 9 }); if (this.on) { this.pos.set(c.position.x, 0, c.position.z); this.Y = p.Y; const L = G.L; if (L.collide(this.pos, .3, 'p', this.Y)) this.pos.set(p.pos.x, 0, p.pos.z); if (!G.run.dicaF) { G.run.dicaF = 1; G.say('Você virou assombração. Mire num quadro, numa porta ou num objeto e aperte E. Isso assusta os vivos e faz barulho, que atrai os monstros. Use para atrapalhar ou para ajudar.', 7); } } document.body.classList.toggle('fantasma', this.on); },
+  liga() { const p = G.p, c = GFX.cam; this.on = !this.on; SND.almaVe(this.on); if (this.on) { this.pos.set(c.position.x, 0, c.position.z); this.Y = p.Y; const L = G.L; if (L.collide(this.pos, .3, 'p', this.Y)) this.pos.set(p.pos.x, 0, p.pos.z); if (!G.run.dicaF) { G.run.dicaF = 1; G.say('Você virou assombração. Mire num quadro, numa porta ou num objeto e aperte E. Isso assusta os vivos e faz barulho, que atrai os monstros. Use para atrapalhar ou para ajudar.', 7); } } document.body.classList.toggle('fantasma', this.on); },
   reset() { this.on = false; this.cd = 0; this.fx = []; this.hc = {}; this.mira = null; document.body.classList.remove('fantasma'); },
   tecla(c) { if (c === 'KeyF') { this.liga(); return true; } if (this.on && c === 'KeyE') { this.usa(); return true; } return false; },
   // o que a assombração pode possuir: retratos, quadros com cofre, portas e objetos sem valor

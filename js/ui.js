@@ -4,7 +4,7 @@ const SCREENS = ['titulo', 'grupo', 'bencao', 'hub', 'hud', 'result', 'over'];
 const UI = {
   paused: false, cap: 0,
   show(n) { for (const s of SCREENS) $('#' + s).hidden = s !== n; document.body.dataset.tela = n; if (n !== 'hud') { $('#mini').hidden = true; document.body.classList.remove('em-mini', 'em-2d'); this.pause(false, true); } $('#morte').hidden = true; $('#fala').className = ''; const f = $('#' + n + ' [data-foco]'); if (f) f.focus({ preventScroll: true }); },
-  caption(t, s, who) { const e = $('#fala'); e.querySelector('b').textContent = who; e.querySelector('span').textContent = t; e.className = 'on' + (who === 'Caronte' ? ' car' : ''); this.cap = s; if (who === 'Caronte') { for (let i = 0; i < Math.min(9, t.length / 8); i++) SND.tone(88 + RND() * 40, .09, 'sawtooth', .05, { delay: i * .085 }); } else for (let i = 0; i < 3; i++) SND.tone(500 + RND() * 200, .04, 'square', .02, { delay: i * .06 }); },
+  caption(t, s, who) { const e = $('#fala'); e.querySelector('b').textContent = who; e.querySelector('span').textContent = t; e.className = 'on' + (who === 'Caronte' ? ' car' : ''); this.cap = s; SND.resmunga(who, t); },
   card(t, s) { const e = $('#cartao'); e.innerHTML = `<b>${esc(t)}</b><span>${esc(s)}</span>`; e.className = ''; void e.offsetWidth; e.className = 'on'; },
   room(n) { const e = $('#sala'); e.textContent = n; e.className = ''; void e.offsetWidth; e.className = 'on'; },
   ring(k) { const e = $('#anel'); k = clamp(k); if (this._rk === k) return; this._rk = k; e.hidden = !k; e.style.setProperty('--k', k * 360 + 'deg'); },

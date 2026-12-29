@@ -48,7 +48,7 @@ class Amigo {
     const it = this.h ? NET.item(this.h) : null, w = it && it.st === 'mao' && it.own === this.id && !this.frog ? it : null; if (w !== this.held) { const o = this.held; if (o && o.st === 'mao' && o.mesh.parent) o.mesh.parent.remove(o.mesh); this.held = w; } if (w && !w.mesh.parent) { (w.d.big ? this.v.colo : this.v.hand).add(w.mesh); w.mesh.position.set(0, w.d.big ? 0 : -.06, w.d.big ? 0 : .06); w.mesh.rotation.set(0, 0, 0); w.mesh.scale.setScalar(w.d.big ? w.s * .85 : w.s * .7); w.halo.visible = false; if (w.beam) w.beam.visible = false; }
     const ak = ARMAK[this.ak] || 'varinha'; if (ak !== this.akV) { this.akV = ak; this.v.arma(ak); } this.v.anim(dt, { golpe: this.f & 4096, real: this.real, cr: this.f & 8, pitch: this.pitch, frog: this.frog, morto: this.morto, lan: this.lan, big: (w && w.d.big) || this.f & 2048, item: w, grito: this.f & 512, ar: this.f & 1024 });
     const l = this.lamp; l.on = this.lan && !fora && !this.morto && !this.frog; l.x = this.pos.x + this.fwd.x * 1.7; l.z = this.pos.z + this.fwd.z * 1.7; l.y = this.Y + 1.7;
-    if (this.real > .6 && !(this.f & 1096) && !this.morto) { this.passo += this.real * dt; if (this.passo > (this.real > 5 ? 2.3 : 1.75)) { this.passo = 0; const at = { x: this.pos.x, z: this.pos.z }; SND.noise(.09, 420 + Math.random() * 160, .8, this.real > 5 ? .4 : .24, { at, reach: 6 }); SND.tone(70, .07, 'sine', this.real > 5 ? .3 : .16, { to: 40, at, reach: 6 }); } }
+    if (this.real > .6 && !(this.f & 1096) && !this.morto) { this.passo += this.real * dt; if (this.passo > (this.real > 5 ? 2.3 : 1.75)) { this.passo = 0; const at = { x: this.pos.x, z: this.pos.z }; SND.passoDe(at, this.real > 5); } }
   }
 }
 
@@ -129,7 +129,7 @@ const NET = {
   gasta(k) { this.ask('gs', k); if (this.host) this.tell('rn', this.conta()); },
   ocupa(o, v) { if (!this.on || !o) return; const i = G.L.inter.indexOf(o); if (i < 0) return; o.oc = v ? this.me : null; this.tell('oc', i, v ? this.me : 0); this.ask('oc', i, v); },
   morreu(k) { if (!this.on) return; const p = G.p, A = [...p.bag, p.big].filter(Boolean); p.big = null; p.bag = p.bag.map(() => null); A.forEach((it, i) => { swapMat(it.mesh, false); const a = i * 2.4; G.pousa(it, p.pos.x, p.Y + .8, p.pos.z, Math.sin(a) * 1.6, 2, Math.cos(a) * 1.6, a); this.soltou(it); }); G.view(); UI.slots(); if (this.pp) this.pp[5] = 32; this.tell('mo', this.me, k); this.ask('mo', k); if (this.host) (G.run.mortos = G.run.mortos || {})[this.me] = 0; this.vendo = false; },
-  caiuAmigo(id, k) { const a = this.A.get(id); if (!a) return; a.morto = true; const L = LORE[k]; G.say(k === 'tempo' ? `${a.n} ficou para trás.` : `${a.n} já era. Obra de: ${L ? L.n : 'azar'}.`, 4.5); [220, 207, 196, 147].forEach((f, i) => SND.tone(f, .8, 'sawtooth', .07, { delay: i * .3 })); },
+  caiuAmigo(id, k) { const a = this.A.get(id); if (!a) return; a.morto = true; const L = LORE[k]; G.say(k === 'tempo' ? `${a.n} ficou para trás.` : `${a.n} já era. Obra de: ${L ? L.n : 'azar'}.`, 4.5); SND.fimMedo(.6); },
 
   // ---------- fim da noite ----------
   sino() { if (this.cli) return this.ask('si'); this.bate(); },

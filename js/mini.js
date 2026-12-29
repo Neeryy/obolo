@@ -6,7 +6,7 @@ const MINI = {
     const K = kind || o.type;
     if (K === 'quadro' || K === 'fliper') { if (G.p.big) { SND.no(); return G.pop('Largue o que está nas mãos primeiro (G)', '#ff6a5a'); } }
     NET.ocupa(o, 1); this.o = o; this.kind = K; this.t = 0; this.done = 0; this.live = TRAVA.includes(K); this.k = {}; G.state = 'mini'; G.p.vel.set(0, 0, 0); const c = this.c = $('#mc'), S = { quadro: [480, 270], fliper: [160, 200], bau: [320, 320], cofre: [320, 320], runas: [320, 320] }[K]; c.width = S[0]; c.height = S[1]; this.x = c.getContext('2d'); this.x.imageSmoothingEnabled = false;
-    this.g = this[K + '0'](); UI.mini(K); if (K === 'quadro') SND.tone(200, 1, 'sine', .3, { to: 900, vib: 8 }); else SND.pick(1);
+    this.g = this[K + '0'](); UI.mini(K); if (K === 'quadro') SND.bola(.8); else SND.pick(1);
   },
   key(c, d) { if (this.t < .25 && d) return; this.k[c] = d; if (d && !this.done) { if (c === 'KeyX' || (c === 'KeyE' && !TRAVA.includes(this.kind))) return this.finish(false); if (this.kind === 'bau' && (c === 'KeyE' || c === 'Space')) this.pick(); if (this.kind === 'cofre' && (c === 'KeyE' || c === 'Space')) this.gira(); if (this.kind === 'runas') { const i = { KeyW: 0, ArrowUp: 0, Digit1: 0, KeyD: 1, ArrowRight: 1, Digit2: 1, KeyS: 2, ArrowDown: 2, Digit3: 2, KeyA: 3, ArrowLeft: 3, Digit4: 3 }[c]; if (i !== undefined) this.runa(i); } if (this.kind === 'quadro' && (c === 'Space' || c === 'KeyW' || c === 'ArrowUp')) this.g.buf = .12; } },
   step(dt) { this.t += dt; if (this.kind === 'quadro') GFX.fx.warp = this.done ? damp(GFX.fx.warp, 0, 5, dt) : damp(GFX.fx.warp, 1, 4, dt); if (this.done) { this.done -= dt; if (this.done <= 0) this.close(); } if (this.g) this[this.kind + 'S'](Math.min(dt, .033)); },

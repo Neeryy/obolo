@@ -95,7 +95,7 @@ const PORAO = {
   // sussurros, rangidos e gotas: assusta sem machucar
   step(dt) { if (G.state !== 'noite' || G.dead || !this.dentro()) return; this.t = (this.t ?? 4) - dt; if (this.t > 0) return; this.t = 5 + RND() * 9; const p = G.p, a = RND() * TAU, r = 2.5 + RND() * 4, at = { x: p.pos.x + Math.cos(a) * r, z: p.pos.z + Math.sin(a) * r }, q = RND();
     if (q < .5) { SND.whisper(at); if (RND() < .4) G.q.push({ t: .9, f: () => SND.whisper({ x: at.x + 1, z: at.z - 1 }) }); if (RND() < .25) G.pop(RND.pick(['…psiu…', '…tem alguém aí?…', '…desce mais…', '…devolve meu óbolo…', '…ele está atrás de você…']), '#8a8aa8'); }
-    else if (q < .75) SND.creak(at); else if (q < .9) { SND.tone(1800 + RND() * 600, .08, 'sine', .05, { to: 900, at }); G.q.push({ t: .35, f: () => SND.tone(1500, .06, 'sine', .04, { at }) }); } else { SND.knock(at); G.flick = Math.max(G.flick || 0, .5); } }
+    else if (q < .75) SND.creak(at); else if (q < .9) { SND.pingo(at); G.q.push({ t: .35, f: () => SND.pingo(at) }); } else { SND.knock(at); G.flick = Math.max(G.flick || 0, .5); } }
 };
 
 

@@ -110,16 +110,16 @@ AVISOS.tw = (id, x, z, a) => { if (nums([id, x, z, a])) TEIA.poe(id, x, z, a); }
 Object.assign(FEITICO, { teia: null, cara: null });
 { const p0 = FEITICO.pega; FEITICO.pega = function (k, i, n) {
   if (k !== 'teia' && k !== 'cara' && k !== 'descara') return p0.call(this, k, i, n); if (G.dead || G.port || G.state !== 'noite' && G.state !== 'mini' || G.frog > 0) { if (k === 'cara') this.larga(i, true); return; } if (G.state === 'mini') MINI.close(); const p = G.p;
-  if (k === 'teia') { this.teia = { id: i, t: 0, k: 0 }; SND.noise(.35, 2600, 1.4, .4, { to: 900 }); SND.fia(null); G.shake(.3); G.pop('Você grudou na teia! Ela sentiu', '#c8d4e0'); G.quip('teia'); G.aud(12); }
+  if (k === 'teia') { this.teia = { id: i, t: 0, k: 0 }; SND.gosma(); SND.fia(null); G.shake(.3); G.pop('Você grudou na teia! Ela sentiu', '#c8d4e0'); G.quip('teia'); G.aud(12); }
   else if (k === 'cara') { if (p.inv > 0 || this.mord) return this.larga(i, true); this.cara = { i, t: 0, k: 0, n: 0 }; GRITO.sopravela(); G.shake(.9); GFX.fx.hurt = .7; if (MAPA.on) MAPA.toggle(); G.quip('cara'); if (G.lan) { G.lan = false; G.view(); UI.slots(); } }
   else if (this.cara && this.cara.i === i) this.descara(1.2);
 }; }
 FEITICO.descara = function (inv) { this.cara = null; if (this.cv) { GFX.cam.remove(this.cv.root); this.cv.root.scale.setScalar(1); } if (G.vm) G.vm.visible = !G.dead; if (G.p) G.p.inv = Math.max(G.p.inv, inv); };
 { const l0 = FEITICO.limpa; FEITICO.limpa = function () { this.teia = null; if (this.cara) this.descara(0); this.hx = ''; document.body.classList.remove('teia'); return l0.call(this); }; }
-{ const t0 = FEITICO.tecla; FEITICO.tecla = function (c) { const o = this.cara || (this.teia && !this.mord ? this.teia : null); if (o && c === 'KeyE') { o.k += this.cara ? .09 : .14; SND.noise(.06, 1600, 2, .2); G.shake(.1); return true; } if (this.cara && c === 'KeyF') { SND.click(0); return true; } return t0.call(this, c); }; }
+{ const t0 = FEITICO.tecla; FEITICO.tecla = function (c) { const o = this.cara || (this.teia && !this.mord ? this.teia : null); if (o && c === 'KeyE') { o.k += this.cara ? .09 : .14; SND.gosma(.45); G.shake(.1); return true; } if (this.cara && c === 'KeyF') { SND.click(0); return true; } return t0.call(this, c); }; }
 { const a0 = FEITICO.antes; FEITICO.antes = function (dt) {
   a0.call(this, dt); const p = G.p, T = this.teia, C = this.cara;
-  if (T) { T.t += dt; T.k = Math.max(0, T.k - dt * .12); const q = TEIA.A.find(q => q.id === T.id); if (T.k >= 1 || T.t > 6.5 || !q) { this.teia = null; if (q) q.s = 1; SND.noise(.3, 3000, 1.2, .35, { to: 1200 }); p.inv = Math.max(p.inv, .3); G.pop('Você se soltou!', '#7fe08a'); if (q && T.k >= 1) { if (NET.cli) NET.ask('tz', q.id); else { TEIA.tira(q.id); NET.tell('ty', q.id); } } else this.folga = 2.5; } else { G.presa = true; for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ShiftLeft']) if (KEY[k]) { this.K[k] = this.K[k] ?? true; KEY[k] = false; } p.vel.x *= .6; p.vel.z *= .6; if (q) { const d = Math.hypot(p.pos.x - q.x, p.pos.z - q.z); if (d > .5) { p.pos.x += (q.x - p.pos.x) * dt * 1.5; p.pos.z += (q.z - p.pos.z) * dt * 1.5; } } } }
+  if (T) { T.t += dt; T.k = Math.max(0, T.k - dt * .12); const q = TEIA.A.find(q => q.id === T.id); if (T.k >= 1 || T.t > 6.5 || !q) { this.teia = null; if (q) q.s = 1; SND.gosma(.9); p.inv = Math.max(p.inv, .3); G.pop('Você se soltou!', '#7fe08a'); if (q && T.k >= 1) { if (NET.cli) NET.ask('tz', q.id); else { TEIA.tira(q.id); NET.tell('ty', q.id); } } else this.folga = 2.5; } else { G.presa = true; for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ShiftLeft']) if (KEY[k]) { this.K[k] = this.K[k] ?? true; KEY[k] = false; } p.vel.x *= .6; p.vel.z *= .6; if (q) { const d = Math.hypot(p.pos.x - q.x, p.pos.z - q.z); if (d > .5) { p.pos.x += (q.x - p.pos.x) * dt * 1.5; p.pos.z += (q.z - p.pos.z) * dt * 1.5; } } } }
   if (C) { const m = G.mons[C.i]; G.presa = true; C.t += dt; C.k = Math.max(0, C.k - dt * .2); this.apagada = Math.max(this.apagada, .3); if (C.t > .55 + C.n * .85) { C.n++; this.dreno(6, 'sopravela'); } if (!G.dead && this.cara) { if (p.scream > 3.2 || C.k >= 1) { G.pop('Você arrancou ele da cara!', '#7fe08a'); SND.guincho(null, .3, 1400); this.larga(C.i, true); this.descara(1.8); G.aud(18); } else if (C.t > 5 || !m || m.sum) { this.larga(C.i, false); this.descara(1.8); } } }
 }; }
 { const L0 = FEITICO.larga; FEITICO.larga = function (i, ok) { if (this.mord && this.mord.i === i || !this.mord) return L0.call(this, i, ok); }; }
@@ -150,7 +150,7 @@ Object.assign(Mon.prototype, {
     if (this.ato === 2) { this.stop(); this.hunt = true; if ((this.w -= dt) < 0) { this.ato = 0; this.bote = 5; SND.laugh(this.pos, 620); } return; }
     const los = d < 18 && this.see(); if (this.cd > 0 || T.safe || !los && d > 10) { this.bote = 0; return this.roam(3, dt); } this.hunt = d < 12; this.bote = (this.bote || 0) - dt;
     if (this.bote > 0) { this.go(T.pos.x, T.pos.z, 5.5 * rage, dt); if (d < 1.05) { this.bote = 0; this.preso = { T, t: 0 }; this.ato = 3; this.manda(T, 'cara'); } return; }
-    if (d < 5.2 && los) { this.ato = 1; this.w = .95; this.stop(); SND.noise(.8, 500, 1.6, .5, { at: this.pos, to: 1400, a: .5 }); return; } this.go(T.pos.x, T.pos.z, 3.5 * rage, dt); if (this.snd < 0) { this.snd = 1.6 + RND(); SND.laugh(this.pos, 700); }
+    if (d < 5.2 && los) { this.ato = 1; this.w = .95; this.stop(); SND.puxaAr(this.pos); return; } this.go(T.pos.x, T.pos.z, 3.5 * rage, dt); if (this.snd < 0) { this.snd = 1.6 + RND(); SND.laugh(this.pos, 700); }
   },
   tecela(dt, d, rage) {
     const L = G.L; this.fi = (this.fi ?? 1) - dt; this.alerta = (this.alerta || 0) - dt;

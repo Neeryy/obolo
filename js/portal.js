@@ -91,7 +91,7 @@ const SAIDA = {
     if (o.tipo === 'falsa') { o.aberta = 1; o.col.off = true; o.alvo = -1.9; if (eu) this.susto(o); G.q.push({ t: 1.4, f: () => { o.alvo = 0; SND.knock({ x: o.X, z: o.Z }); SND.thud({ x: o.X, z: o.Z }, .5); o.col.off = false; o.aberta = 2; o.on = false; } }); return; }
     for (const q of [o, o.par]) { if (!q) continue; q.aberta = 1; q.alvo = -1.75; q.col.off = true; q.on = false; if (q.pt) q.pt.on = true; }
   },
-  susto(o) { G.shake(.6); GFX.fx.flash = .5; SND.laugh({ x: o.X, z: o.Z }, 160); SND.knock({ x: o.X, z: o.Z }); G.flick = Math.max(G.flick || 0, 1.2); if (!(window.ZOMB && ZOMB.scare('porta'))) { SND.tone(90, .9, 'sawtooth', .35, { to: 40 }); GFX.fx.hurt = .35; } G.pop('Era uma saída falsa!', '#ff6a5a'); },
+  susto(o) { G.shake(.6); GFX.fx.flash = .5; SND.laugh({ x: o.X, z: o.Z }, 160); SND.knock({ x: o.X, z: o.Z }); G.flick = Math.max(G.flick || 0, 1.2); if (!(window.ZOMB && ZOMB.scare('porta'))) { SND.growl(null, .4); GFX.fx.hurt = .35; } G.pop('Era uma saída falsa!', '#ff6a5a'); },
   step(dt) {
     const L = G.L; if (!L || !L.saidas || !L.saidas.length) return; for (const o of L.saidas) { const t = o.alvo || 0, a = o.leaf.rotation.y; o.leaf.rotation.y = damp(a, t, t ? 7 : 14, dt); }
     if (G.dead || G.state !== 'noite') return; if ((this.cd = (this.cd || 0) - dt) > 0) return; const p = G.p, c = GFX.cam.position;

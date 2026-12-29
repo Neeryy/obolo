@@ -143,7 +143,7 @@ Level.prototype.noMato = function (X, Z) { const m = this.mt; if (!m) return fal
 // cavalo não galopa entre árvores
 { const g0 = Mon.prototype.go; Mon.prototype.go = function (x, z, sp, dt) { if (this.k === 'cavaleiro' && G.L.mt && G.L.noMato(this.pos.x, this.pos.z)) sp *= .56; return g0.call(this, x, z, sp, dt); }; }
 // folha seca estala quando algum deles anda por perto (cada computador toca o seu)
-{ const p0 = Mon.prototype.pinta; Mon.prototype.pinta = function (dt) { p0.call(this, dt); const L = G.L; if (!L || !L.mt || !this.moving || this.sum || !L.noMato(this.pos.x, this.pos.z)) return; if ((this.fo = (this.fo ?? 0) - dt * Math.max(1, this.speed || 1)) > 0) return; this.fo = 1.9; if (this.dist(G.p.pos) < 22) SND.noise(.13, 2100 + Math.random() * 900, .8, .34, { at: { x: this.pos.x, z: this.pos.z }, reach: 8, to: 900, a: .02 }); }; }
+{ const p0 = Mon.prototype.pinta; Mon.prototype.pinta = function (dt) { p0.call(this, dt); const L = G.L; if (!L || !L.mt || !this.moving || this.sum || !L.noMato(this.pos.x, this.pos.z)) return; if ((this.fo = (this.fo ?? 0) - dt * Math.max(1, this.speed || 1)) > 0) return; this.fo = 1.9; if (this.dist(G.p.pos) < 22) SND.folha({ x: this.pos.x, z: this.pos.z }); }; }
 
 /* ----- o jogador ----- */
 { const s0 = SND.step; SND.step = function (run, soft) { s0.call(this, run, soft); if (MATO.dentro) this.noise(.12, 2300 + Math.random() * 900, .7, run ? .13 : .07, { to: 1000, a: .015 }); }; }

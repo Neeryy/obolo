@@ -82,7 +82,7 @@ const DEM = {
     this.eu = this.F.get(ids[0]); this.vivos0 = ids.length; this.coisas = []; this.prox = 0; this.envia = 0; this.ordem = [];
     const p = G.p; p.yaw = 0; p.pitch = 0; G.dead = G.dead || 'demonio';
     $('#dem').hidden = false; $('#demHud').hidden = true; $('#demMed').hidden = true; $('#demTxt').textContent = '';
-    SND.tone(55, 4, 'sawtooth', .16, { to: 38 }); SND.noise(2.5, 120, .6, .15);
+    SND.terremoto();
   },
   limpa() { const d = $('#dem'); d.classList.remove('med', 'fim'); $('#demAviso').className = ''; $('#demTxt').textContent = ''; $('#demMed').hidden = true; $('#demHud').hidden = true; },
   acaba() {
@@ -100,7 +100,7 @@ const DEM = {
   puxa(p, k, dt, t) { const M = this.M, dx = M.x - p.x, dy = M.y - p.y, dz = M.z - p.z, d = Math.hypot(dx, dy, dz) || 1, F = this.forca(t) * (1 + 30 / (d + 6)) * k; return [dx / d * F * dt, dy / d * F * dt, dz / d * F * dt, d]; },
   tecla(c) {
     if (this.fase !== 'jogo') return true; const f = this.eu;
-    if (c === 'KeyE' && f && !f.fora) { if (f.poss >= 0) return this.solta(f, true), true; let best = null, bd = 3.2; for (const o of this.coisas) if (!o.foi && !o.dono) { const d = o.p.distanceTo(f.p); if (d < bd) { bd = d; best = o; } } if (best) { best.dono = f.id; f.poss = best.i; f.m.visible = false; SND.tone(300, .25, 'triangle', .15, { to: 600 }); this.diz('Você possuiu ' + this.nome(best.k)); } else SND.click(1); return true; }
+    if (c === 'KeyE' && f && !f.fora) { if (f.poss >= 0) return this.solta(f, true), true; let best = null, bd = 3.2; for (const o of this.coisas) if (!o.foi && !o.dono) { const d = o.p.distanceTo(f.p); if (d < bd) { bd = d; best = o; } } if (best) { best.dono = f.id; f.poss = best.i; f.m.visible = false; SND.bola(1.7); this.diz('Você possuiu ' + this.nome(best.k)); } else SND.click(1); return true; }
     if ((c === 'ShiftLeft' || c === 'ShiftRight') && f && !f.fora && f.dash <= 0 && f.poss < 0) { const p = G.p, fw = this.frente(p.yaw, p.pitch); f.v.addScaledVector(fw, 11); f.dash = 3.5; SND.noise(.3, 900, 1, .15); return true; }
     return true;
   },
@@ -127,9 +127,9 @@ const DEM = {
     let sh = smooth(.8, 2.4, t) * .25 + this.fx.sh; this.fx.sh = Math.max(0, this.fx.sh - dt * 1.8);
     // as duas mãos descem e agarram o letreiro por cima
     const mh = smooth(2.0, 3.0, t), solta = smooth(6.6, 8.4, t); this.maos.forEach((h, j) => { const s = j ? 1 : -1, pr = h.root.position; pr.set(lerp(s * 3.2, s * 17, solta), lerp(lerp(15, 3.72, mh), -9, solta), lerp(34.25, 14, solta)); h.root.scale.setScalar(lerp(1.5, 5.6, solta)); h.root.rotation.set(lerp(-1.05, -1.35, solta) + Math.sin(t * 2.3 + j) * .03 * solta, Math.PI + s * lerp(.06, .35, solta), s * lerp(.06, .2, solta)); h.curva(t < 2.9 ? -.2 : t < 6.4 ? -.2 + smooth(2.85, 3.15, t) * 1.27 + Math.sin(t * 14 + j) * .02 : lerp(1.07, .45, smooth(6.4, 7, t)) + Math.sin(t * 3 + j) * .08 * solta); });
-    if (t > 3.0 && !this.bateu) { this.bateu = 1; this.fx.sh = 1.2; SND.thud(null, .9); SND.tone(40, 1.2, 'square', .2, { to: 30 }); GFX.fx.flash = .25; }
+    if (t > 3.0 && !this.bateu) { this.bateu = 1; this.fx.sh = 1.2; SND.thud(null, .9); SND.pancada(null, 1); GFX.fx.flash = .25; }
     // o rosto sobe por trás e os olhos acendem
-    const sobe = smooth(3.6, 5.6, t); this.lRosto.k = sobe * 36; for (const r of this.rim) r.k = sobe * 30; this.lMao.k = 16 * (1 - smooth(7, 9, t)); C.root.position.set(0, lerp(-80, 1, sobe), lerp(-10, -1, sobe)); C.root.rotation.set(Math.sin(t * .7) * .03, Math.sin(t * .5) * .05, 0); if (t > 5.0 && !this.urrou) { this.urrou = 1; SND.growl(null, .8); SND.tone(70, 2, 'sawtooth', .18, { to: 45, vib: 6 }); this.fx.sh = .8; }
+    const sobe = smooth(3.6, 5.6, t); this.lRosto.k = sobe * 36; for (const r of this.rim) r.k = sobe * 30; this.lMao.k = 16 * (1 - smooth(7, 9, t)); C.root.position.set(0, lerp(-80, 1, sobe), lerp(-10, -1, sobe)); C.root.rotation.set(Math.sin(t * .7) * .03, Math.sin(t * .5) * .05, 0); if (t > 5.0 && !this.urrou) { this.urrou = 1; SND.growl(null, .8); SND.urro(null, .5, 56); this.fx.sh = .8; }
     // a boca abre e começa a sugar
     const abre = smooth(6.0, 7.2, t) * (this.fase === 'medalha' && this.venc ? 1 - smooth(this.tf + .4, this.tf + 1.4, t) : 1); C.queixo.rotation.x = abre * .95 + Math.sin(t * 9) * .02 * abre; C.giro.rotation.z -= dt * (2 + abre * 6); C.giro.scale.setScalar(.6 + abre * .5); this.lBoca.k = abre * 34; this.M.set(0, -5.3 - abre * 2.6, 11);
     if (abre > .3) sh += .12 * abre; if (t > 6.2 && !this.sugou) { this.sugou = 1; SND.howl(null); this.vz = 0; }

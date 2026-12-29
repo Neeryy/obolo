@@ -67,7 +67,7 @@ class Mon {
   some() { this.sum = true; this.vida = RND.range(8, 18); this.stop(); this.path = this.goal = null; this.hunt = this.near = this.lit = false; this.pos.set(9999, 0, 9999); this.v.root.visible = false; if (this.v.extra) this.v.extra.visible = false; }
   volta(T = RND.pick(NET.gente())) { const P = NET.gente(); let p = null; for (let k = 0; k < 10; k++) { const f = G.L.nf > 1 && RND() < .15 ? RND.int(0, G.L.nf - 1) : G.L.andar(T.pos.x); const q = f === G.L.andar(T.pos.x) ? G.L.rnd(14, T.pos.x, T.pos.z, 26 + k * 4, f) : G.L.rnd(18, T.pos.x, T.pos.z, 1e9, f); p = q; if (!P.some(t => Math.hypot(t.pos.x - q.x, t.pos.z - q.z) < 34 && G.L.los(q.x, q.z, t.pos.x, t.pos.z))) break; }
     this.sum = false; this.vida = RND.range(150, 240); this.pos.set(p.x, 0, p.z); this.y0 = G.L.floor(p.x, p.z); this.fl = 1; this.reset = 1; this.cd = 3; this.st = 'ronda'; this.v.root.visible = true; if (this.v.extra) this.v.extra.visible = true;
-    NET.mon = this; SND.noise(1.1, 260, .5, .45, { at: this.pos, reach: 34, to: 90 }); SND.tone(55, 1.4, 'sine', .4, { to: 38, at: this.pos, reach: 34 }); NET.mon = null; }
+    NET.mon = this; SND.chega(this.pos); NET.mon = null; }
   update(dt) {
     if (this.ciclo(dt)) return;
     this.T = this.pick(); NET.mon = this; this.viva = this.parado = false; this.t += dt; this.cd -= dt; this.snd -= dt; this.lt -= dt; const d = this.dist(); this.hunt = false; const outro = G.L.nf > 1 && G.L.andar(this.T.pos.x) !== G.L.andar(this.pos.x);
@@ -100,7 +100,7 @@ class Mon {
     // mordeu, recua para o escuro e uiva: é a sua chance de ficar quieto
     else if (this.st === 'recua') { if (this.go(this.goal.x, this.goal.z, 6.2, dt) < 1.4 || (this.w -= dt) < 0) { SND.howl(this.pos); this.st = 'fareja'; this.w = 2.4; } }
     else if (this.st === 'investiga') { this.hunt = true; if (this.go(this.goal.x, this.goal.z, 5.8 * rage, dt) < 1.4 || (this.gt -= dt) < 0) { this.st = 'fareja'; this.w = 3.4; } }
-    else if (this.st === 'fareja') { this.stop(); this.sniff = true; if (this.snd < 0) { SND.noise(.16, 1500, 2, .3, { at: this.pos }); this.snd = .4; } if ((this.w -= dt) < 0) { this.st = 'ronda'; this.goal = null; } }
+    else if (this.st === 'fareja') { this.stop(); this.sniff = true; if (this.snd < 0) { SND.fareja(this.pos); this.snd = .4; } if ((this.w -= dt) < 0) { this.st = 'ronda'; this.goal = null; } }
     else { this.roam(2.5, dt); if (RND() < dt * .08) { this.st = 'fareja'; this.w = 2.4; } }
   }
   gorgona(dt, d, rage) {

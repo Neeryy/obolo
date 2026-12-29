@@ -49,7 +49,7 @@ const SUSTO = {
     // despenca do teto, de cabeça para baixo
     teto() { SND.creak(SUSTO.atras(1)); const p = G.p; for (let i = 0; i < 3; i++) G.q.push({ t: .25 + i * .3, f: () => G.puff(p.pos.x + G.fwd.x, p.Y + 2.6, p.pos.z + G.fwd.z, '#8a7f6a', 5) }); ZOMB.modo = 'teto'; ZOMB.wait = { k: 'cara', t: 1.25 }; return true; },
     // a cabeça vai entrando devagar pelo canto da tela, sem som nenhum
-    espia() { ZOMB.modo = 'lado'; ZOMB.lado = RND() < .5 ? 1 : -1; const v = ZOMB.mesh(), r = v.root, m = { t: 0 }; let t = 0, riu = 0; GFX.cam.add(r); r.scale.setScalar(.5); SUSTO.cena = { passo(dt) { t += dt; m.t += dt; m.bu = false; m.laugh = false; const k = smooth(.2, 2.1, t), s = ZOMB.lado; r.position.set(s * lerp(1.75, .86, k), -.93, -.92); r.rotation.set(0, -s * .62 * k, s * lerp(.05, .3, k)); v.anim(dt, m); if (t > 1.5 && !riu) { riu = 1; SND.tone(480, .12, 'square', .05, { to: 360 }); SND.tone(430, .12, 'square', .05, { delay: .16, to: 320 }); } if (t > 2.25) { SUSTO.cena = null; ZOMB.scare('espia'); } }, fim() { SUSTO.tira(v); } }; return true; },
+    espia() { ZOMB.modo = 'lado'; ZOMB.lado = RND() < .5 ? 1 : -1; const v = ZOMB.mesh(), r = v.root, m = { t: 0 }; let t = 0, riu = 0; GFX.cam.add(r); r.scale.setScalar(.5); SUSTO.cena = { passo(dt) { t += dt; m.t += dt; m.bu = false; m.laugh = false; const k = smooth(.2, 2.1, t), s = ZOMB.lado; r.position.set(s * lerp(1.75, .86, k), -.93, -.92); r.rotation.set(0, -s * .62 * k, s * lerp(.05, .3, k)); v.anim(dt, m); if (t > 1.5 && !riu) { riu = 1; SND.risinho(); } if (t > 2.25) { SUSTO.cena = null; ZOMB.scare('espia'); } }, fim() { SUSTO.tira(v); } }; return true; },
     // parado no fundo do corredor. A luz pisca, ele está mais perto. Pisca de novo...
     longe() {
       let P = null, D = 0; for (const d of [13, 11.5, 10, 8.5]) if ((P = SUSTO.frente(d, RND() * .16 - .08))) { D = d; break; } if (!P) return false;
@@ -85,11 +85,11 @@ const SUSTO = {
     // todas as portas de perto batem, uma atrás da outra
     portas() { if (NET.cli) return false; const p = G.p, D = G.L.doors.filter(d => !d.lock && Math.hypot(d.X - p.pos.x, d.Z - p.pos.z) < 17).slice(0, 5); if (D.length < 2) return false; D.forEach((d, i) => G.q.push({ t: .2 + i * .34, f: () => { d.w = d.w ? 0 : 1; d.fast = 1; SND.slam({ x: d.X, z: d.Z }); G.shake(.12); } })); return true; },
     morcego() { const p = G.p, x = p.pos.x + G.fwd.x * 4, z = p.pos.z + G.fwd.z * 4; SND.bats({ x, z }); for (let i = 0; i < 5; i++) G.puff(x + RND.range(-1, 1), p.Y + 2, z + RND.range(-1, 1), '#0c0810', 7, 1); G.shake(.12); return true; },
-    passos() { for (let i = 0; i < 6; i++) G.q.push({ t: i * lerp(.46, .3, i / 5), f: () => SND.noise(.1, 330, .8, .55, { at: SUSTO.atras(3.8 - i * .5) }) }); return true; },
+    passos() { for (let i = 0; i < 6; i++) G.q.push({ t: i * lerp(.46, .3, i / 5), f: () => SND.passoFalso(SUSTO.atras(3.8 - i * .5)) }); return true; },
     sussurro() { SND.whisper(SUSTO.atras(1.2)); return true; },
     respira() { SND.respira(SUSTO.atras(.5), .55); return true; },
     batida() { const a = RND() * TAU, at = { x: G.p.pos.x + Math.sin(a) * 4, z: G.p.pos.z + Math.cos(a) * 4 }; SND.pancada(at, 1); G.q.push({ t: .5, f: () => SND.pancada(at, .8) }, { t: .85, f: () => SND.pancada(at, 1) }); G.shake(.18); return true; },
-    grito() { const a = RND() * TAU, at = { x: G.p.pos.x + Math.sin(a) * 16, z: G.p.pos.z + Math.cos(a) * 16 }; SND.tone(520, 1.5, 'sawtooth', .5, { to: 300, vib: 8, vibD: .07, a: .05, at, reach: 14 }); SND.noise(1.2, 1700, 1.4, .3, { at, reach: 14 }); return true; },
+    grito() { const a = RND() * TAU, at = { x: G.p.pos.x + Math.sin(a) * 16, z: G.p.pos.z + Math.cos(a) * 16 }; SND.gritoLonge(at); return true; },
     vulto() { return SUSTO.vulto(); },
     // um objeto de verdade sai voando na sua direção (faz barulho e chama monstro)
     objeto() { if (NET.cli) return false; const p = G.p, A = G.items.filter(i => i.d.obj && !i.d.big && i.st === 'mundo' && Math.hypot(i.pos.x - p.pos.x, i.pos.z - p.pos.z) < 7 && G.L.los(p.pos.x, p.pos.z, i.pos.x, i.pos.z)); if (!A.length) return false; FANT.faz('casa', 'i', RND.pick(A).id); return true; },
