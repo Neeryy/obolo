@@ -1,0 +1,58 @@
+Sons, músicas, passos e sussurros do Óbolo (pasta sons/).
+
+As músicas foram compostas para o jogo e a maior parte dos barulhos foi criada por cálculo, do zero.
+Nada foi tirado de filme, série, outro jogo ou disco, e nenhuma voz é de pessoa conhecida.
+Entram como matéria-prima, sempre mudadas, as peças abaixo.
+
+================================================================
+Gravações de domínio público (CC0), do conjunto de sons do Sonic Pi, vindas do freesound.org
+================================================================
+bd_boom            2012 Snapper4298          freesound.org/people/Snapper4298/sounds/157245/
+drum_bass_soft     2010 menegass             freesound.org/people/menegass/sounds/100052/
+ambi_glass_hum     2007 kaligari             freesound.org/people/kaligari/sounds/35391/
+ambi_haunted_hum   2007 kaligari             freesound.org/people/kaligari/sounds/35392/
+ambi_glass_rub     2013 ani_music            freesound.org/people/ani_music/sounds/198403/
+tabla_ghe1         2011 dio_333              freesound.org/people/dio_333/sounds/130406/
+tabla_ghe3         2011 dio_333              freesound.org/people/dio_333/sounds/130404/
+tabla_ke1          2011 dio_333             freesound.org/people/dio_333/sounds/130413/
+perc_till          2013 Zott820              freesound.org/people/Zott820/sounds/209578/
+misc_burp          2014 anas76               freesound.org/people/anas76/sounds/222022/
+misc_crow          2008 davidworksonline     freesound.org/people/davidworksonline/sounds/54973/
+CC0: https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br
+
+================================================================
+Voz-base dos sussurros e das falas: RHVoice, voz Leticia-F123 (português do Brasil)
+================================================================
+Copyright (C) Olga Yakovleva, Fernando H. F. Botelho
+Licença: Creative Commons Atribuição-CompartilhaIgual 4.0 (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br
+O que mudou: a voz sintetizada foi refeita como sussurro, resmungo e grito, com outro tom e outro tamanho de boca.
+Os trechos falados e sussurrados de sons/jogo.mp3 e sons/noite.mp3 ficam sob a mesma licença CC BY-SA 4.0.
+
+================================================================
+Instrumentos das músicas: FluidR3 GM (Fluid SoundFont)
+================================================================
+Copyright © 2000-2002, 2008 Frank Wen
+Copyright © 2008 Toby Smithe
+Licença MIT:
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
