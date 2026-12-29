@@ -52,6 +52,8 @@ const TRILHA = {
   T: 0, L: {}, tq: 0, caca: false, cq: 0, solto: 0, livre: 0, calor: 0, falso: 50, falsoT: 0, bote: -99, est: '', perto: 99, onda: null,
   // quanto cada uma toca quando nada acontece
   MUS: { menu: .6, porto: .3, academia: .17, castelo: .2, vale: .18, ilha: .19, porao: .18, mar: .2 }, AMB: { menu: .22, porto: .34, academia: .34, castelo: .36, vale: .38, ilha: .36, porao: .38, mar: .36 }, TEN: .36, CAC: .56,
+  // altura do canal da música: na tela inicial, entre uma noite e outra (mapa, resultado) e jogando, onde ela fica bem abaixo dos passos, dos monstros e da voz
+  ALTO: { titulo: .9, telas: .4, jogo: .18 },
   LIM: { anjo: 9, gorgona: 8, carrasco: 6, cavaleiro: 21, sopravela: 10 }, // a que distância cada um já é perseguição (o resto: 13 m)
   onde() {
     if (typeof DEM !== 'undefined' && DEM.on) return 'demonio'; if (G.dead && (G.state === 'noite' || G.state === 'mini')) return G.deadT > 4.4 ? 'alma' : null; const s = SND.song; if (!s) return null; if (this.noPorto()) return 'porto'; if (s === 'menu') return 'menu'; if (!G.L || !G.p) return s;
@@ -77,6 +79,7 @@ const TRILHA = {
   passo(dt) {
     this.T += dt; if (!SND.ctx) return; SOM.passo(dt); if (!SOM.on) return; const parado = UI.paused && !NET.on; if (!parado) PASSOS.passo(dt);
     if ((this.tq += dt) < .1) return; const q = this.tq; this.tq = 0; const lug = this.onde(), D = {}; this.some = 2; if (lug !== this.lug) { this.lug = lug; this.falso = this.T + 45 + Math.random() * 50; this.falsoT = 0; this.livre = 0; if (lug && lug !== 'alma') SOM.lugar(lug); this.limpa(); }
+    const alto = this.ALTO[lug !== 'menu' ? 'jogo' : G.state === 'titulo' ? 'titulo' : 'telas']; if (lug && alto !== this.alto) { this.alto = alto; SOM.vai(SND.mus.gain, alto, .8); }
     if (this.surdo !== (lug === 'alma')) { this.surdo = lug === 'alma'; if (SOM.abafa) SOM.vai(SOM.abafa.frequency, this.surdo ? 520 : 18000, 1); }
     const p = (n, v, s = 3.5) => { if (v > .004) D[n] = [v, s]; }; if (!lug) { this.caca = false; this.faz(D); return; }
     const noite = ['academia', 'castelo', 'vale', 'ilha', 'porao', 'mar'].includes(lug);
