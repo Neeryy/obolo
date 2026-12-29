@@ -10,7 +10,7 @@ Object.assign(PAVOR.CARAS, {
   zomb_oco: { de: 'zombeteiro', p: [0, .235, .26], l: '#d8e8ff', d: .43, y: .27, la: 1.8 } // sem olho, escorrendo
 });
 PAVOR.EXTRA = ['zombeteiro', 'zomb_olho', 'zomb_oco'];
-Object.assign(ROSTOS.R, { zomb_olho: { e: [.084, .352, .27, .056], nariz: [0, .315, .335, .086], tipo: 7, cor: '#cfd8e0' }, zomb_oco: { e: [.084, .352, .27, .062], nariz: [0, .315, .335, .092], tipo: 2, cor: '#dff6ff' } });
+Object.assign(ROSTOS.R, { zomb_olho: { e: [.084, .352, .27, .056], nariz: [0, .315, .335, .094], tipo: 7, cor: '#cfd8e0' }, zomb_oco: { e: [.084, .352, .27, .062], nariz: [0, .315, .335, .092], tipo: 2, cor: '#dff6ff' } });
 for (const k of PAVOR.EXTRA) PAVOR.POSE[k] = (B, a) => { const p = B.mandibula.userData.p0; B.mandibula.rotation.x = a * .5; B.mandibula.position.set(p.x, p.y - a * .13, p.z); };
 { const f0 = PAVOR.figura; PAVOR.figura = function (k) { const nova = !this.F[k], F = f0.call(this, k); if (!F || !nova || !PAVOR.EXTRA.includes(k)) return F;
   F.m.bu = true; F.m.laugh = k === 'zombeteiro'; const g = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: '#0a0003' })); g.position.set(0, .13, .02); g.scale.set(.13, .2, .07); F.h.add(g); if (k === 'zomb_oco') F.anima.push(() => { F.U.eN.value = 1; }); return F; }; }
@@ -28,7 +28,7 @@ Object.assign(PAVOR.JEITO, {
 
 const PALHACO = {
   // um susto dele na tela: d em segundos, v volume
-  bate(why, jeito, o = {}) { return ZOMB.scare(why, { jeito, ...o }); },
+  bate(why, jeito, o = {}) { ZOMB.op = { jeito, ...o }; const r = ZOMB.scare(why); ZOMB.op = null; return r; }, // op passa por fora porque outros arquivos também embrulham o scare
   // ele some no mesmo instante; só a risada continua, em algum canto atrás de você
   risada(v = 1) { const at = SUSTO.atras(3.5); if (SOM.tem('riso_palhaco')) SOM.toca('riso_palhaco', { at, reach: 11, v: 1.5 * v, livre: 1 }); else SND.kkk(); },
   // a cena roda até bater; enquanto isso não se vê palhaço nenhum
@@ -45,8 +45,8 @@ const PALHACO = {
 SND.caixinha = function (n, at, v = 1) { const f = 1046.5 * Math.pow(2, n / 12); this.tone(f, .9, 'sine', .22 * v, { a: .002, at, reach: 9 }); this.tone(f * 2.76, .28, 'sine', .07 * v, { a: .001, at, reach: 9 }); this.tone(f * 5.4, .09, 'triangle', .04 * v, { a: .001, at, reach: 9 }); this.noise(.018, 5200, 3, .1 * v, { at, reach: 9 }); };
 
 /* ---------- a hora do susto ---------- */
-{ const s0 = ZOMB.scare; ZOMB.scare = function (why = 'cara', o = {}) {
-  if (!PAVOR.on('zombeteiro')) return s0.call(this, why); if (this.st || PAVOR.b || PAVOR.r || PAVOR.pos > 0 || G.dead) return false;
+{ const s0 = ZOMB.scare; ZOMB.scare = function (why = 'cara') {
+  const o = this.op || {}; if (!PAVOR.on('zombeteiro')) return s0.call(this, why); if (this.st || PAVOR.b || PAVOR.r || PAVOR.pos > 0 || G.dead) return false;
   const J = { tras: ['cola'], porta: ['cola', 'bote', 'cima'], bau: ['mola'], caixa: ['mola'], mimico: ['mola', 'bote'] }, jeito = o.jeito || RND.pick(J[why] || ['bote', 'cima', 'lado', 'treme', 'cola', 'mola']), k = PAVOR.tira('palhaco', PAVOR.EXTRA), c = SUSTO.cena; if (c && c.palhaco) SUSTO.cena = null, c.fim && c.fim();
   SUSTO.breu = 0; GFX.blackout = 0; G.flick = 0; this.why = why; this.wait = null; this.next = 1e9; this.n = 0; SND.cala(0); const curto = !!o.curto, foi = PAVOR.bam(k, { jeito, d: o.d || .72, v: o.v || 1, k: 1, lado: o.lado || (RND() < .5 ? 1 : -1), pan: o.pan || 0, neg: !curto, eco: .12, fim: () => { PAVOR.q = { luz: 0, k: 1, pr: 1 }; PAVOR.pos = .5; SND.cala(1, .7); this.st = null; this.depois(why, curto); } });
   if (!foi) { SND.cala(1, .2); return s0.call(this, why); } this.st = 'pavor'; this.t = 0; if (why === 'mimico' || why === 'bau' || why === 'porta') SUSTO.grande = Math.max(SUSTO.grande, 22); SUSTO.pequeno = Math.max(SUSTO.pequeno, 10); ALBUM.mon('zombeteiro'); return true;
