@@ -3,9 +3,9 @@
 {
   const boot = async () => {
     if (!window.THREE || !document.createElement('canvas').getContext('webgl2')) { $('#carga p').textContent = 'Este navegador não conseguiu abrir o 3D. Tente no Chrome, Edge ou Firefox, com a aceleração de hardware ligada.'; return; }
-    const mat = PECAS.carrega(); await MODELOS.carrega(p => { $('#carga p').textContent = `Acordando os monstros… ${Math.round(p * 100)}%`; }); await mat; if (!PECAS.d.calice) { $('#carga p').textContent = 'As peças do jogo não chegaram. Confira a internet e atualize a página.'; return; }
+    const mat = PECAS.carrega(); CARGA.comeca(); await mat; // o menu abre assim que chegam as peças; os monstros terminam de chegar enquanto você está no menu (js/carga.js) if (!PECAS.d.calice) { $('#carga p').textContent = 'As peças do jogo não chegaram. Confira a internet e atualize a página.'; return; }
     try { G.boot(); } catch (e) { console.error(e); $('#carga p').textContent = 'O 3D não abriu: ' + e.message; return; }
-    $('#regras').innerHTML = Object.keys(LORE).map(k => `<li><img alt="" src="${G.faces[k]}"><div><b>${LORE[k].n}</b> <i>${LORE[k].sent}</i><p>${LORE[k].regra} ${LORE[k].dica}</p></div></li>`).join('');
+    CARGA.regras(); CARGA.pronto.then(() => { try { G.fazFaces(); CARGA.regras(); } catch (e) { console.warn(e); } });
     try { Object.assign(G.opt, JSON.parse(localStorage.getItem('obolo1o') || '{}')); } catch (e) { } if (!G.opt.g2) { G.opt.g2 = 1; if (G.opt.res === 540) G.opt.res = 720; if (G.opt.res === 900) G.opt.res = 1080; } const opt = () => { SND.vol = G.opt.vol; if (SND.master) SND.master.gain.value = G.opt.vol; if (GFX.res !== G.opt.res) { GFX.res = G.opt.res; GFX.size(); } try { localStorage.setItem('obolo1o', JSON.stringify(G.opt)); } catch (e) { } }; $('#oSens').value = G.opt.sens; $('#oVol').value = G.opt.vol; $('#oRes').value = G.opt.res; opt();
     $('#oSens').oninput = e => { G.opt.sens = +e.target.value; opt(); }; $('#oVol').oninput = e => { G.opt.vol = +e.target.value; opt(); }; $('#oRes').onchange = e => { G.opt.res = +e.target.value; opt(); };
     const snd = () => { SND.init(); if (G.state === 'titulo') SND.play('menu'); }; addEventListener('pointerdown', snd); addEventListener('keydown', snd);
