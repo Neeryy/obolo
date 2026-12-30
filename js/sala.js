@@ -80,6 +80,14 @@ const SALA = (() => {
       if (v !== vez) { p.destroy(); throw erro('desistiu'); } peer = p; papel = 'capitao'; codigo = c; nome = s ? limpaNome(txt) : ''; publica = !!(s && lista); eu = 'cap' + sorteia(5).toLowerCase(); cap = eu; p.on('connection', c => recebe(c, v)); monta(); return s ? nome : bonito(c); }
   };
 
+  // o capitão caiu: um dos amigos pega o mesmo endereço da sala e vira o capitão (js/heranca.js). O endereço do antigo
+  // pode demorar um pouco para ser solto pelo servidor, então tenta de novo por até "ate" ms enquanto vier "ocupado"
+  const assume = async (c, nm, pub, ate = 45000) => {
+    if (typeof c !== 'string' || !/^(n-[a-z0-9-]{1,24}|[2-9A-Z]{8})$/.test(c)) throw erro('codigo'); fecha(); const v = ++vez, fim = agora() + ate;
+    for (;;) { let p; try { p = await liga(PRE + c, v, 9000); } catch (e) { if (v !== vez) throw erro('desistiu'); if (e.motivo === 'ocupado' && agora() < fim) { await new Promise(r => setTimeout(r, 2500)); if (v !== vez) throw erro('desistiu'); continue; } throw e; }
+      if (v !== vez) { p.destroy(); throw erro('desistiu'); } peer = p; papel = 'capitao'; codigo = c; nome = c.startsWith('n-') ? limpaNome(nm || c.slice(2)) : ''; publica = !!(c.startsWith('n-') && pub); eu = 'cap' + sorteia(5).toLowerCase(); cap = eu; p.on('connection', q => recebe(q, v)); monta(); return c; }
+  };
+
   // ---------- amigo ----------
   const conecta = (v, p, espera = 22000) => new Promise((ok, nao) => {
     let fim = false; const c = p.connect(PRE + codigo, { reliable: false, serialization: 'raw' }), q = nova(c); q.bal = 1e4;
@@ -123,7 +131,7 @@ const SALA = (() => {
   const limpaNome = t => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
   addEventListener('pagehide', () => { if (peer) try { peer.destroy(); } catch (e) { } }); // fechou a página: solta a ligação na hora
   addEventListener('online', () => { if (papel === 'capitao' && peer && !peer.destroyed && !peer.disconnected) peer.disconnect(); }); // a internet voltou: refaz a conversa com o servidor
-  return { tira, pode: () => typeof Peer === 'function' && typeof RTCPeerConnection === 'function', abre, entra, fecha, presence, peers: () => arr, onPeers(f) { avisa.push(f); }, voz, chama, onVoz(f) { atende = f; }, codigoDe, nomeDe, limpaNome, caminhos, get codigo() { return codigo && (codigo.startsWith('n-') ? nome || codigo.slice(2) : bonito(codigo)); }, get eu() { return eu; },
+  return { assume, tira, pode: () => typeof Peer === 'function' && typeof RTCPeerConnection === 'function', abre, entra, fecha, presence, peers: () => arr, onPeers(f) { avisa.push(f); }, voz, chama, onVoz(f) { atende = f; }, codigoDe, nomeDe, limpaNome, caminhos, get codigo() { return codigo && (codigo.startsWith('n-') ? nome || codigo.slice(2) : bonito(codigo)); }, get eu() { return eu; },
     get nome() { return codigo.startsWith('n-') ? nome || codigo.slice(2) : ''; }, get z() { return peer && !peer.destroyed ? peer.id : ''; }, get sufixo() { return codigo; }, get papel() { return papel; }, get publica() { return publica && papel === 'capitao'; }, set publica(v) { publica = !!v && codigo.startsWith('n-'); },
     conecta(id) { return peer && !peer.destroyed && !peer.disconnected ? peer.connect(id, { serialization: 'raw', reliable: true }) : null; }, get peer() { return peer; } };
 })();
