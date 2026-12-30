@@ -47,12 +47,14 @@
     <div id="gAberta" hidden>
       <label for="gMeu">Código da sua sala</label>
       <div class="linha"><input id="gMeu" type="text" readonly><button class="copia">Copiar código</button></div>
+      <div id="gConvite"><button id="gLink">Copiar link de convite</button><button id="gZap">Mandar no WhatsApp</button><button id="gShare" hidden>Compartilhar</button></div>
       <nav><button id="gVai" class="forte">Ir para o porto</button></nav>
     </div>
     <p id="gS" role="status"></p>
     <nav><button id="gVolta">Voltar</button></nav>
     <h2>Como chamar os amigos</h2>
-    <ol><li>Clique em “Criar sala” e copie o código que aparece.</li><li>Mande o link do jogo e o código para até 3 amigos.</li><li>Cada um abre o link, clica em “Jogar em grupo”, escreve o código e clica em “Entrar”. Dá para entrar enquanto você está no porto.</li></ol>
+    <ol><li>Clique em “Criar sala”.</li><li>Clique em “Copiar link de convite” ou “Mandar no WhatsApp” e mande para até 3 amigos.</li><li>Cada um clica no link, escolhe o apelido e clica em “Entrar na sala”. Dá para entrar enquanto você está no porto.</li></ol>
+    <p class="nota">Também dá para entrar pelo código: em “Jogar em grupo”, escreva o código e clique em “Entrar”.</p>
     <p class="nota">Os computadores se ligam direto um no outro, então passe o código só para quem você conhece.</p>
   </div>
 </section>
@@ -121,7 +123,7 @@
   <label for="oRes">Nitidez da imagem</label><select id="oRes"><option value="360">Bem pixelada (mais leve)</option><option value="540">Pixelada</option><option value="720" selected>Normal</option><option value="1080">Nítida (mais pesada)</option></select>
   <label class="caixa"><input id="oSusto" type="checkbox" checked> Sustos na cara</label>
   <button class="cheia">Tela cheia</button>
-  <div id="pSala" hidden><span>Código da sala <b id="pCod"></b></span><button class="copia">Copiar código</button></div>
+  <div id="pSala" hidden><span>Código da sala <b id="pCod"></b></span><button class="copia">Copiar código</button><button id="pLink">Copiar link de convite</button></div>
   <p id="pNota" hidden>No grupo, o jogo continua enquanto você está nesta tela.</p><button id="pSai">Abandonar a noite</button></div></section>
 <div id="aviso" role="status" hidden></div>
 
@@ -141,7 +143,7 @@
 <script src="js/somlista.js"></script><script src="js/som.js"></script><script src="js/trilha.js"></script><script src="js/palhaco.js"></script><script src="js/gato.js"></script>
 <script src="js/armario.js"></script>
 <script src="js/passagem.js"></script><script src="js/juntos.js"></script><script src="js/morrer.js"></script><script src="js/cuidado.js"></script><script src="js/regras.js"></script><script src="js/buracos.js"></script><script src="js/abismo.js"></script><script src="js/pavio.js"></script><script src="js/tela.js"></script><script src="js/agacha.js"></script><script src="js/mensageiro.js"></script><script src="js/baralho.js"></script><script src="js/bancas.js"></script><script src="js/estaleiro.js"></script>
-<script src="js/main.js"></script>
+<script src="js/main.js"></script><script src="js/convite.js"></script>
 <div id="dem" hidden><p id="demAviso"></p><div id="demRegra" hidden><h2>Esconde-esconde das almas</h2><p>O demônio sorteia uma coisa. Nela ele <b>não</b> vai procurar.</p><p>As vagas são contadas. Ache uma, chegue perto e aperte <b>E</b> para possuir.</p><p>Quem ficar sem vaga vira comida. A última alma ganha a medalha.</p></div><div id="demPlaca" hidden><small>O demônio não vai procurar em</small><b></b><span></span></div><div id="demTopo" hidden><div id="demAlmas"></div><p id="demTempo"></p></div><div id="demHud" hidden><p id="demDica"></p><p class="ajuda">Mouse olha · WASD anda · Shift arranco · E possuir ou sair</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><div id="demFim" hidden><b></b><span></span></div><p id="demTxt"></p><p id="demSegue" hidden></p><p id="demPula" hidden>Enter: pular</p></div>
 </body>
 </html>

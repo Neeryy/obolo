@@ -212,3 +212,4 @@ body:not(.na-barca):not(.no-porto) #cofre{display:none}body:not(.na-barca) :is(#
 #banca.lado .abas{display:flex;gap:6px;margin-bottom:8px;flex:0 0 auto}#banca.lado .abas button{flex:1;background:#162a30;color:var(--osso);border:0;border-radius:8px;padding:8px 6px;font:600 16px/1.1 var(--txt);cursor:pointer}#banca.lado .abas button.sel{background:#5fe0cc;color:#0d1418}#banca.lado .abas button:hover:not(.sel){background:#2f6a70}#banca.lado .nota{margin:8px 0}body.no-estaleiro #hud{opacity:0}
 @media(max-width:760px){#banca.lado{place-items:end center;padding:0}#banca.lado .prov{width:98vw;max-height:56vh}}
 #mochila kbd{display:none}
+#gConvite{display:flex;flex-wrap:wrap;gap:12px}#gConvite button{flex:1 1 auto}#carga #cConvite{color:var(--ouro)}
