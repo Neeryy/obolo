@@ -79,14 +79,14 @@ const FEITICO = {
     else if (k === 'voa') { if (p.big) { const it = p.big; p.big = null; G.release(it, false); } this.voo = { t: 0, cai: false }; SND.sobe(); G.pop('Você está voando! Isso não vai acabar bem', '#c79aff'); G.quip('voa'); G.aud(16); }
     else if (k === 'apaga') { if (!G.lan) return; G.lan = false; this.apagada = n || 1.5; SND.vento(null, .5); SND.click(0); G.view(); UI.slots(); G.pop('A sua lanterna apagou! Acenda de novo (F)', '#ffb04a'); }
     else if (k === 'hip') { this.hip = { i, t: 4.2 }; SND.hipnose(); }
-    else if (k === 'mord') { if (p.inv > 0) return this.larga(i, true); this.hip = null; this.mord = { i, t: 0, k: 0, n: 0 }; GRITO.vampiro(); G.shake(.7); if (MAPA.on) MAPA.toggle(); if (BARCA.cart) BARCA.cart.held = false; }
-    else if (k === 'solta') { if (this.mord && this.mord.i === i) { this.mord = null; p.inv = Math.max(p.inv, 1.2); } }
+    else if (k === 'mord') { if (p.inv > 0) return this.larga(i, true); this.hip = null; this.mord = { i }; SHOW.comeca(); if (MAPA.on) MAPA.toggle(); if (BARCA.cart) BARCA.cart.held = false; }
+    else if (k === 'solta') { if (this.mord && this.mord.i === i) { this.mord = null; SHOW.fim(); p.inv = Math.max(p.inv, 1.2); } }
   },
   larga(i, ok) { this.mord = null; const m = G.mons[i]; if (NET.cli) return NET.ask('ms', i, ok ? 1 : 0); if (m && m.preso) m.solta(ok); },
   // dano aos poucos, sem empurrão
   dreno(n, k) { const p = G.p; p.hp -= G.run.tier ? n : Math.round(n * .8); GFX.fx.hurt = 1; this.dr = k; G.stats.sustos++; NET.ask('fr'); SND.heart(1); SND.noise(.3, 500, 1.4, .4, { to: 200 }); if (p.hp <= 0) G.die(k); UI.slots(); },
   tecla(c) { // devolve true quando a tecla já foi usada aqui
-    if (this.mord) { if (c === 'KeyE') { this.mord.k += .125; SND.thud(null, .25); G.shake(.12); } return true; }
+    if (this.mord) return true;
     if (c === 'KeyF' && this.apagada > 0 && !G.lan) { SND.click(0); SND.noise(.1, 2600, 2, .15); return true; }
     if (this.voo && (c === 'Space' || c === 'KeyC')) return true; return false;
   },
@@ -97,13 +97,13 @@ const FEITICO = {
     if (this.voo) { some(); const v = this.voo, fl = L.floor(p.pos.x, p.pos.z), i = L.i(L.gx(p.pos.x), L.gz(p.pos.z)), teto = (L.indoor || L.ub[i]) && !L.sky_[i] ? L.h[i] : 9, H = clamp(teto - 2.1, .7, 2.3); v.t += dt; p.vel.x = p.vel.z = 0; if (!v.cai) { p.vy = clamp((H + Math.sin(v.t * 3) * .12 - (p.Y - fl)) * 3.5, -1.5, 2.6) + 12.5 * dt; if (p.Y <= fl) p.Y = fl + .01; if (v.t > 2.7) { v.cai = true; p.vy = -.5; SND.desce(); } } else if (p.Y <= fl + .02 && v.t > 2.8) { this.voo = null; G.presa = false; SND.pancada(null, .6); G.hurt(14, 'bruxa', { x: 0, z: 0 }); } }
     const olha = (m, k, alt) => { const dx = m.pos.x - p.pos.x, dz = m.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 1; p.yaw += angD(p.yaw, Math.atan2(-dx, -dz)) * (1 - Math.exp(-k * dt)); p.pitch = damp(p.pitch, Math.atan2(m.y0 + alt - (p.Y + 1.62 - p.crouch * .72), d), k, dt); return [dx / d, dz / d, d]; };
     if (this.hip) { const h = this.hip, m = G.mons[h.i]; h.t -= dt; if (!m || m.sum || G.lan || p.scream > 3 || h.t <= 0 || m.stun > 0 || G.safe || m.dist(p.pos) > 16 || !L.los(p.pos.x, p.pos.z, m.pos.x, m.pos.z)) { this.hip = null; if (G.lan || p.scream > 3) G.pop('Você saiu do transe', '#7fe08a'); } else { some(); const [x, z, d] = olha(m, 2.6, 1.7); if (d > 1.1) { p.pos.x += x * 1.5 * dt; p.pos.z += z * 1.5 * dt; L.collide(p.pos, .36, 'p', p.Y); } G.fear = 1; } }
-    if (this.mord) { const o = this.mord, m = G.mons[o.i]; some(); p.vel.x = p.vel.z = 0; o.t += dt; o.k = Math.max(0, o.k - dt * .22); if (!m || m.sum) this.mord = null; else { const R = MORTE.rosto(this.cz && this.cz.v === m.v ? this.cz : (this.cz = { v: m.v, m, y: m.y0 }), .06); olha(m, 9, R.y - m.y0); if (o.t > o.n * .68) { o.n++; this.dreno(8, 'vampiro'); } if (this.mord && !G.dead) { if (o.k >= 1) { G.pop('Você se soltou!', '#7fe08a'); SND.thud(null, .5); p.inv = 1.5; G.aud(18); this.larga(o.i, true); } else if (o.t > 3) { p.inv = 1.8; this.larga(o.i, false); } } } }
+    if (this.mord) { some(); p.vel.x = p.vel.z = 0; p.inv = Math.max(p.inv, .5); if (!SHOW.on) this.mord = null; } // o Conde pegou: quem manda agora é o desfile (js/holofote.js)
   },
   depois(dt) {
     for (const k in this.K) KEY[k] = this.K[k]; const p = G.p; if (!p || !G.L) return; if (POCAO.dentro && !G.dead) { p.pos.x = lerp(this.bx, p.pos.x, .55); p.pos.z = lerp(this.bz, p.pos.z, .55); }
-    if (this.voo && !CALM) GFX.cam.rotation.z += Math.sin(this.voo.t * 2.4) * .16; if (this.pernas > 0 && !CALM) GFX.cam.rotation.z += Math.sin(this.pernas * 2.1) * .05; if (this.mord) { GFX.cam.fov = damp(GFX.cam.fov, 58, 9, dt); GFX.cam.updateProjectionMatrix(); GFX.fx.hurt = Math.max(GFX.fx.hurt, .55); }
+    if (this.voo && !CALM) GFX.cam.rotation.z += Math.sin(this.voo.t * 2.4) * .16; if (this.pernas > 0 && !CALM) GFX.cam.rotation.z += Math.sin(this.pernas * 2.1) * .05;
     { const a = this.mord || this.hip, m = a && G.mons[a.i]; this.acende(m && !m.sum ? m : null, this.mord ? '#ff9a8a' : '#ff2438', this.mord ? 2.2 : 5); }
-    const c = document.body.classList; c.toggle('hipno', !!this.hip); c.toggle('mordida', !!this.mord); this.hud(this.mord ? `Aperte <kbd>E</kbd> sem parar!<div class="barra"><i style="width:${Math.round(clamp(this.mord.k) * 100)}%"></i></div>` : this.hip ? 'Ele está te chamando. Acenda a lanterna <kbd>F</kbd> ou grite <kbd>Q</kbd>' : this.pernas > 0 ? `Pernas trocadas <b>${Math.ceil(this.pernas)}</b>` : '');
+    const c = document.body.classList; c.toggle('hipno', !!this.hip); this.hud(this.hip ? 'Ele está te chamando. Acenda a lanterna <kbd>F</kbd> ou grite <kbd>Q</kbd>' : this.pernas > 0 ? `Pernas trocadas <b>${Math.ceil(this.pernas)}</b>` : '');
   },
   hud(t) { if (this.ht === t) return; this.ht = t; const e = this.el || (this.el = Object.assign(document.createElement('div'), { id: 'feitico' })); if (!e.parentNode) $('#hud').append(e); e.innerHTML = t; e.hidden = !t; }
 };
@@ -145,7 +145,7 @@ Object.assign(Mon.prototype, {
      a virar morcego e voltar pelas costas. E a mordida agora segura: dá para se soltar. */
   vampiro(dt, d, rage) {
     const C = NET.gente(); this.ap = (this.ap ?? 4) - dt; this.hp = (this.hp ?? 0) - dt;
-    if (this.preso) { const P = this.preso, T = P.T; P.t += dt; this.stop(); this.hunt = true; const outro = C.some(o => o !== T && o.lan && this.dist(o.pos) < 12 && this.aim(o) < .4 && this.see(o)); if (P.t > 3.8 || T.safe || !C.includes(T) || outro) { this.manda(T, 'solta'); return this.solta(outro); } const h = Math.hypot(this.pos.x - T.pos.x, this.pos.z - T.pos.z) || 1; this.pos.x = damp(this.pos.x, T.pos.x + (this.pos.x - T.pos.x) / h * .8, 12, dt); this.pos.z = damp(this.pos.z, T.pos.z + (this.pos.z - T.pos.z) / h * .8, 12, dt); this.T = T; this.face(dt, 14); return; }
+    if (this.preso) { const P = this.preso, T = P.T; P.t += dt; this.stop(); this.hunt = true; const outro = C.some(o => o !== T && o.lan && this.dist(o.pos) < 12 && this.aim(o) < .4 && this.see(o)); if (P.t > 13 || T.safe || !C.includes(T) || outro) { this.manda(T, 'solta'); return this.solta(outro); } const h = Math.hypot(this.pos.x - T.pos.x, this.pos.z - T.pos.z) || 1; this.pos.x = damp(this.pos.x, T.pos.x + (this.pos.x - T.pos.x) / h * .8, 12, dt); this.pos.z = damp(this.pos.z, T.pos.z + (this.pos.z - T.pos.z) / h * .8, 12, dt); this.T = T; this.face(dt, 14); return; }
     if (this.esp > 0) { this.esp -= dt; this.stop(); this.face(dt); this.hunt = true; if (this.esp <= 0) { SND.laugh(this.pos, 190); SND.respira(this.pos, .5); } return; }
     const L = C.find(T => T.lan && this.dist(T.pos) < Math.min(20, 14 * G.lum) && this.see(T) && this.aim(T) < .4); if (L) this.T = L; const T = this.T, los = this.dist() < 20 && this.see(); this.lit = !!L;
     if (this.lit) {
@@ -166,7 +166,7 @@ Object.assign(Mon.prototype, {
     if (!p) return this.poof(); this.pos.set(p.x, 0, p.z); this.fl = 1; this.path = this.goal = null; this.lum = 0; this.lit = false; this.esp = 1.7; this.cd = 0; this.ap = 8; this.hp = 1.5; },
   poof() { SND.fumo(this.pos.x, this.y0 + 1.1, this.pos.z, 'rosa', 18, .5); SND.bats(this.pos); SND.revoada(R2(this.pos.x), R2(this.y0 + 1.4), R2(this.pos.z), R2(this.pos.x + RND.range(-4, 4)), R2(this.pos.z + RND.range(-4, 4)), 10); SND.noise(.5, 900, .8, .3, { at: this.pos, to: 3000 }); this.flee(); this.cd = 11; this.lum = 0; this.lit = false; }
 });
-Object.assign(LORE.vampiro, { regra: 'Com luz na cara, ele brilha e faz pose.', dica: 'Segure a luz nele até ele ir embora: se tirar no meio das poses, ele sopra a lanterna. Mordeu? Aperte E sem parar.' });
+Object.assign(LORE.vampiro, { regra: 'Com luz na cara, ele brilha e faz pose.', dica: 'Segure a luz nele até ele ir embora: se tirar no meio das poses, ele sopra a lanterna. Se ele te pegar, começa o desfile. E o desfile só tem um final.' });
 // bruxa montada: deita na vassoura no rasante, e a mira levanta voo
 { const f = MON.bruxa; MON.bruxa = () => { const v = f(), an = v.anim, r = v.root.children[0]; let R = 0, M = 0; v.anim = (dt, m) => { an(dt, m); R = damp(R, m.ras ? 1 : 0, 9, dt); M = damp(M, m.mira ? 1 : 0, 6, dt); if (r) { r.position.y += M * .5 + R * .35; r.rotation.x += R * .75 - M * .25; } }; return v; }; }
 // vampiro mordendo: boca aberta e corpo jogado para a frente

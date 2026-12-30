@@ -124,8 +124,8 @@ class Mon {
   }
   agarra(it) { this.loot = it; it.st = 'ladrao'; it.own = null; if (it.mesh.parent) it.mesh.parent.remove(it.mesh); it.mesh.position.set(0, 2.05, .1); it.mesh.rotation.set(0, 0, 0); this.v.root.add(it.mesh); }
   scare(p = G.p.pos) { if (this.k !== 'esqueleto' || this.dist(p) > 14 || this.stun > 0) return; NET.mon = this; this.stun = 6; this.cd = 12; SND.bones(this.pos); SND.crash(this.pos); this.drop(); G.quip('susto'); G.aud(14); ENC.ev('grito'); NET.mon = null; }
-  noiva(dt, d) { // não abre porta fechada: fica batendo
-    this.knock = false; if (this.snd < 0 && d < 24) { SND.sob(this.pos); this.snd = 3.2 + RND() * 2; } if (this.cd > 0 || this.T.safe || d > 30) return this.roam(2.1, dt); this.hunt = true; const r = this.go(this.T.pos.x, this.T.pos.z, (3.35 + G.run.tier * .12) * G.rage, dt), stuck = this.path && this.path.ok === false && this.path.length < 2 && d > 1.6;
+  noiva(dt, d) { // não abre porta fechada: fica batendo. De longe é uma moça bonita; só mostra a cara de verdade quando chega perto para matar
+    this.knock = false; this.near = false; if (this.snd < 0 && d < 24) { SND.sob(this.pos); this.snd = 3.2 + RND() * 2; } if (this.cd > 0 || this.T.safe || d > 30) return this.roam(2.1, dt); this.hunt = true; const r = this.go(this.T.pos.x, this.T.pos.z, (3.35 + G.run.tier * .12) * G.rage, dt), perto = this.near = d < 5.2, stuck = this.path && this.path.ok === false && this.path.length < 2 && d > 1.6;
     if (stuck) { this.hunt = d < 9; this.stop(); this.knock = true; this.face(dt); this.kn = (this.kn || 0) - dt; if (this.kn < 0) { this.kn = 3.4; SND.knock(this.pos); if (d < 9 && RND() < .5) G.say(RND.pick(['"Com licença? Tem alguém aí?"', '"Eu volto outra hora... mentira."', '"O senhor é casado?"', '"Posso entrar? Eu trouxe bolo."']), 3, 'Noiva'); } this.tired = (this.tired || 0) + dt; if (this.tired > 14) { this.tired = 0; this.cd = 14; this.goal = null; } }
     if (d < 1.2 && r < 1.6) { this.attack(34); this.flee(); this.cd = 14; }
   }

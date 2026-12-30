@@ -10,7 +10,8 @@ const PELO = {
 
   /* ---------- onde nasce cada fio ---------- */
   largo: L => .0009 + L * .0185, // largura do fio na raiz, pelo comprimento
-  MAX: [92000, 34000], // teto de fios: corpo e rosto
+  MAX: [92000, 34000], // teto de fios: corpo e rosto (cada modelo pode trazer o seu)
+  QUEM: ['lobisomem', 'vampiro', 'condefera', 'bruxa', 'noiva', 'tecela'], // quem tem pelo, cabelo ou pluma de fio
   planta(D) {
     const J = D.pelo, g = D.g, P = g.attributes.position.array, N = g.attributes.normal.array, I = g.index.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, jc = J.c, jd = J.d, jk = J.k, jw = J.w, no = ['cabeca', 'mandibula'].map(n => D.H.ossos.findIndex(b => b.n === n)), nt = I.length / 3, Q = new Float32Array(nt), ro = new Uint8Array(nt), so = [0, 0];
     let sd = 7; const r = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -19,7 +20,7 @@ const PELO = {
       const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2], ar = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2, L = (la + lb + lc) / 765 * J.mx, w = ro[t] = (si[a * 4] === no[0] || si[a * 4] === no[1]) && L < .034 ? 1 : 0; so[w] += Q[t] = ar * this.DENS / (this.largo(L) * Math.max(L, .008) * .6);
     }
     return [0, 1].map(w => {
-      const f = Math.min(1, this.MAX[w] / so[w]), T = []; for (let t = 0; t < nt; t++) if (ro[t] === w && Q[t]) for (let n = Math.floor(Q[t] * f + r()); n > 0; n--) T.push(t); for (let i = T.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)), t = T[i]; T[i] = T[j]; T[j] = t; } // na ordem sorteada, qualquer pedaço da lista cobre o corpo por igual
+      const f = Math.min(1, (J.max || this.MAX)[w] / so[w]), T = []; for (let t = 0; t < nt; t++) if (ro[t] === w && Q[t]) for (let n = Math.floor(Q[t] * f + r()); n > 0; n--) T.push(t); for (let i = T.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)), t = T[i]; T[i] = T[j]; T[j] = t; } // na ordem sorteada, qualquer pedaço da lista cobre o corpo por igual
       const n = T.length, fA = new Float32Array(n * 4), fB = new Int8Array(n * 4), fL = new Uint8Array(n * 4), fC = new Int8Array(n * 4), fD = new Int8Array(n * 4), fE = new Uint8Array(n * 4), fO = new Uint8Array(n * 4), fP = new Uint8Array(n * 4), X = new Float32Array(n * 3), M = new Float32Array(n), E = new Float32Array(n * 3), S3 = new Float32Array(n), mL = 255 / J.mx / 1.3;
       for (let i = 0; i < n; i++) {
         const t = T[i], a = I[t * 3], b = I[t * 3 + 1], c = I[t * 3 + 2], i4 = i * 4, i3 = i * 3; let v = r(), q = r(); if (v + q > 1) { v = 1 - v; q = 1 - q; } const u = 1 - v - q, s0 = r(), s1 = r(), s2 = r(), s3 = r(), L = Math.max(.004, (jc[a] * u + jc[b] * v + jc[c] * q) / 255 * J.mx) * (.6 + s1 * s1 * .75), m = u > v && u > q ? a : v > q ? b : c;
@@ -40,7 +41,7 @@ const PELO = {
 
   /* ---------- o fio na tela ---------- */
   material(D, W) { // W: ossos atrasados
-    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color().setScalar(this.COR), roughness: .55, metalness: 0, side: THREE.DoubleSide }), U = m.userData.u = { ossoA: { value: W }, mxL: { value: D.pelo.mx * 1.3 }, gros: { value: 1 }, pxT: { value: .001 }, tP: TIME, cai: { value: .3 } };
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color().setScalar(this.COR * (D.H.nome === 'vampiro' ? .72 : 1)), roughness: .55, metalness: 0, side: THREE.DoubleSide }), U = m.userData.u = { ossoA: { value: W }, mxL: { value: D.pelo.mx * 1.3 }, gros: { value: 1 }, pxT: { value: .001 }, tP: TIME, cai: { value: .3 } };
     m.onBeforeCompile = s => { Object.assign(s.uniforms, U);
       s.vertexShader = `attribute vec4 fA,fB,fL,fC,fD,fE;uniform highp sampler2D ossoA;uniform float mxL,gros,pxT,tP,cai;varying vec3 vTg,vCor;varying vec3 vFi;
         mat4 ossoL(float i){int z=textureSize(ossoA,0).x,j=int(i)*4,x=j%z,y=j/z;return mat4(texelFetch(ossoA,ivec2(x,y),0),texelFetch(ossoA,ivec2(x+1,y),0),texelFetch(ossoA,ivec2(x+2,y),0),texelFetch(ossoA,ivec2(x+3,y),0));}\n` + s.vertexShader
@@ -74,8 +75,8 @@ const PELO = {
   sente() { const t = performance.now(), d = t - this.t0; this.t0 = t; if (d > 250 || d <= 0) return; this.ms += (d - this.ms) * .12; if (!this.visto) { this.base += (d - this.base) * .02; this.folga = Math.min(1, this.folga + .004); return; } this.visto = 0; if (this.ms > 25 && this.ms > this.base * 1.2) this.folga = Math.max(.3, this.folga * .985); else if (this.ms < 19) this.folga = Math.min(1, this.folga + .0015); },
 
   /* ---------- pelo num lobisomem ---------- */
-  veste(v) {
-    const D = MODELOS.d.lobisomem; if (!D || !D.pelo) return null; let M = null; v.root.traverse(n => { if (n.isSkinnedMesh && !M) M = n; }); if (!M) return null; if (!D.fios) D.fios = this.planta(D);
+  veste(v, k = 'lobisomem') {
+    const D = MODELOS.d[k]; if (!D || !D.pelo) return null; let M = null; v.root.traverse(n => { if (n.isSkinnedMesh && !M && n.userData.lod === D) M = n; }); if (!M) return null; /* o véu da Noiva também é malha: os fios são do corpo */ if (!D.fios) D.fios = this.planta(D);
     const K = M.skeleton, t = Math.max(4, Math.ceil(Math.sqrt(K.bones.length * 4) / 4) * 4), A = new Float32Array(t * t * 4), W = new THREE.DataTexture(A, t, t, THREE.RGBAFormat, THREE.FloatType); W.needsUpdate = true; const m = this.material(D, W), H = { D, M, K, A, W, m, perto: 0, q: -1, F: [] };
     for (const f of D.fios) { const o = new THREE.SkinnedMesh(f.G[0], m); o.userData.pelo = f; o.castShadow = false; o.receiveShadow = true; o.boundingBox = M.boundingBox; o.boundingSphere = M.boundingSphere; o.bind(K, new THREE.Matrix4()); o.onBeforeRender = (R, S, C) => this.antes(H, o, C); M.parent.add(o); H.F.push(o); } return H;
   },
@@ -91,26 +92,26 @@ const PELO = {
   }
 };
 { const f = PELO.antes; PELO.antes = function (H, o, C) { f.call(this, H, o, C); o.geometry.instanceCount = H.n ? H.n[H.F.indexOf(o)] : o.userData.pelo.n; }; }
-{ const f = MODELOS.um; MODELOS.um = async function (k) { const p = k === 'lobisomem' ? this.arq(k + '_pelo.json').then(r => r.json()).catch(() => null) : null; await f.call(this, k); if (p) { const J = await p; if (J && J.n === this.d[k].H.nv) this.d[k].pelo = J; } }; }
+{ const f = MODELOS.um; MODELOS.um = async function (k) { const p = PELO.QUEM.includes(k) ? this.arq(k + '_pelo.json').then(r => r.json()).catch(() => null) : null; await f.call(this, k); if (p) { const J = await p; if (J && J.n === this.d[k].H.nv) this.d[k].pelo = J; } }; }
 // dente e nariz não estouram quando a lanterna chega perto; no visual realista o olho continua âmbar
-{ const f = MODELOS.material; MODELOS.material = function (D, o = {}) { const m = f.call(this, D, o); if (D.H.nome !== 'lobisomem' || o.perto) return m; const h = m.onBeforeCompile, k = m.customProgramCacheKey; m.onBeforeCompile = s => { h(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{ vec3 zL = outgoingLight - totalEmissiveRadiance; zL /= 1. + max(0., dot(zL, vec3(.3, .59, .11)) - .35) * 1.5; outgoingLight = zL + totalEmissiveRadiance;' + (VIS.real ? ' outgoingLight *= mix(vec3(1.), vec3(1.35, .62, .10), smoothstep(.12, .4, orm.r));' : '') + ' }\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k() + 'L'; return m; }; }
-{ const f = MON.lobisomem; MON.lobisomem = () => { const v = f(); let H = null; try { H = PELO.veste(v); } catch (e) { console.warn('pelo:', e.message); } if (!H) return v; const an = v.anim; v.pelo = H; PELO.mede(H); v.anim = (dt, m) => { an(dt, m); PELO.mede(H, m); }; return v; }; }
+{ const f = MODELOS.material; MODELOS.material = function (D, o = {}) { const m = f.call(this, D, o); if (!['lobisomem', 'vampiro', 'gorgona', 'gorgona_cauda', 'noiva', 'anjo', 'esqueleto', 'bruxa', 'carrasco', 'tecela', 'sosia', 'sopravela', 'zombeteiro'].includes(D.H.nome) || o.perto) return m; const lobo = D.H.nome === 'lobisomem'; const h = m.onBeforeCompile, k = m.customProgramCacheKey; m.onBeforeCompile = s => { h(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{ vec3 zL = outgoingLight - totalEmissiveRadiance; zL /= 1. + max(0., dot(zL, vec3(.3, .59, .11)) - .35) * 1.5; outgoingLight = zL + totalEmissiveRadiance;' + (VIS.real && lobo ? ' outgoingLight *= mix(vec3(1.), vec3(1.35, .62, .10), smoothstep(.12, .4, orm.r));' : '') + ' }\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => k() + (lobo ? 'L' : 'M'); return m; }; }
+for (const k of PELO.QUEM) if (MON[k]) { const f = MON[k]; MON[k] = () => { const v = f(); let H = null; try { H = PELO.veste(v, k); } catch (e) { console.warn('pelo:', e.message); } if (!H) return v; const an = v.anim; v.pelo = H; PELO.mede(H); v.anim = (dt, m) => { an(dt, m); PELO.mede(H, m); }; return v; }; }
 
 /* ---------- baba ----------
    Fios que nascem no beiço, esticam, engrossam na ponta e soltam um pingo; o fio encolhe e começa de novo. Entre as presas ficam
    três fios de um lado a outro, que afinam quando a boca abre. Caçando, baba mais e mais comprido. É só imagem: não machuca nem avisa ninguém.
    Os pontos estão no quadro da cabeça da escultura (z para o focinho) e são levados para o osso certo */
 const BABA = {
-  CAB: { t: [0, 1.775, .27], a: 14 * Math.PI / 180, e: 1.08 }, NO: 8, LADOS: 7, AN: 14,
-  FIOS: [[.0240, -.1095, .2318, 1], [-.0262, -.1110, .2341, 1], [.0007, -.0790, .2690, 1], [.0163, -.0803, .2653, 1], [-.0155, -.0812, .2622, 1], [.0440, -.112, .190], [-.0420, -.116, .200], [-.0520, -.092, .120]], // [x, y, z, 1 = de cima: ponta das presas e dentes da frente; os outros, do beiço de baixo]
-  QUEIXO: [0, -.150, .165, .066], // tufo do queixo: a baba escorre por cima dele
-  PONTES: [[.0240, -.106, .2318, .0252, -.083, .2108], [-.0397, -.088, .1814, -.0360, -.084, .1363], [.0423, -.090, .1549, .0379, -.081, .1357]], // da presa de cima à de baixo
+  CAB: { t: [0, 1.755, .325], a: .22, e: 1.08 }, NO: 8, LADOS: 7, AN: 14,
+  FIOS: [[.0335, -.0955, .2500, 1], [-.0335, -.0905, .2500, 1], [.0043, -.0532, .2885, 1], [.0335, -.1482, .1775], [-.0500, -.1055, .0867]], // [x, y, z, 1 = de cima: ponta das presas e dentes da frente; os outros, do beiço de baixo]
+  QUEIXO: [0.0, -0.1737, 0.1968, .040], // tufo do queixo: a baba escorre por cima dele
+  PONTES: [[0.0335, -0.093, 0.25, 0.0275, -0.1143, 0.249], [-0.042, -0.067, 0.143, -0.0345, -0.0913, 0.1198], [0.042, -0.067, 0.143, 0.0345, -0.0913, 0.1198]], // da presa de cima à de baixo
   leva(p) { const c = Math.cos(this.CAB.a), s = Math.sin(this.CAB.a), e = this.CAB.e, [x, y, z] = p; return [x * e + this.CAB.t[0], (y * c - z * s) * e + this.CAB.t[1], (y * s + z * c) * e + this.CAB.t[2]]; },
   mat(p = '') { const g = this.ms || (this.ms = {}); if (g[p]) return g[p]; const m = g[p] = new THREE.MeshStandardMaterial({ color: '#cfd8d2', roughness: .07, metalness: 0, transparent: true, depthWrite: false }); // clara de ovo: a luz atravessa (não depende do lado), a borda e o reflexo acendem
     m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
       void RE_Direct_Baba(const in IncidentLight dl, const in vec3 gP, const in vec3 gN, const in vec3 gV, const in vec3 gC, const in PhysicalMaterial mt, inout ReflectedLight rl) { float nl = dot(gN, dl.direction), nh = max(0., dot(gN, normalize(dl.direction + gV))), at = max(0., dot(-dl.direction, gV)); rl.directDiffuse += dl.color * mt.diffuseColor * (.16 + .10 * max(0., nl) + .30 * at * at * at); rl.directSpecular += dl.color * (pow(nh, 70.) * 1.1 + pow(nh, 9.) * .07); }
       #undef RE_Direct
-      #define RE_Direct RE_Direct_Baba`).replace('#include <opaque_fragment>', `float bF = pow(1. - abs(dot(normal, normalize(vViewPosition))), 1.6), bS = dot(reflectedLight.directSpecular, vec3(.34)); outgoingLight = reflectedLight.directDiffuse * (.8 + bF * .8) + reflectedLight.indirectDiffuse * (1.6 + bF * 1.6) + reflectedLight.directSpecular * ${p ? '.25' : '1.'}; outgoingLight /= 1. + dot(outgoingLight, vec3(.33)) * ${p ? '2.2' : '.8'}; diffuseColor.a = clamp(.42 + bF * .55 + bS, 0., .97);
+      #define RE_Direct RE_Direct_Baba`).replace('#include <opaque_fragment>', `float bF = pow(1. - abs(dot(normal, normalize(vViewPosition))), 1.6), bS = dot(reflectedLight.directSpecular, vec3(.34)); outgoingLight = reflectedLight.directDiffuse * (.8 + bF * .8) + reflectedLight.indirectDiffuse * (1.6 + bF * 1.6) + reflectedLight.directSpecular * ${p ? '.25' : '1.'}; outgoingLight /= 1. + dot(outgoingLight, vec3(.33)) * ${p ? '2.2' : '.8'}; diffuseColor.a = clamp(.20 + bF * .55 + bS, 0., .95);
       #include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'obolo-baba' + p; return m; },
   poe(v) {
     const H = v.pelo, os = H.D.H.ossos, B = {}; v.root.traverse(n => { if (n.isBone && !B[n.name]) B[n.name] = n; }); const loc = (p, b) => { const q = this.leva(p), o = os.find(x => x.n === b).o; return new V3(q[0] - o[0], q[1] - o[1], q[2] - o[2]); };
@@ -130,7 +131,7 @@ const BABA = {
   },
   passo(X, dt, m) {
     const v = X.v, root = v.root, perto = v.pelo.perto; dt = Math.min(dt, .05); if (!perto && m && m.pos && root.parent === GFX.scene) { const c = GFX.cam.position; if (Math.hypot(m.pos.x - c.x, m.pos.z - c.z) > 13) { X.o.visible = false; return; } } X.o.visible = true; X.t += dt; const caca = m && (m.hunt || m.morde) ? 1 : 0, mul = perto ? 2.2 : 1 + caca * .7;
-    root.updateWorldMatrix(true, false); X.m0.copy(root.matrixWorld); X.mi.copy(X.m0).invert(); this.ate(X.B.cabeca, root, X.mc); this.ate(X.B.mandibula, root, X.mm); const Q = X.Q || (X.Q = new V3()); Q.copy(X.q0).applyMatrix4(X.mm).applyMatrix4(X.m0); const A = X.A || (X.A = new V3()), G = X.G || (X.G = Array.from({ length: 14 }, () => new V3())), R = X.R || (X.R = new Float32Array(14)), D = X.dd || (X.dd = new V3()); let q = 0; const fi = perto ? .42 : 1, px = perto ? 0 : Math.tan((GFX.cam.fov || 60) * Math.PI / 360) / Math.max(300, GFX.H || 720) * .75 * GFX.cam.position.distanceTo(D.setFromMatrixPosition(X.m0));
+    root.updateWorldMatrix(true, false); X.m0.copy(root.matrixWorld); X.mi.copy(X.m0).invert(); this.ate(X.B.cabeca, root, X.mc); this.ate(X.B.mandibula, root, X.mm); const Q = X.Q || (X.Q = new V3()); Q.copy(X.q0).applyMatrix4(X.mm).applyMatrix4(X.m0); const A = X.A || (X.A = new V3()), G = X.G || (X.G = Array.from({ length: 14 }, () => new V3())), R = X.R || (X.R = new Float32Array(14)), D = X.dd || (X.dd = new V3()); let q = 0; const fi = perto ? .2 : .5, px = perto ? 0 : Math.tan((GFX.cam.fov || 60) * Math.PI / 360) / Math.max(300, GFX.H || 720) * .75 * GFX.cam.position.distanceTo(D.setFromMatrixPosition(X.m0));
     for (const f of X.F) {
       A.copy(f.a).applyMatrix4(f.cima ? X.mc : X.mm).applyMatrix4(X.m0); const N = f.P; if (!f.ini || N[0].p.distanceToSquared(A) > 1.5) { f.ini = 1; N.forEach((n, i) => { n.p.copy(A); n.p.y -= i * .002; n.o.copy(n.p); }); }
       // estica devagar, a gota cresce; no limite ela cai
@@ -158,6 +159,6 @@ const BABA = {
 { const f = G.clear; G.clear = function () { for (const q of BABA.V) q.e = 0; if (BABA.g1) BABA.g1.visible = BABA.g2.visible = false; BABA.on = 0; return f.apply(this, arguments); }; }
 { const f = MON.lobisomem; MON.lobisomem = () => { const v = f(); if (!v.pelo) return v; const X = v.baba = BABA.poe(v), an = v.anim; v.anim = (dt, m) => { an(dt, m); if (!v.pelo.perto) BABA.passo(X, dt, m); }; return v; }; }
 // na cara do susto a boca abre depois da animação: a baba anda por último, já com a boca escancarada
-{ const f = PAVOR.figura; PAVOR.figura = function (k) { const F = f.call(this, k); if (F && F.v.pelo && !F.v.pelo.perto) { const H = F.v.pelo; H.perto = 1; PELO.mede(H); H.m.color.setScalar(PELO.COR * PELO.SUSTO); H.M.material.color.multiplyScalar(PELO.SUSTO); for (const f of F.v.baba.F) { f.L = f.M = .05 + RND() * .13; f.g = .8; } } return F; }; }
+{ const f = PAVOR.figura; PAVOR.figura = function (k) { const F = f.call(this, k); if (F && F.v.pelo && !F.v.pelo.perto) { const H = F.v.pelo; H.perto = 1; PELO.mede(H); H.m.color.setScalar(PELO.COR * PELO.SUSTO); H.M.material.color.multiplyScalar(PELO.SUSTO); if (F.v.baba) for (const f of F.v.baba.F) { f.L = f.M = .03 + RND() * .06; f.g = .8; } } return F; }; }
 { const f = PAVOR.pose; PAVOR.pose = function (F, q, dt) { f.call(this, F, q, dt); if (F.v.baba) BABA.passo(F.v.baba, dt, F.m); }; }
 { const f = Mon.prototype.remove; Mon.prototype.remove = function () { f.call(this); if (this.v.pelo) { this.v.pelo.W.dispose(); this.v.pelo.m.dispose(); } if (this.v.baba) this.v.baba.o.geometry.dispose(); }; }

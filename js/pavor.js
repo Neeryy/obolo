@@ -7,18 +7,18 @@ const PAVOR = {
   F: {}, cru: MODELOS.material, q: null,
   // o: osso da cabeça; p: para onde a câmera olha; l: cor da luz; d: distância com a cara cheia na tela (boca e olhos ficam em rostos.js)
   CARAS: {
-    vampiro: { p: [0, .065, .1], l: '#ffb0a0', d: .235 },
-    noiva: { p: [0, .068, .1], l: '#a8c8ff', d: .275 },
-    bruxa: { p: [0, .05, .1], l: '#c8ff9a', d: .26 },
-    gorgona: { p: [0, .06, .1], l: '#d0ffb0', d: .26 },
-    tecela: { p: [0, .07, .11], l: '#e6eeff', la: 2.4, d: .2 },
-    anjo: { o: 'rostoB', tr: .4, p: [0, .08, .12], l: '#cfe0ff', d: .25 },
-    carrasco: { p: [0, .1, .09], la: 2.2, l: '#ffc890', d: .28 },
-    esqueleto: { p: [0, .07, .08], l: '#bfe8ff', d: .33 },
-    lobisomem: { p: [0, -.075, .14], cx: .24, l: '#ffd0a0', d: .64, fv: .5, la: 2.3, g: .42, y: -.15 },
-    cavaleiro: { o: 'abobora', p: [0, .22, .1], l: '#ff9a40', d: .47 },
-    sosia: { p: [0, .15, .05], l: '#ffc8b8', d: .3, la: 2 },
-    sopravela: { p: [0, .14, .1], l: '#ffb060', d: .3 }
+    vampiro: { de: 'condefera', p: [0, .055, .1], l: '#ffc8b8', d: .44, fv: .62, la: 2.3, y: -.03, g: .1 }, // de perto ele é bicho
+    noiva: { p: [0, .025, .1], l: '#b8d0ff', d: .43, fv: .74, la: 1.6, y: .02 },
+    bruxa: { p: [0, .035, .1], l: '#e4ffc0', d: .46, fv: .58, la: 2, y: -.05, g: .16 },
+    gorgona: { p: [0, .075, .1], cx: .1, l: '#e4ffc8', d: .4, fv: .62, la: 2.5, y: -.05, g: .12 },
+    tecela: { p: [0, .055, .12], l: '#f4f4ff', la: 3.2, d: .40, fv: .62, y: .02, g: .12 },
+    anjo: { o: 'rostoB', tr: .4, p: [0, .065, .12], l: '#dce8ff', d: .38, fv: .66, la: 1.9, y: -.04, g: .1 },
+    carrasco: { p: [0, .09, .09], la: 2.4, l: '#ffd4a4', d: .42, fv: .7 },
+    esqueleto: { p: [0, .085, .08], l: '#c8ecff', d: .42, fv: .72, la: 1.7, y: -.04, g: .12 },
+    lobisomem: { p: [0, -.09, .22], cx: .2, l: '#ffd0a0', d: .74, fv: .54, la: 2.4, g: .24, y: -.06 },
+    cavaleiro: { o: 'abobora', p: [0, .235, .1], l: '#ffa860', d: .72, fv: .72, la: 1.5 },
+    sosia: { p: [0, .15, .05], l: '#ffd0c0', d: .4, fv: .8, la: 2.2 },
+    sopravela: { p: [0, .125, .12], l: '#ffc890', d: .54, fv: .66, la: 2.6, g: .14 }
   },
   monta() {
     if (this.S) return; const S = this.S = new THREE.Scene(); this.C = new THREE.PerspectiveCamera(80, 1.6, .012, 12); this.A = new THREE.PointLight('#ffd0a0', 0, 0, 1.5); this.R = new THREE.PointLight('#5a86ff', 0, 0, 1.5); this.L2 = new THREE.PointLight('#ffffff', 0, 0, 1.5); this.H = new THREE.AmbientLight('#7a88a8', .03); S.add(this.A, this.R, this.L2, this.H);
@@ -58,9 +58,17 @@ const PAVOR = {
     (this.POSE[F.k] || (() => { }))(B, a, F); if (F.boca) h.rotation.y *= .4; ROSTOS.move(F, a, q.luz, q.brasa); v.root.updateMatrixWorld(true); const p = this.w || (this.w = new V3()); p.set(...c.p); if (F.boca) p.y -= ROSTOS.R[F.k].b[5] * a * .3; h.localToWorld(p); if (!F.calmo) F.calmo = p.clone(); else F.calmo.lerp(p, tr ? .45 : 1); const o = F.calmo, C = this.C; C.aspect = GFX.cam.aspect; C.fov = (q.fov || 80) * (c.fv || 1); C.updateProjectionMatrix(); const D = q.d; C.up.set(0, 1, 0); C.position.set(o.x + (q.x || 0) * D, o.y + ((q.y || 0) + (c.y || 0)) * D, o.z + D); C.lookAt(o.x + (q.x || 0) * D, o.y + (q.y || 0) * D, o.z); C.rotateZ(q.rol || 0); const l = q.luz, u = c.d / .22; this.A.color.set(c.l); this.A.position.set(o.x + .07 * u, o.y - .3 * u, o.z + .2 * u); this.A.intensity = l * .1 * u * u * (q.la ?? 1) * (c.la || 1); this.R.position.set(o.x - .34 * u, o.y + .3 * u, o.z - .16 * u); this.R.intensity = l * .28 * u * u; this.L2.color.set(c.l); this.L2.position.set(o.x - .1 * u, o.y + .06 * u, o.z + .55 * u); this.L2.intensity = l * .03 * u * u * (q.lf ?? 1); this.H.intensity = l * .03;
   },
   POSE: {
-    lobisomem(B, a, F) { B.cabeca.rotation.x -= F.q.cx * a; B.mandibula.rotation.x = .15 + a * 1.15; },
-    esqueleto(B, a) { B.mandibula.rotation.x = a * .75; B.mandibula.position.y = B.mandibula.userData.p0.y - a * .03; },
-    sopravela(B, a) { B.bochecha_e.scale.setScalar(1 + a * .25); B.bochecha_d.scale.setScalar(1 + a * .25); }
+    vampiro(B, a, F) { const t = F.m.t; B.mandibula.rotation.x = -.24 + a * .34 + Math.sin(t * 31) * .02 * a; B.lingua1.rotation.set(-.12 * a + Math.sin(t * 9) * .05 * a, 0, 0); B.lingua2.rotation.set(-.2 * a + Math.sin(t * 9 - 1) * .08 * a, 0, 0); for (const [l, k] of [['_e', 1], ['_d', -1]]) { const o = B['mao' + l], p = o.userData.p0; o.position.set(p.x + k * .05 * (1 - a), p.y - .3 * (1 - a), p.z - .1 * (1 - a)); } },
+    gorgona(B, a, F) { B.cabeca.rotation.x -= F.q.cx * a; B.mandibula.rotation.x = -.12 + a * .62; const t = F.m.t; B.lingua1.rotation.set(-.3 * a + Math.sin(t * 34) * .16 * a, Math.sin(t * 9) * .2, 0); B.lingua2.rotation.set(-.35 * a + Math.sin(t * 34 - 1) * .3 * a, Math.sin(t * 9 - 1) * .35, 0); },
+    lobisomem(B, a, F) { B.cabeca.rotation.x -= F.q.cx * a; B.mandibula.rotation.x = -.1 + a * .5; },
+    esqueleto(B, a, F) { B.mandibula.rotation.x = -.10 + a * .62 + (a > .5 ? Math.sin(F.m.t * 47) * .035 : 0); B.mandibula.position.y = B.mandibula.userData.p0.y - a * .018; }, // o queixo despenca e bate
+    noiva(B, a, F) { B.rostoA.scale.setScalar(.001); B.rostoB.scale.setScalar(1); const q = B.mandibula; q.rotation.x = -.36 + a * .50; q.position.copy(q.userData.p0); q.position.y -= a * .062; q.position.z += a * .010; }, // os pontos esticam e a boca desce até o peito
+    cavaleiro(B, a, F) { B.abobora.rotation.set(.40, Math.sin(F.m.t * 17) * .05 * a, 0); }, // a abóbora encara
+    bruxa(B, a, F) { const t = F.m.t; B.mandibula.rotation.x = -.16 + a * .30 + Math.sin(t * 19) * .03 * a; B.lingua1.rotation.set(-.35 * a + Math.sin(t * 9) * .10, Math.sin(t * 13) * .22 * a, 0); B.lingua2.rotation.set(-.55 * a + Math.sin(t * 9 - 1) * .2, Math.sin(t * 13 - 1) * .5 * a, 0); }, // gargalhada de língua solta
+    anjo(B, a) { B.mandB.rotation.x = -.34 + a * .42; }, // a pedra quebra e abre
+    carrasco(B, a, F) { const t = F.m.t, p = o => o.position.copy(o.userData.p0).y, k = Math.max(0, Math.sin(t * 34)); p(B.boca_c); p(B.boca_b); p(B.dente_c); p(B.dente_b); B.boca_c.position.y += a * .016; B.boca_b.position.y -= a * .020; B.boca_c.scale.x = B.boca_b.scale.x = 1 + a * .12; B.dente_c.position.y += a * .003; B.dente_b.position.y -= a * (.004 + k * .008); B.dente_b.rotation.x = a * k * .08; }, // nunca abre a boca: arreganha o pano e bate os dentes
+    tecela(B, a, F) { const t = F.m.t; for (const [l, k] of [['_e', 1], ['_d', -1]]) { const o = Math.sin(t * 23 + k) * .06 * a; B['jaw' + l].rotation.set(0, k * a * (.25 + o * .5), k * a * .09); B['quel' + l].rotation.set(-a * .30, k * (.05 + a * .62 + o), k * a * .24); B['garfo' + l].rotation.set(-a * .2, 0, k * (a * .55 + o * 3)); B['palpo' + l].rotation.set(Math.sin(t * 14 + k) * .22 * a - a * .2, k * a * .35, 0); } }, // abre para os lados
+    sopravela(B, a, F) { const t = F.m.t; B.bochecha_e.scale.setScalar(1 + a * .25); B.bochecha_d.scale.setScalar(1 + a * .25); B.boca.scale.set(1 + a * .55, 1 + a * .55, 1 + a * .35); for (let i = 0; i < 4; i++) { const o = B['anel' + i]; o.rotation.set(0, 0, (i % 2 ? -1 : 1) * (t * 3.2 + i)); o.scale.setScalar(1 + a * Math.sin(t * 17 - i * 1.3) * .14); } } // os anéis de dente giram para lados opostos
   },
   desenha() {
     const q = this.q; if (!q || !this.S) return; const R = GFX.R, U = this.U, D = R.getDrawingBufferSize(this.tam || (this.tam = new THREE.Vector2())), z = Math.min(1, 1080 / D.y), W = Math.max(2, D.x * z | 0), H = Math.max(2, D.y * z | 0); if (!this.rt || this.rt.width !== W || this.rt.height !== H) { if (this.rt) this.rt.dispose(); this.rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }); U.r.value.set(W, H); }
@@ -151,7 +159,7 @@ Object.assign(PAVOR, {
 { const q0 = G.quip; G.quip = function (k) { if (PAVOR.mudo > 0 && k === 'dano') return; return q0.call(this, k); }; }
 { const d0 = UI.dead; UI.dead = function (k) { d0.call(this, k); if (PAVOR.on(k)) { $('#morte h2').textContent = 'Você morreu'; $('#morte p').textContent = ''; } }; }
 // ataques que não passam pelo dano: mordida do Conde, cara colada, sapo e bolso roubado
-{ const p0 = FEITICO.pega; FEITICO.pega = function (k, i, n) { const m = this.mord, c = this.cara, s = G.frog, r = p0.call(this, k, i, n); if (this.mord && !m) PAVOR.ataque('vampiro', null, { jeito: 'dentro' }); else if (this.cara && !c) PAVOR.ataque('sopravela', null, { jeito: 'bote' }); else if (k === 'sapo' && G.frog > 0 && !(s > 0)) PAVOR.ataque('bruxa', null); return r; }; }
+{ const p0 = FEITICO.pega; FEITICO.pega = function (k, i, n) { const m = this.mord, c = this.cara, s = G.frog, r = p0.call(this, k, i, n); if (this.cara && !c) PAVOR.ataque('sopravela', null, { jeito: 'bote' }); else if (k === 'sapo' && G.frog > 0 && !(s > 0)) PAVOR.ataque('bruxa', null); return r; }; }
 { const s0 = G.steal; G.steal = function () { const it = s0.call(this); if (it) PAVOR.ataque('esqueleto', null, { d: .4 }); return it; }; }
 { const a0 = AVISOS.rb; AVISOS.rb = function (id, i, who) { const r = a0.call(this, id, i, who); if (who === NET.me) PAVOR.ataque('esqueleto', null, { d: .4 }); return r; }; }
 addEventListener('load', () => GRITOS.prepara());

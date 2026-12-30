@@ -2,6 +2,13 @@
 /* ===== Conde Purpurina: ensaio de fotos na luz da lanterna, purpurina rosa e revoada cor-de-rosa =====
    Aqui fica só o que se vê. Quando ele posa, sopra a lanterna ou vira morcego: js/truques.js. */
 
+/* ---------- paetê e maquiagem: grãozinhos que acendem um de cada vez quando a luz ou ele se mexe ---------- */
+for (const [O, n] of [[MODELOS, 'material'], [PAVOR, 'cru']]) { const f = O[n]; O[n] = function (D, o = {}) { const m = f.call(this, D, o); if (D.H.nome !== 'vampiro' && D.H.nome !== 'condefera') return m; const h = m.onBeforeCompile, k = m.customProgramCacheKey; m.onBeforeCompile = s => { h(s); s.uniforms.tGl = TIME;
+  s.vertexShader = 'varying vec3 vGl;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGl = position;');
+  s.fragmentShader = `varying vec3 vGl;uniform float tGl;vec3 hGl(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}\n` + s.fragmentShader.replace('#include <opaque_fragment>', `{ float mg = smoothstep(.62, .92, orm.b); if (mg > .01) { vec3 V = normalize(vViewPosition); float b = 0.; for (int i = 0; i < 2; i++) { vec3 p = vGl * (i == 0 ? 230. : 480.), c = floor(p), r = hGl(c + float(i) * 7.), q = fract(p) - .5 - (r - .5) * .45, n2 = normalize(normal + (r - .5) * 1.7 + sin(tGl * (1.2 + r.zxy * 2.6) + r * 40.) * .16); b += pow(max(0., dot(n2, V)), i == 0 ? 130. : 70.) * step(.35, r.y) * smoothstep(.42, .12, length(q)) * clamp(1.7 - length(fwidth(p)) * .8, 0., 1.) * (i == 0 ? 2.4 : 1.1); }
+    vec3 L = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse; float lu = min(2.2, dot(L, vec3(1.)) / max(.12, dot(diffuseColor.rgb, vec3(1.)))); outgoingLight += mix(vec3(1., .72, .9), diffuseColor.rgb * 2.2, .35) * b * mg * lu * 3.2; } }
+  #include <opaque_fragment>`); }; m.customProgramCacheKey = () => k() + 'G'; return m; }; }
+
 /* ---------- purpurina: estrelinhas que saem dele, piscam e caem ---------- */
 const PURPURINA = {
   N: 700, i: 0, C: [[2.6, .5, 1.5], [2.4, .9, 1.7], [2.2, .25, 1.1], [2.6, 1.3, 2.1], [2.7, .7, 1.2]],

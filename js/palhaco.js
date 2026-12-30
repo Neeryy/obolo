@@ -5,13 +5,13 @@
 
 /* ---------- as três caras ---------- */
 Object.assign(PAVOR.CARAS, {
-  zombeteiro: { p: [0, .235, .26], l: '#fff0d8', d: .43, y: .27, la: 1.3 }, // ri com a língua para fora
-  zomb_olho: { de: 'zombeteiro', p: [0, .235, .26], l: '#ffe0c8', d: .43, y: .27, la: 1.3 }, // olho de gente arregalado
-  zomb_oco: { de: 'zombeteiro', p: [0, .235, .26], l: '#d8e8ff', d: .43, y: .27, la: 1.8 } // sem olho, escorrendo
+  zombeteiro: { p: [0, .255, .27], l: '#fff0d8', d: .86, fv: .62, y: -.05, la: 1.7, g: .14 }, // ri com a língua para fora
+  zomb_olho: { de: 'zombeteiro', p: [0, .255, .27], l: '#ffe8d4', d: .86, fv: .62, y: -.05, la: 1.7, g: .14 }, // olho de gente arregalado
+  zomb_oco: { de: 'zombeteiro', p: [0, .255, .27], l: '#d8e8ff', d: .86, fv: .62, y: -.05, la: 2.1, g: .14 } // sem olho, escorrendo
 });
 PAVOR.EXTRA = ['zombeteiro', 'zomb_olho', 'zomb_oco'];
-Object.assign(ROSTOS.R, { zomb_olho: { e: [.084, .352, .27, .056], nariz: [0, .315, .335, .094], tipo: 7, cor: '#cfd8e0' }, zomb_oco: { e: [.084, .352, .27, .062], nariz: [0, .315, .335, .092], tipo: 2, cor: '#dff6ff' } });
-for (const k of PAVOR.EXTRA) PAVOR.POSE[k] = (B, a) => { const p = B.mandibula.userData.p0; B.mandibula.rotation.x = a * .5; B.mandibula.position.set(p.x, p.y - a * .13, p.z); };
+Object.assign(ROSTOS.R, { zomb_olho: { e: [.102, .378, .262, .058], nariz: [0, .308, .392, .080], tipo: 7, cor: '#cfd8e0' }, zomb_oco: { e: [.102, .378, .262, .064], nariz: [0, .308, .392, .080], tipo: 2, cor: '#dff6ff' } });
+for (const k of PAVOR.EXTRA) PAVOR.POSE[k] = (B, a) => { const p = B.mandibula.userData.p0; B.mandibula.rotation.x = -.12 + a * .40; B.mandibula.position.set(p.x, p.y - a * .035, p.z); };
 { const f0 = PAVOR.figura; PAVOR.figura = function (k) { const nova = !this.F[k], F = f0.call(this, k); if (!F || !nova || !PAVOR.EXTRA.includes(k)) return F;
   F.m.bu = true; F.m.laugh = k === 'zombeteiro'; const g = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: '#0a0003' })); g.position.set(0, .13, .02); g.scale.set(.13, .2, .07); F.h.add(g); if (k === 'zomb_oco') F.anima.push(() => { F.U.eN.value = 1; }); return F; }; }
 
