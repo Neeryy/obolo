@@ -87,7 +87,7 @@ const PREV = {
       morte = clamp(.5 / (1 + Math.exp(-(u0 - 6.2) / 4.4)) / D, .02, .9),
       // ganho: a média que vocês mesmos trouxeram por noite neste jogo; sem noite jogada ainda, metade do que o robô trouxe nesse tipo de lugar
       jog = NOITE.i(r), media = jog > 0 && r.total > 0 ? r.total / jog : 0, base = media || 700 * BIOMES[bio].mult * (1 + r.tier * .2) * Math.pow(gente, .7) * .5, ganho = base * (1 - morte * .5),
-      noites = 1, falta = Math.max(0, r.quota - r.wallet), pede = Math.ceil(falta / noites / 10) * 10,
+      noites = Math.max(1, NIGHTS - Math.min(NIGHTS, r.night) + 1), falta = Math.max(0, r.quota - G.ganho(r)), pede = Math.ceil(falta / noites / 10) * 10,
       sucesso = pede <= 0 ? 1 : clamp(1 / (1 + Math.exp(-2.5 * (ganho / pede - 1))), .03, .97), fonte = media ? 'a sua média' : 'o robô de teste',
       dif = morte < .1 ? 'Tranquila' : morte < .21 ? 'Média' : morte < .32 ? 'Difícil' : 'Mortal', sent = {}; for (const k of mons) sent[LORE[k].sent] = (sent[LORE[k].sent] || 0) + 1;
     const cc = r.caca || {}, quem = Object.keys(cc).sort((a, b) => cc[b] - cc[a])[0], alvo = !NET.on ? 'Você. Está sozinho, então todos vêm atrás de você' : quem ? `${quem === NET.me ? 'Você' : NET.nome(quem)}. Foi quem os monstros mais perseguiram na última noite` : 'Ainda não sei. Preciso ver vocês numa noite primeiro';

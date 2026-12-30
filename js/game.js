@@ -17,13 +17,18 @@ const QUIPS = {
 };
 // meta da noite: n = noites já passadas (0 na primeira). 400, 600, 850, 1150, 1500, 1900...
 const NIGHTS = 3, QUOTA = n => 400 + 175 * n + 25 * n * n;
+// a meta é do nível inteiro (3 noites): soma das 3 de antes. Tudo o que entra na barca nessas 3 noites conta para ela,
+// e o dinheiro continua seu: batida a meta, volta para o porto e gasta lá. 1850, 3950, 6800...
+const META3 = t => QUOTA(t * 3) + QUOTA(t * 3 + 1) + QUOTA(t * 3 + 2), PARTE = (q, n) => Math.round(q * n / NIGHTS) - Math.round(q * (n - 1) / NIGHTS);
 
 const LANPEGA = { x: .2, y: -.3, z: -.05 }; // giro da mão e do cabo da lanterna
 const G = {
   state: 'boot', run: null, L: null, p: null, mons: [], items: [], t: 0, rage: 1, lan: true, shine: true, fwd: new V3(0, 0, -1), stone: 0, gaze: 0, fear: 0, aud_: 0, lum: 1, petr: 1, est: { manga: 0, chama: 0 }, opt: { sens: 1, vol: .8, res: 720, susto: true }, icons: {}, lastq: {},
-  newRun() { this.run = { tier: 0, nivel: 1, night: 1, wallet: 60, quota: QUOTA(0), bless: {}, up: this.ups(), met: {}, seed: Math.floor(RND() * 1e9), total: 0, best: null, last: null }; },
+  newRun() { this.run = { tier: 0, nivel: 1, night: 1, wallet: 60, base: 60, quota: META3(0), bless: {}, up: this.ups(), met: {}, seed: Math.floor(RND() * 1e9), total: 0, best: null, last: null }; },
   ups(o) { const u = {}; for (const k in SHOP) u[k] = (o && +o[k]) || 0; return u; },
   has(b) { return !!this.run.bless[b]; },
+  // o que já entrou na barca neste nível (a carteira de quando saiu do porto fica de fora)
+  ganho(r = this.run) { return r ? Math.max(0, r.wallet - (r.base ?? r.wallet)) : 0; },
 
   // ---------- começo e fim da noite ----------
   enter(L, port) { // o que é igual no porto e nas fases
@@ -49,10 +54,10 @@ const G = {
     // objetos soltos espalhados: dá para pegar, jogar, bater e quebrar
     const OS = r.shuffle([...sp.slice(si).map(s => ({ ...s, chao: !s.top })), ...L.osp]), kinds = OBJSET[L.bio] || OBJSET.academia, NO = Math.min(170, 46 + L.rooms.length * 4); let no = 0;
     for (const s of OS) { if (no >= NO) break; if (this.items.some(i => Math.hypot(i.pos.x - s.x, i.pos.z - s.z) < .6 && Math.abs(i.pos.y - s.y) < .6)) continue; const set = (s.R && OBJROOM[s.R.tag]) || kinds; let k = r.pick(r() < .55 ? set : kinds); if (OBJ[k].big && !s.chao) k = r.pick(kinds.filter(q => !OBJ[q].big)); const it = this.spawn('o_' + k, s.x, s.y, s.z, 10); it.mesh.rotation.y = r() * TAU; if (OBJ[k].oco && r() < .3) { const h = r.pick(small), v = ITEMS[h].v; it.hid = { k: h, v: Math.round(lerp(v[0], v[1], r()) * scale) }; } no++; }
-    this.orcamento(run.quota * (this.has('midas') ? 1.15 : 1)); // o mapa vale exatamente a meta da noite
+    this.orcamento(PARTE(run.quota, Math.min(NIGHTS, run.night)) * (this.has('midas') ? 1.15 : 1)); // o mapa vale exatamente a parte desta noite na meta do nível
     // monstros da casa + intrusos conforme a dívida cresce
     const nv = run.nivel || 1, list = NIVEL.monstros(bio, nv, L.seed); list.forEach((k, i) => { const f = L.nf > 1 && i > 1 ? r.int(0, L.nf - 1) : 0, B = L.bands[f]; this.mons.push(new Mon(k, f ? L.rnd(10, L.wx(B.land.cx), L.wz(B.land.cz), 1e9, f) : L.rnd(26, L.boat.x, L.boat.z, 1e9, 0))); }); this.mons.forEach((m, i) => { m.i = i; m.vida = i < 2 ? r.range(110, 170) : r.range(110, 170); if (i >= 2) { m.some(); m.vida = 10 + (i - 2) * 14 + r.range(0, 8); } }); this.ini = false; if (NET.on) NET.conf = NET.hash();
-    ENC.roll(); SND.play(bio); UI.card(L.B.nome, `Noite ${NOITE.n(run)}. ${L.B.sub}`); if (bio !== 'porto') run.ultimo = bio; this.q.push({ t: 1.2, f: () => this.say(`A meta desta noite é ${run.quota} óbolos. Você tem ${run.wallet}. Traga relíquias para a barca.`, 5, 'Caronte') }, { t: 7, f: () => this.quip('inicio') }); 
+    ENC.roll(); SND.play(bio); UI.card(L.B.nome, `Noite ${NOITE.n(run)}. ${L.B.sub}`); if (bio !== 'porto') run.ultimo = bio; this.q.push({ t: 1.2, f: () => this.say(`Noite ${Math.min(NIGHTS, run.night)} de ${NIGHTS}. A meta destas 3 noites é ${run.quota} óbolos, e já entraram ${this.ganho()}. Aqui tem ${PARTE(run.quota, Math.min(NIGHTS, run.night))} em relíquias. Quebrou, faltou.`, 6, 'Caronte') }, { t: 7, f: () => this.quip('inicio') }); 
   },
   // tudo que vale dinheiro no mapa soma exatamente a meta: relíquias soltas, escondidas, do cofre e as de dentro dos vasos.
   // Quebrou, faltou. O que sobra para completar vem dos monstros (js/morrer.js), das encomendas e dos presentes da plateia.
@@ -112,7 +117,7 @@ const G = {
   kill(it) { NET.tell('fm', it.id, it.caco ? 1 : 0); const p = this.p; if (p.big === it) p.big = null; const i = p.bag.indexOf(it); if (i >= 0) p.bag[i] = null; it.mesh.parent && it.mesh.parent.remove(it.mesh); this.items.splice(this.items.indexOf(it), 1); this.view(); UI.slots(); },
   deposit(it, i, last) { // cada relíquia voa para dentro da arca (js/arca.js) com um "tlim" mais agudo
     NET.tell('dp', it.id, i, last === false ? 0 : 1); const n = this.cargo.length; it.st = 'barca'; it.own = null; it.halo.visible = false; if (it.beam) it.beam.visible = false; it.mesh.rotation.set(0, RND() * 6, 0); this.cargo.push(it); ARCA.entra(it, n + i * 2, it.val); this.boarded(it);
-    if (last !== false) { const s = this.cargo.reduce((a, c) => a + c.val, 0) + this.run.wallet; if (s >= this.run.quota && !this.metOk) { this.metOk = 1; SND.jackpot(); GFX.fx.flash = .4; this.say('Meta batida! Dá para ir embora. Ou dá para ficar rico.', 5, 'Caronte'); } }
+    if (last !== false) { const s = this.cargo.reduce((a, c) => a + c.val, 0) + this.ganho(); if (s >= this.run.quota && !this.metOk) { this.metOk = 1; SND.jackpot(); GFX.fx.flash = .4; this.say('A meta das 3 noites está batida! O resto é lucro para gastar no porto.', 5, 'Caronte'); } }
   },
   boarded(it) { if (it.contou) return; it.contou = 1; ENC.ev('item', 1, it.k); if (it.d.big) ENC.ev('grande'); },
   pousouNaBarca(it) { it.st = 'barca'; it.halo.visible = false; if (it.beam) it.beam.visible = false; this.cargo.push(it); UI.cash(it.val); SND.coin(this.cargo.length); this.boarded(it); ARCA.pula(it); },

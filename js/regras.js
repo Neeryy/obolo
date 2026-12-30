@@ -1,14 +1,14 @@
 'use strict';
 /* ===== Cada noite tem a sua meta, e ela só sobe. E quanto mais tempo na fase, mais monstros =====
-   A meta é paga no fim de cada noite: tem o dinheiro, paga e segue; não tem, o contrato acaba (js/demonio.js).
-   A cada 3 noites pagas sobe o "tier" (relíquias valem mais, lugares novos, bênção nova). */
+   A meta é de cada nível de 3 noites: no fim da terceira, se o que entrou na barca nessas noites chega na meta, o grupo volta ao porto
+   com o dinheiro todo para gastar e começa outro nível com uma meta maior; se não chega, o contrato acaba (js/demonio.js). */
 const NOITE = {
   // quantas noites já passaram desde o começo do contrato (0 na primeira)
   i(r = G.run) { return (r.tier || 0) * NIGHTS + Math.max(0, Math.min(NIGHTS, r.night) - 1) + (r.night > NIGHTS ? 1 : 0); }, n(r) { return this.i(r) + 1; },
   // de noite, dentro da barca é onde se vê o dinheiro
   visivel() { return !!G.p && (G.aboard || !!(G.L && G.L.noPorao && G.L.noPorao(G.p.pos.x, G.p.pos.z))); }
 };
-{ const l0 = HUB.load; HUB.load = function (...a) { const r = l0.apply(this, a); if (r) r.quota = QUOTA(NOITE.i(r)); return r; }; }
+{ const l0 = HUB.load; HUB.load = function (...a) { const r = l0.apply(this, a); if (r) r.quota = META3(r.tier || 0); return r; }; } // a meta é do nível de 3 noites (js/game.js)
 
 /* ----- a noite vai enchendo: de tempos em tempos entra mais um monstro ----- */
 const ONDA = {

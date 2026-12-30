@@ -69,7 +69,7 @@ const APITO = {
   cd: 0,
   toca() { if (!BARALHO.n('apito')) return; if (G.frog > 0) return SND.croak(); if (G.t < this.cd) return; this.cd = G.t + 1.9; if (NET.cli) { NET.ask('az'); return this.ouve(NET.me); } this.vale(NET.on ? NET.me : 'eu', G.p.pos); },
   vale(id, pos) { NET.tell('az', id); this.ouve(id); if (!G.port) for (const m of G.mons) m.hear(pos.x, pos.z, 28); },
-  ouve(id) { const eu = id === 'eu' || id === NET.me, a = NET.A.get(id), d = eu || !a || !G.p ? 0 : Math.hypot(a.pos.x - G.p.pos.x, a.pos.z - G.p.pos.z); SND.apitao(eu ? 1 : lerp(.95, .5, clamp(d / 60))); const vai = !G.port && G.run && G.run.wallet + G.cargo.reduce((s, i) => s + i.val, 0) >= G.run.quota; G.pop(`${eu ? 'Você' : NET.nome(id)} apitou!${vai ? ' A meta está batida, voltem para a barca' : ''}`, '#ffd86a'); if (eu && G.p) { G.p.nz = 1; G.shake(.12); } }
+  ouve(id) { const eu = id === 'eu' || id === NET.me, a = NET.A.get(id), d = eu || !a || !G.p ? 0 : Math.hypot(a.pos.x - G.p.pos.x, a.pos.z - G.p.pos.z); SND.apitao(eu ? 1 : lerp(.95, .5, clamp(d / 60))); const vai = !G.port && G.run && G.ganho() + G.cargo.reduce((s, i) => s + i.val, 0) >= G.run.quota; G.pop(`${eu ? 'Você' : NET.nome(id)} apitou!${vai ? ' A meta está batida, voltem para a barca' : ''}`, '#ffd86a'); if (eu && G.p) { G.p.nz = 1; G.shake(.12); } }
 };
 PEDIDOS.az = a => { if (a.morto || !BARALHO.n('apito') || performance.now() < (a.apT || 0)) return; a.apT = performance.now() + 1500; APITO.vale(a.id, a.pos); };
 AVISOS.az = id => { if (id !== NET.me) APITO.ouve(id); };
