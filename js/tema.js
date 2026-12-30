@@ -84,7 +84,7 @@ const TEMA = {
   // espalha enfeites pelas salas. E: [{ p: nome em PROP ou função (b, g, L, r), n: quantos por sala, em: salas, raio, solto: não ocupa casa }]
   espalha(L, r, E, max = 40) {
     let n = 0; for (const R of r.shuffle(L.rooms.slice())) { if (R.tag === 'cais') continue; const C = r.shuffle(this.casas(L, R)); let i = 0;
-      for (const e of E) { if (e.em && !e.em.includes(R.tag)) continue; const f = typeof e.p === 'string' ? PROP[e.p] : e.p; if (!f) continue;
+      for (const e of E) { if (e.em && !e.em.includes(R.tag)) continue; const P = typeof e.p === 'string' && PROP[e.p], f = P ? (b, g, LL) => P(b, g, LL) : typeof e.p === 'function' ? e.p : null; if (!f) continue; // PROP recebe só (b, g, L): o 4º parâmetro dele é tamanho, não o sorteio
         for (let k = 0; k < (e.n || 1) && i < C.length && n < max; k++) { const [x, z] = C[i++]; let X = L.wx(x), Z = L.wz(z); if (e.solto) { L.used.add(x + ',' + z); this.longe(L, X, Z, .9); X += r.range(-.5, .5); Z += r.range(-.5, .5); } else { const o = this.ocupa(L, x, z, e.raio || .5); if (!o) continue; } L.place((b, g, LL) => f(b, g, LL, r), X, Z, r() * TAU); n++; } } }
     return n;
   },
@@ -191,6 +191,81 @@ const TEMAS = {
     decora(L, r) { TEMA.espalha(L, r, [{ p: 'mirror', n: 3, raio: .5 }, { p: 'candelabra', n: 1, raio: .35 }], 44); }
   }
 };
+/* ---------- os lugares do folclore ---------- */
+Object.assign(TEMA, {
+  // figueira enorme, oca no pé, com dois olhos verdes lá dentro: a casa do Curupira
+  figueira(b, g, L, r) {
+    const C = '#2a2018'; b.em('madeira', () => { b.cyl(.85, 1.35, 5.2, C, 0, 2.6, 0, 0, 0, 0, 12); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + r() * .3; b.tube([[Math.sin(a) * .8, 1.1, Math.cos(a) * .8], [Math.sin(a) * 1.5, .45, Math.cos(a) * 1.5], [Math.sin(a) * 2.1, .05, Math.cos(a) * 2.1]], .32, .1, '#241a12', 6); }
+      for (let i = 0; i < 5; i++) { const a = i * 1.3 + r() * .4, y = 3.8 + i * .35; b.limb(0, y, 0, Math.sin(a) * 2.4, y + 1.1, Math.cos(a) * 2.4, .3, .12, C, 7); } b.sph(.55, '#0a0806', 0, .7, .95, 1, 1.4, .5); });
+    for (let i = 0; i < 9; i++) { const a = i * .7, R = 1.2 + (i % 3) * .8; b.copa(i, r.range(1.4, 2.1), r.pick(['#1e3a1a', '#26441e', '#1a3016']), Math.sin(a) * R, 5.6 + (i % 4) * .5, Math.cos(a) * R, 1.2, .8, 1.2); }
+    for (let i = 0; i < 6; i++) { const a = r() * TAU; b.tube([[Math.sin(a) * 2, 5.4, Math.cos(a) * 2], [Math.sin(a) * 2.2, 3.4, Math.cos(a) * 2.2], [Math.sin(a) * 2.1, 1.6 + r() * .8, Math.cos(a) * 2.1]], .03, .015, '#3a5a24', 4); }
+    g.k = 4; for (const s of [-1, 1]) g.sph(.07, '#8aff3a', s * .16, .85, 1.12); g.k = 2.2; for (let i = 0; i < 14; i++) { const a = r() * TAU, d = r.range(1.5, 3.5); g.sph(.04, '#c8ff6a', Math.sin(a) * d, r.range(.6, 3.5), Math.cos(a) * d); } L.lamp(b, 0, 1.4, 1.6, '#8aff4a', 5);
+  },
+  // lagoa com vitórias-régias e uma flor que brilha
+  lagoa(b, g, L, r) {
+    b.em('pedra', () => { for (let i = 0; i < 11; i++) { const a = i / 11 * TAU; b.sph(r.range(.18, .3), r.pick(TEMA.pedra), Math.sin(a) * 1.45, .06, Math.cos(a) * 1.45, 1.2, .55, 1); } });
+    b.cyl(1.38, 1.38, .04, '#0a2a30', 0, .03, 0, 0, 0, 0, 20); g.k = .5; g.cyl(1.3, 1.3, .01, '#2ab0b8', 0, .06, 0, 0, 0, 0, 20);
+    for (let i = 0; i < 4; i++) { const a = r() * TAU, d = r.range(.2, .9), R = r.range(.3, .45); b.cyl(R, R, .02, '#2f6a2a', Math.sin(a) * d, .08, Math.cos(a) * d, 0, 0, 0, 14); b.box(R * .9, .03, .04, '#0a2a30', Math.sin(a) * d + R * .45, .09, Math.cos(a) * d, 0, r() * TAU, 0); }
+    g.k = 2.6; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; g.cone(.06, .16, '#ffd0f0', Math.sin(a) * .07, .17, Math.cos(a) * .07 + .3, Math.cos(a) * .7, 0, -Math.sin(a) * .7, 4); } g.sph(.05, '#fff4a0', 0, .17, .3); L.lamp(b, 0, .6, .3, '#5ae0e8', 3);
+  },
+  // a pedra onde a Iara se penteia: espelho, pente e pérolas
+  pedraIara(b, g, L, r) {
+    b.em('pedra', () => { b.sph(1.1, '#4a5a58', 0, .5, 0, 1.3, .8, 1, 2); b.sph(.7, '#55625e', .6, 1.1, -.3, 1, .9, 1, 2); b.sph(.45, '#3e4c4a', -.7, .3, .6, 1.2, .7, 1); });
+    b.cyl(1.9, 1.9, .03, '#0a2a30', 0, .02, 0, 0, 0, 0, 20); g.k = .5; g.cyl(1.8, 1.8, .01, '#2ab0b8', 0, .045, 0, 0, 0, 0, 20);
+    b.box(.32, .06, .03, '#d8c8a8', -.1, 1.38, .5, 0, .4, 0); g.k = 1.6; g.cyl(.2, .2, .02, '#c8f0ff', .35, 1.55, .25, 1.2, .3, 0, 14); g.k = 1.8; for (let i = 0; i < 9; i++) g.sph(.035, '#e8f4ff', r.range(-.6, .6), 1.25 + r() * .1, r.range(-.2, .6)); L.lamp(b, 0, 2, .6, '#7af0ff', 5);
+  },
+  juncos(b, g, L, r) { const n = r.int(6, 11); for (let i = 0; i < n; i++) { const x = r.range(-.5, .5), z = r.range(-.5, .5), h = r.range(1.1, 2.1); b.limb(x, 0, z, x + r.range(-.15, .15), h, z + r.range(-.15, .15), .02, .008, r.pick(['#4a6a2a', '#5a7a34', '#3a5a22']), 4); if (r() < .5) b.cyl(.035, .035, .2, '#5a3a1c', x, h * .85, z, 0, 0, 0, 5); } },
+  // tronco queimado ainda em brasa
+  queimado(b, g, L, r) { const h = r.range(2.2, 3.6), C = '#141010'; b.em('madeira', () => { b.cyl(.18, .3, h, C, 0, h / 2, 0, r.range(-.08, .08), 0, r.range(-.08, .08), 8); for (let i = 0; i < 2; i++) { const a = r() * TAU, y = h * r.range(.5, .85); b.limb(0, y, 0, Math.cos(a) * .9, y + r.range(.2, .7), Math.sin(a) * .9, .08, .03, C, 5); } }); b.cyl(.9, 1, .03, '#1e1612', 0, .015, 0, 0, 0, 0, 12); g.k = 2.2; for (let i = 0; i < 7; i++) g.sph(.03 + r() * .03, r.pick(['#ff6a1a', '#ff9a2a', '#ffd23a']), r.range(-.25, .25), r.range(.05, h * .7), r.range(-.25, .25)); },
+  // chão queimado com o rastro de fogo da cobra
+  brasas(b, g, L, r) {
+    b.cyl(2.3, 2.5, .04, '#1a1210', 0, .02, 0, 0, 0, 0, 20); b.em('madeira', () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + r() * .3; b.cyl(.12, .14, 1.3, '#1a1410', Math.sin(a) * 1.4, .12, Math.cos(a) * 1.4, 1.57, a, 0, 6); } });
+    g.k = 2.8; const P = []; for (let i = 0; i < 12; i++) { const t = i / 11, a = t * 4.5; P.push([Math.sin(a) * (1.8 - t * 1.2), .05, Math.cos(a) * (1.8 - t * 1.2)]); } g.tube(P, .09, .04, '#ff7a1a', 5); g.k = 3.4; for (let i = 0; i < 20; i++) { const a = r() * TAU, d = r() * 2; g.sph(.03 + r() * .04, r.pick(['#ff5a1a', '#ffb03a']), Math.sin(a) * d, .05, Math.cos(a) * d); }
+    g.k = 6; for (const s of [-1, 1]) g.sph(.12, '#fff0a0', s * .2, .12, .2); L.lamp(b, 0, .8, 0, '#ff6a1a', 6);
+  },
+  // cruzeiro da encruzilhada, com fitas e velas no pé
+  cruzeiro(b, g, L, r) { b.em('pedra', () => { b.box(1.3, .4, 1.3, '#5a5650', 0, .2, 0); b.box(1, .3, 1, '#6a665e', 0, .55, 0); }); b.em('madeira', () => { b.box(.2, 3.4, .2, '#3a2818', 0, 2.3, 0); b.box(1.5, .18, .18, '#3a2818', 0, 3.3, 0); }); for (let i = 0; i < 4; i++) b.box(.06, r.range(.6, 1.1), .01, r.pick(['#c4202e', '#e8c83a', '#3a7ae0', '#f0ece4']), -.6 + i * .4, 2.8, .1, 0, 0, r.range(-.2, .2)); b.push(0, .7, 0); g.push(0, .7, 0); TEMA.velas(b, g, L, r); b.pop(); g.pop(); },
+  // marcas de casco ainda quentes no chão
+  cascos(b, g, L, r) { g.k = 1.6; const a = r() * TAU; for (let i = 0; i < 6; i++) { const x = Math.sin(a) * (i - 2.5) * .7 + (i % 2 ? .2 : -.2) * Math.cos(a), z = Math.cos(a) * (i - 2.5) * .7 - (i % 2 ? .2 : -.2) * Math.sin(a); g.tor(.09, .02, '#ff6a1a', x, .02, z, 1.57, 0, 0, Math.PI * 1.4, 3, 8); } },
+  // touceira de bambu
+  bambu(b, g, L, r) { const n = r.int(6, 10); for (let i = 0; i < n; i++) { const x = r.range(-.5, .5), z = r.range(-.5, .5), h = r.range(3, 4.8), lx = r.range(-.3, .3), lz = r.range(-.3, .3); b.limb(x, 0, z, x + lx, h, z + lz, .06, .045, r.pick(['#7a8a3a', '#8a9a40', '#6a7a30']), 6); for (let k = 1; k < 6; k++) { const t = k / 6; b.cyl(.065, .065, .04, '#5a6a24', x + lx * t, h * t, z + lz * t, 0, 0, 0, 6); } for (let k = 0; k < 3; k++) b.plate([[0, 0], [.06, .25], [0, .5], [-.03, .25]], .01, '#5a7a2a', x + lx, h - k * .3, z + lz, r.range(-1, 1), r() * TAU, r.range(.5, 1.2)); } },
+  // garrafa no toco: dizem que o Saci fica preso dentro
+  garrafa(b, g, L, r) { b.em('madeira', () => b.cyl(.3, .34, .5, '#4a3020', 0, .25, 0, 0, 0, 0, 10)); b.cyl(.09, .1, .26, '#2a5a3a', 0, .63, 0, 0, 0, 0, 10); b.cyl(.035, .05, .1, '#2a5a3a', 0, .81, 0, 0, 0, 0, 8); b.cyl(.03, .03, .05, '#8a6a3a', 0, .88, 0, 0, 0, 0, 6); g.k = 2.4; g.cone(.04, .08, '#ff3a2a', 0, .62, 0, 0, 0, 0, 6); g.k = 1.2; g.sph(.07, '#ff6a3a', 0, .6, 0); },
+  // folhas girando no ar, paradas no meio do redemoinho
+  folhas(b, g, L, r) { for (let i = 0; i < 26; i++) { const t = i / 26, a = t * 14, R = .25 + t * .9; b.plate([[0, 0], [.05, .06], [0, .14], [-.05, .06]], .01, r.pick(['#8a5a1c', '#a07a2a', '#6a4a1a', '#7a8a2a']), Math.sin(a) * R, .2 + t * 3.2, Math.cos(a) * R, r() * TAU, a, r() * TAU); } b.cyl(.8, .9, .02, '#4a3a24', 0, .01, 0, 0, 0, 0, 14); }
+});
+Object.assign(TEMAS, {
+  mata: {
+    bio: { base: 'vale', nome: 'Mata do Curupira', sub: 'A floresta tem dono. E ele tem os pés virados', risco: 2, mult: 1.25, mon: ['curupira', 'curupira', 'saci'], fog: '#0c1a0e', dens: .046, hemi: ['#6a9a5a', '#0a120a', .5], moon: ['#d8ffd0', .9], lua: 1.2, raio: .5, sky: ['#020604', '#0a1a0e', '#2a4a2a'], water: ['#040a06', '#5aa05a'], grade: [.9, 1.06, .9], dust: '#c8ff6a', lamp: '#9aff5a',
+      salas: [['acampamento', 7, 6, 0], ['horta', 8, 7, 0], ['milharal', 9, 9, 0], ['acampamento', 6, 6, 0], ['moinho', 7, 7, 0], ['horta', 7, 6, 0], ['cemiterio', 7, 7, 0]], comuns: ['horta', 'poco', 'horta', 'acampamento', 'poco'] },
+    regra: 'Mata do Curupira: os dedos das pegadas verdes apontam para onde ele veio. Siga os dedos e você se afasta.', luz: .6,
+    decora(L, r) { TEMA.centro(L, r, ['acampamento', 'horta', 'milharal'], (b, g, LL) => TEMA.figueira(b, g, LL, r), 3.2, 1.6); TEMA.espalha(L, r, [{ p: (b, g, L) => PROP.tree(b, g, L, .8), n: 2, raio: .45 }, { p: 'bush', n: 1, raio: .6 }, { p: 'shrooms', n: 2, solto: 1 }, { p: TEMA.juncos, n: 1, solto: 1 }], 40); }
+  },
+  rio: {
+    bio: { base: 'ilha', nome: 'Rio da Iara', sub: 'A água é calma. A cantoria, não', risco: 3, mult: 1.5, mon: ['iara', 'iara', 'tecela'], fog: '#0a2a34', dens: .036, hemi: ['#6ac0d0', '#0a1a20', .6], moon: ['#d0f8ff', 1.3], lua: 1.6, sky: ['#020a10', '#0a2a3a', '#3a8aa0'], water: ['#04161c', '#5ae0f0'], grade: [.9, 1.02, 1.12], dust: '#a8f0ff', lamp: '#6ae0f0',
+      salas: [['termas', 7, 6, 0], ['jardim', 8, 7, 0], ['naufragio', 9, 7, 0], ['farol', 6, 6, 0], ['acampamento', 6, 6, 0], ['termas', 7, 6, 0]], comuns: ['patio', 'jardim', 'altar', 'jardim', 'patio'] },
+    regra: 'Rio da Iara: quando ouvir o canto, agache (C) e fique calado até acabar.',
+    decora(L, r) { TEMA.centro(L, r, ['patio', 'jardim', 'termas', 'acampamento'], (b, g, LL) => TEMA.pedraIara(b, g, LL, r), 2.8, 1.4); TEMA.espalha(L, r, [{ p: TEMA.lagoa, n: 1, raio: 1.4 }, { p: TEMA.juncos, n: 2, solto: 1 }, { p: 'rock', n: 1, raio: .6 }, { p: 'plants', n: 1, solto: 1 }], 34); }
+  },
+  queimada: {
+    bio: { base: 'vale', nome: 'Campo do Boitatá', sub: 'O fogo daqui anda sozinho. E tem olhos', risco: 2, mult: 1.25, mon: ['boitata', 'boitata', 'lobisomem'], fog: '#1a0c06', dens: .04, hemi: ['#c07a4a', '#140806', .45], moon: ['#ffc890', 1.2], lua: 2, raio: .5, sky: ['#060202', '#2a0e06', '#7a2a10'], water: ['#0c0604', '#e06a2a'], grade: [1.12, .92, .8], dust: '#ff8a3a', lamp: '#ff7a2a',
+      salas: [['milharal', 9, 9, 0], ['vila', 9, 7, 0], ['acampamento', 7, 6, 0], ['horta', 8, 7, 0], ['moinho', 7, 7, 0], ['cemiterio', 8, 8, 0]], comuns: ['horta', 'poco', 'milharal', 'poco', 'horta'] },
+    regra: 'Campo do Boitatá: lanterna acesa chama a cobra de fogo. Ande no escuro e use a lua.', luz: .55,
+    decora(L, r) { TEMA.centro(L, r, ['milharal', 'acampamento', 'horta'], (b, g, LL) => TEMA.brasas(b, g, LL, r), 2.8, 1.2); TEMA.espalha(L, r, [{ p: TEMA.queimado, n: 2, raio: .35 }, { p: 'hay', n: 1, raio: .5 }, { p: 'brazier', n: 1, raio: .4 }], 38); }
+  },
+  encruzilhada: {
+    bio: { base: 'vale', nome: 'Encruzilhada da Mula', sub: 'Toda sexta-feira ela passa por aqui. Hoje é sexta', risco: 2, mult: 1.25, mon: ['mula', 'mula', 'cavaleiro'], fog: '#2a1810', dens: .034, hemi: ['#d09a6a', '#1c120c', .58], moon: ['#ffe0b0', 1.2], lua: 1.4, raio: .5, sky: ['#0a0604', '#2a1a10', '#8a5a30'], water: ['#140c08', '#e09a4a'], grade: [1.08, .98, .86], dust: '#ffb46a', lamp: '#ffa040',
+      salas: [['igreja', 8, 10, 0], ['vila', 9, 7, 0], ['milharal', 9, 9, 0], ['cemiterio', 9, 8, 0], ['vila', 8, 7, 0], ['horta', 7, 6, 0], ['moinho', 7, 7, 0]], comuns: ['poco', 'horta', 'poco', 'vila', 'horta'] },
+    regra: 'Encruzilhada da Mula: ouviu o casco batendo? Saia da linha dela e não deixe relíquia no chão.',
+    decora(L, r) { TEMA.centro(L, r, ['vila', 'horta', 'cemiterio', 'milharal'], (b, g, LL) => TEMA.cruzeiro(b, g, LL, r), 2.4, .9); TEMA.espalha(L, r, [{ p: TEMA.cascos, n: 2, solto: 1 }, { p: 'fence', n: 1, raio: .4 }, { p: 'tomb', n: 1, em: ['cemiterio', 'igreja'], raio: .45 }, { p: 'lamppost', n: 1, raio: .3 }], 38); }
+  },
+  sitio: {
+    bio: { base: 'vale', nome: 'Sítio do Redemoinho', sub: 'O vento leva chapéu, cachimbo e o que você estiver carregando', risco: 2, mult: 1.25, mon: ['saci', 'saci', 'curupira'], fog: '#3a2a16', dens: .038, hemi: ['#d0b07a', '#1c1610', .6], moon: ['#fff0c8', 1.1], lua: 1.3, raio: .5, sky: ['#0a0806', '#3a2a14', '#a07a3a'], water: ['#140e08', '#d0a04a'], grade: [1.06, 1.0, .86], dust: '#e0c08a', lamp: '#ffc060',
+      salas: [['horta', 8, 7, 0], ['vila', 9, 7, 0], ['milharal', 9, 9, 0], ['moinho', 7, 7, 0], ['acampamento', 7, 6, 0], ['horta', 7, 6, 0]], comuns: ['horta', 'poco', 'horta', 'milharal', 'poco'] },
+    regra: 'Sítio do Saci: ande em dupla. Quem anda sozinho perde o que carrega. Acertou ele, ele larga.',
+    decora(L, r) { TEMA.centro(L, r, ['horta', 'milharal', 'acampamento'], (b, g, LL) => TEMA.folhas(b, g, LL, r), 2.2, .8); TEMA.espalha(L, r, [{ p: TEMA.bambu, n: 2, raio: .55 }, { p: TEMA.garrafa, n: 1, raio: .35 }, { p: 'scarecrow', n: 1, raio: .3 }, { p: 'hay', n: 1, raio: .5 }], 38); }
+  }
+});
 for (const k in TEMAS) { TEMAS[k].bio.chave = TEMAS[k].bio.base; BIOMES[k] = TEMAS[k].bio; if (!LUGARES.includes(k)) LUGARES.push(k); }
 
 /* ---------- ligações ---------- */
