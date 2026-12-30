@@ -2,7 +2,7 @@
 /* ===== Armas: todas atiram de longe, e a que você carrega não ocupa espaço na mochila =====
    Aperte o número do espaço de novo para trocar entre o item e a arma. */
 const ARMAS = {
-  varinha: { n: 'Varinha', d: 'Feitiço forte, de longe. Poucas cargas por noite', p: 0 },
+  varinha: { n: 'Varinha', d: 'Segure o clique: levanta relíquias, objetos e amigos de longe', p: 0 },
   besta: { n: 'Besta do Caçador', d: '10 flechas por noite. Machucam bastante, sem barulho', p: 95 },
   estilingue: { n: 'Estilingue', d: 'Pedrinhas sem fim. Machuca pouco e faz barulho onde cai', p: 30 }
 };
@@ -34,7 +34,7 @@ Object.assign(G, {
   equipa(k) { this.est.arma = k; try { localStorage.setItem('obolo1l', JSON.stringify(this.est)); } catch (e) { } SND.click(3); this.pop(`Agora você carrega: ${ARMAS[k].n}`, '#5fe0cc'); this.view(); UI.slots(); },
   anima(k) { const p = this.p; p.an = { k, t: 0 }; p.swing = 1; },
   ataca() { // clique: atira. Com um objeto solto na mão, arremessa; com relíquia, puxa a arma (sem jogar o dinheiro fora por engano)
-    const p = this.p; if (this.frog > 0) return SND.croak(); if (this.port) return; if (p.big) return this.drop(true); const h = this.mao(); if (h) { if (h.d.obj) return this.arremessa(); p.arma = true; SND.click(1); this.view(); return UI.slots(); } if ((p.cd || 0) > this.t) return; const k = this.armaK();
+    const p = this.p; if (this.frog > 0) return SND.croak(); if (this.port) return; if (p.big) { if (this.valioso(p.big)) { SND.no(); return this.pop('Ponha no carrinho (E). Para jogar longe, botão direito.', '#c9b98a'); } return this.drop(true); } const h = this.mao(); if (h) { if (h.d.obj) return this.arremessa(); p.arma = true; SND.click(1); this.view(); return UI.slots(); } if ((p.cd || 0) > this.t) return; const k = this.armaK();
     if (k === 'varinha') { if (p.wand <= 0) { SND.no(); return this.pop('Varinha sem feitiço', '#c9b98a'); } p.wand--; this.anima('magia'); this.q.push({ t: .12, f: () => { if (this.dead || this.state !== 'noite') return; p.kick = 1; SND.wand(); this.shake(.18); this.tiro(0, 26, 9); } }); return; }
     if (k === 'besta') { if ((p.flechas || 0) <= 0) { SND.no(); return this.pop('Acabaram as flechas', '#c9b98a'); } p.flechas--; p.cd = this.t + .5; p.kick = 1; this.anima('besta'); SND.besta(); this.view(); UI.slots(); return this.tiro(1, 34, 2); }
     if (k === 'estilingue') { p.cd = this.t + .5; this.anima('estilingue'); SND.puxaElastico(); this.q.push({ t: .18, f: () => { if (this.dead || this.state !== 'noite') return; p.kick = .6; SND.elastico(); this.tiro(2, 20, 1); } }); return; }

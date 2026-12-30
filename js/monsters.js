@@ -6,7 +6,7 @@ const LORE = {
   cavaleiro: { n: 'Cavaleiro Sem Cabeça', sent: 'Luz', regra: 'Enxerga a sua lanterna de muito longe.', dica: 'Ouviu casco de cavalo? Apague a luz (F).', morte: 'Ele finalmente achou uma cabeça. A sua.' },
   lobisomem: { n: 'Lobisomem', sent: 'Barulho', regra: 'Enxerga mal, mas escuta tudo.', dica: 'Agache (C) e ande devagar. Falou no microfone perto dele? Ele pula em você.', morte: 'Você virou petisco. Da próxima, tire o sapato.' },
   gorgona: { n: 'Górgona', sent: 'Olhar', regra: 'Quem olha para ela vira pedra.', dica: 'Olhe para o chão e siga o som do chiado.', morte: 'Você agora é decoração de jardim.' },
-  esqueleto: { n: 'Pirata Mão-Leve', sent: 'Barulho', regra: 'Rouba a sua melhor relíquia e corre.', dica: 'Grite (Q) perto dele: ele desmonta de susto.', morte: 'Como você conseguiu morrer para um ladrão de galinha?' },
+  esqueleto: { n: 'Pirata Mão-Leve', sent: 'Barulho', regra: 'Rouba o carrinho e sai correndo com ele.', dica: 'Grite (Q) ou acerte ele: ele larga o carrinho onde estiver. Depois é procurar.', morte: 'Como você conseguiu morrer para um ladrão de galinha?' },
   bruxa: { n: 'Bruxa Desafinada', sent: 'Movimento', regra: 'Ande só enquanto ela canta.', dica: 'Parou a música? Fique imóvel ou vire sapo.', morte: 'Você morreu de unhada de bruxa. Nem foi o feitiço.' },
   noiva: { n: 'Noiva Educada', sent: 'Porta', regra: 'Persegue você, mas não abre porta de ninguém.', dica: 'Entre num cômodo e feche a porta (E).', morte: 'Até que a morte os separe. Separou rápido.' },
   zombeteiro: { n: 'Zombeteiro', sent: 'Susto', regra: 'Não machuca. Só assusta, ri e vai embora.', dica: 'Fez "psiu" atrás de você? Não olhe.', morte: '' }
