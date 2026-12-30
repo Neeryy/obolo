@@ -9,7 +9,7 @@ const SALA = (() => {
   const LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', TAM = 8, PRE = 'obolo-barca-'; // sem 0, O, 1, I e L, que se confundem
   const MAX_AMIGO = 16384, MAX_CAP = 131072, MAX_LIG = 8, RITMO = 45, FOLGA = 160, VOLTA = 8000; // bytes por aviso, ligações, avisos por segundo, rajada, ms para voltar com o mesmo lugar
   const agora = () => performance.now(), avisa = [];
-  let vez = 0, papel = null, peer = null, codigo = '', eu = null, cap = null, mim = {}, arr = [], seq = 0, atende = null;
+  let vez = 0, papel = null, peer = null, codigo = '', nome = '', publica = false, eu = null, cap = null, mim = {}, arr = [], seq = 0, atende = null;
   let L = new Set(), casa = new Map(), n = 0;      // capitão: ligações abertas e quem é quem
   let g = null, chave = '', outros = [], volta = 0; // amigo: a ligação com o capitão
 
@@ -73,9 +73,11 @@ const SALA = (() => {
     });
   };
   const tira = id => { for (const q of [...L]) if (q.id === id) { casa.delete(q.k); fechaLig(q); solta(q); } }; // parou de responder: solta para não segurar o grupo
-  const abre = async () => {
-    fecha(); const v = ++vez; for (let i = 0; ; i++) { const c = sorteia(); let p; try { p = await liga(PRE + c, v); } catch (e) { if (e.motivo === 'ocupado' && i < 4 && v === vez) continue; throw e; }
-      if (v !== vez) { p.destroy(); throw erro('desistiu'); } peer = p; papel = 'capitao'; codigo = c; eu = 'cap' + sorteia(5).toLowerCase(); cap = eu; p.on('connection', c => recebe(c, v)); monta(); return bonito(c); }
+  // sala com nome: o endereço da sala sai do próprio nome, então quem escreve o mesmo nome chega nela (js/lista.js mostra as abertas)
+  const abre = async (txt, lista = true) => {
+    const s = txt && String(txt).trim() ? nomeDe(txt) : null; if (s === '') throw erro('nome');
+    fecha(); const v = ++vez; for (let i = 0; ; i++) { const c = s ? 'n-' + s : sorteia(); let p; try { p = await liga(PRE + c, v); } catch (e) { if (e.motivo === 'ocupado' && s) throw erro('nomeusado'); if (e.motivo === 'ocupado' && i < 4 && v === vez) continue; throw e; }
+      if (v !== vez) { p.destroy(); throw erro('desistiu'); } peer = p; papel = 'capitao'; codigo = c; nome = s ? limpaNome(txt) : ''; publica = !!(s && lista); eu = 'cap' + sorteia(5).toLowerCase(); cap = eu; p.on('connection', c => recebe(c, v)); monta(); return s ? nome : bonito(c); }
   };
 
   // ---------- amigo ----------
@@ -96,7 +98,7 @@ const SALA = (() => {
     while (v === vez && k === volta) { try { const p = await liga(PRE + 'g-' + sorteia(16), v, 5000); if (v !== vez || k !== volta) return p.destroy(); const a = peer; peer = p; if (a) a.destroy(); await conecta(v, p, 6000); if (v === vez) { monta(); presence({}); } return; } catch (e) { } await new Promise(r => setTimeout(r, 700)); }
   };
   const entra = async txt => {
-    const c = codigoDe(txt); if (!c) throw erro('codigo'); fecha(); const v = ++vez; const p = await liga(PRE + 'g-' + sorteia(16), v); if (v !== vez) { p.destroy(); throw erro('desistiu'); } peer = p; codigo = c; papel = 'amigo'; chave = sorteia(20);
+    const k = codigoDe(txt), s = k ? '' : nomeDe(txt), c = k || (s && 'n-' + s); if (!c) throw erro('codigo'); fecha(); nome = s ? limpaNome(txt) : ''; const v = ++vez; const p = await liga(PRE + 'g-' + sorteia(16), v); if (v !== vez) { p.destroy(); throw erro('desistiu'); } peer = p; codigo = c; papel = 'amigo'; chave = sorteia(20);
     p.on('connection', c => { try { c.close(); } catch (e) { } }); try { const id = await conecta(v, p); if (v !== vez) throw erro('desistiu'); monta(); return id; } catch (e) { if (v === vez) fecha(); throw e; }
   };
 
@@ -113,10 +115,15 @@ const SALA = (() => {
     mim = { ...mim, ...JSON.parse(JSON.stringify(o)) }; for (const k in mim) if (mim[k] === null) delete mim[k]; if (!papel) return;
     if (papel === 'capitao') { if (L.size) { const s = pacote(); for (const q of L) if (q.id) manda(q, s); } } else if (g && g.vivo) manda(g, JSON.stringify({ e: ++seq, d: mim })); monta();
   }
-  function fecha() { vez++; volta++; const p = peer; peer = null; papel = null; codigo = ''; eu = cap = g = null; mim = {}; outros = []; L = new Set(); casa = new Map(); arr = []; seq = 0; if (p) setTimeout(() => { try { p.destroy(); } catch (e) { } }, 700); } // espera um instante para o "saí" chegar nos outros
+  function fecha() { vez++; volta++; const p = peer; peer = null; papel = null; codigo = nome = ''; publica = false; eu = cap = g = null; mim = {}; outros = []; L = new Set(); casa = new Map(); arr = []; seq = 0; if (p) setTimeout(() => { try { p.destroy(); } catch (e) { } }, 700); } // espera um instante para o "saí" chegar nos outros
   const codigoDe = t => { const s = String(t == null ? '' : t).toUpperCase().replace(/[^0-9A-Z]/g, ''); return s.length === TAM && [...s].every(x => LETRAS.includes(x)) ? s : ''; };
   const bonito = c => c.slice(0, 4) + '-' + c.slice(4);
+  // nome da sala -> pedaço do endereço: sem acento, minúsculo, letras e números ligados por traço (o PeerJS só aceita isso)
+  const nomeDe = t => { const s = limpaNome(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, ''); return s.replace(/-/g, '').length >= 3 ? s : ''; };
+  const limpaNome = t => String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
   addEventListener('pagehide', () => { if (peer) try { peer.destroy(); } catch (e) { } }); // fechou a página: solta a ligação na hora
   addEventListener('online', () => { if (papel === 'capitao' && peer && !peer.destroyed && !peer.disconnected) peer.disconnect(); }); // a internet voltou: refaz a conversa com o servidor
-  return { tira, pode: () => typeof Peer === 'function' && typeof RTCPeerConnection === 'function', abre, entra, fecha, presence, peers: () => arr, onPeers(f) { avisa.push(f); }, voz, chama, onVoz(f) { atende = f; }, get z() { return peer && !peer.destroyed ? peer.id : ''; }, codigoDe, get codigo() { return codigo && bonito(codigo); }, get eu() { return eu; } };
+  return { tira, pode: () => typeof Peer === 'function' && typeof RTCPeerConnection === 'function', abre, entra, fecha, presence, peers: () => arr, onPeers(f) { avisa.push(f); }, voz, chama, onVoz(f) { atende = f; }, codigoDe, nomeDe, limpaNome, caminhos, get codigo() { return codigo && (codigo.startsWith('n-') ? nome || codigo.slice(2) : bonito(codigo)); }, get eu() { return eu; },
+    get nome() { return codigo.startsWith('n-') ? nome || codigo.slice(2) : ''; }, get z() { return peer && !peer.destroyed ? peer.id : ''; }, get sufixo() { return codigo; }, get papel() { return papel; }, get publica() { return publica && papel === 'capitao'; }, set publica(v) { publica = !!v && codigo.startsWith('n-'); },
+    conecta(id) { return peer && !peer.destroyed && !peer.disconnected ? peer.connect(id, { serialization: 'raw', reliable: true }) : null; }, get peer() { return peer; } };
 })();

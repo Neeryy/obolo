@@ -7,18 +7,19 @@ const CONVITE = {
   CODIGO: /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/, // as mesmas letras do sala.js, sem 0, O, 1, I e L
   TEXTO: 'Bora jogar Óbolo comigo? Clica no link e entra na minha sala:',
 
-  // código que veio no endereço: #sala=ABCD-2345 (ou ?sala=ABCD-2345, para quem montar o link à mão)
+  // sala que veio no endereço: #sala=ABCD-2345 ou #sala=Barca%20do%20Biel (ou ?sala=..., para quem montar o link à mão)
   le() {
     let v = '';
     try { v = new URLSearchParams(location.hash.replace(/^#/, '')).get('sala') || new URLSearchParams(location.search).get('sala') || ''; } catch (e) { }
     const s = String(v).toUpperCase().replace(/[^0-9A-Z]/g, '');
-    return this.CODIGO.test(s) ? s.slice(0, 4) + '-' + s.slice(4) : '';
+    if (this.CODIGO.test(s)) return s.slice(0, 4) + '-' + s.slice(4);
+    const n = SALA.limpaNome(v); return SALA.nomeDe(n) ? n : ''; // sala com nome (js/lista.js)
   },
   // endereço desta página sem convite nenhum
   base() { const u = new URL(location.href); u.hash = ''; u.searchParams.delete('sala'); return u.href.replace(/#$/, ''); },
   // tira o código do endereço, para que atualizar a página não tente a mesma sala de novo
   limpa() { try { if (location.hash || location.search) history.replaceState(null, '', this.base()); } catch (e) { } },
-  link(cod = SALA.codigo) { return cod ? this.base() + '#sala=' + cod : ''; },
+  link(cod = SALA.codigo) { return cod ? this.base() + '#sala=' + encodeURIComponent(cod) : ''; },
 
   // ---------- quem criou a sala: copiar, compartilhar, mandar no WhatsApp ----------
   diz(b, v) { const x = b.dataset.t || (b.dataset.t = b.textContent); b.textContent = v; clearTimeout(b.cpT); b.cpT = setTimeout(() => b.textContent = x, 2200); },

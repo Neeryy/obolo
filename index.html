@@ -40,9 +40,12 @@
     <h1>Jogar em grupo</h1>
     <div id="gIni">
       <label for="gNick">Seu apelido</label><input id="gNick" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Devedor" data-foco>
+      <label for="gNome">Nome da sala (em branco: sala só por código)</label><input id="gNome" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Barca do Biel">
+      <label class="caixa"><input id="gPub" type="checkbox" checked> Mostrar na lista de salas: qualquer pessoa pode achar e entrar</label>
       <nav><button id="gCria" class="forte">Criar sala</button><button id="gCont" hidden></button></nav>
-      <label for="gCod">Ou entre com o código de um amigo</label>
-      <div class="linha"><input id="gCod" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345"><button id="gEntra">Entrar</button></div>
+      <label for="gCod">Procurar sala pelo nome, ou entrar com um código</label>
+      <div class="linha"><input id="gCod" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Nome da sala ou ABCD-2345"><button id="gEntra">Entrar</button></div>
+      <p id="gListaS" class="nota" aria-live="polite"></p><ul id="gLista"></ul>
     </div>
     <div id="gAberta" hidden>
       <label for="gMeu">Código da sua sala</label>
@@ -53,9 +56,8 @@
     <p id="gS" role="status"></p>
     <nav><button id="gVolta">Voltar</button></nav>
     <h2>Como chamar os amigos</h2>
-    <ol><li>Clique em “Criar sala”.</li><li>Clique em “Copiar link de convite” ou “Mandar no WhatsApp” e mande para até 3 amigos.</li><li>Cada um clica no link, escolhe o apelido e clica em “Entrar na sala”. Dá para entrar enquanto você está no porto.</li></ol>
-    <p class="nota">Também dá para entrar pelo código: em “Jogar em grupo”, escreva o código e clique em “Entrar”.</p>
-    <p class="nota">Os computadores se ligam direto um no outro, então passe o código só para quem você conhece.</p>
+    <ol><li>Dê um nome para a sala, deixe “Mostrar na lista” marcado e clique em “Criar sala”. Depois vá para o porto e espere.</li><li>Quem quiser jogar abre “Jogar em grupo”, procura o nome da sala na lista e clica em “Entrar”. Dá para entrar enquanto vocês estão no porto, até 4 pessoas.</li><li>Para chamar alguém direto, use “Copiar link de convite” ou “Mandar no WhatsApp”.</li></ol>
+    <p class="nota">Sala na lista é aberta: qualquer pessoa que procurar pode entrar. Os computadores se ligam direto um no outro, e cada um consegue ver o endereço de internet dos outros. Para jogar só com conhecidos, desmarque “Mostrar na lista” ou deixe o nome em branco e passe o código.</p>
   </div>
 </section>
 
@@ -143,7 +145,7 @@
 <script src="js/somlista.js"></script><script src="js/som.js"></script><script src="js/trilha.js"></script><script src="js/palhaco.js"></script><script src="js/gato.js"></script>
 <script src="js/armario.js"></script>
 <script src="js/passagem.js"></script><script src="js/juntos.js"></script><script src="js/morrer.js"></script><script src="js/cuidado.js"></script><script src="js/regras.js"></script><script src="js/buracos.js"></script><script src="js/abismo.js"></script><script src="js/pavio.js"></script><script src="js/tela.js"></script><script src="js/agacha.js"></script><script src="js/mensageiro.js"></script><script src="js/baralho.js"></script><script src="js/bancas.js"></script><script src="js/estaleiro.js"></script>
-<script src="js/main.js"></script><script src="js/convite.js"></script>
+<script src="js/main.js"></script><script src="js/convite.js"></script><script src="js/lista.js"></script>
 <div id="dem" hidden><p id="demAviso"></p><div id="demRegra" hidden><h2>Esconde-esconde das almas</h2><p>O demônio sorteia uma coisa. Nela ele <b>não</b> vai procurar.</p><p>As vagas são contadas. Ache uma, chegue perto e aperte <b>E</b> para possuir.</p><p>Quem ficar sem vaga vira comida. A última alma ganha a medalha.</p></div><div id="demPlaca" hidden><small>O demônio não vai procurar em</small><b></b><span></span></div><div id="demTopo" hidden><div id="demAlmas"></div><p id="demTempo"></p></div><div id="demHud" hidden><p id="demDica"></p><p class="ajuda">Mouse olha · WASD anda · Shift arranco · E possuir ou sair</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><div id="demFim" hidden><b></b><span></span></div><p id="demTxt"></p><p id="demSegue" hidden></p><p id="demPula" hidden>Enter: pular</p></div>
 </body>
 </html>
