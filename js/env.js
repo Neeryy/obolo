@@ -35,11 +35,11 @@ class Superf {
 /* --- céu, água, chamas e poeira --- */
 const TIME = { value: 0 };
 function makeSky(B) {
-  const c = new THREE.Mesh(new THREE.SphereGeometry(150, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color(B.sky[0]) }, b: { value: new THREE.Color(B.sky[1]) }, c: { value: new THREE.Color(B.sky[2]) }, m: { value: new THREE.Color(B.moon[0]) }, t: TIME },
+  const c = new THREE.Mesh(new THREE.SphereGeometry(150, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new THREE.Color(B.sky[0]) }, b: { value: new THREE.Color(B.sky[1]) }, c: { value: new THREE.Color(B.sky[2]) }, m: { value: new THREE.Color(B.moon[0]) }, t: TIME, luaK: { value: B.lua || 1 } },
     vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform vec3 a,b,c,m;uniform float t;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    fragmentShader: `varying vec3 d;uniform vec3 a,b,c,m;uniform float t,luaK;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
     void main(){vec3 v=normalize(d);float y=v.y;vec3 k=mix(c,b,smoothstep(-.02,.16,y));k=mix(k,a,smoothstep(.12,.6,y));vec2 q=v.xz/(abs(y)+.18);float cl=n(q*1.6+t*.02)*.6+n(q*3.7-t*.03)*.3+n(q*8.)*.12;cl=smoothstep(.5,.85,cl)*smoothstep(0.,.2,y);
-    vec3 md=normalize(vec3(-.42,.36,-.83));float r=dot(v,md);float disc=smoothstep(.9945,.9955,r);float cr=n(v.xy*46.)*.35;vec3 st=vec3(step(.9972,h(floor(v.xy*190.)+floor(v.z*7.))))*smoothstep(.15,.5,y);k+=st*.7*(1.-cl);k+=m*(pow(max(r,0.),60.)*.5+pow(max(r,0.),7.)*.13);k=mix(k,m*(1.9-cr*1.6),disc);k=mix(k,mix(b,c,.55)*.9+m*pow(max(r,0.),12.)*.4,cl*.7);k*=smoothstep(-.28,-.1,y);gl_FragColor=vec4(k,1.);}` }));
+    vec3 md=normalize(vec3(-.42,.36,-.83));float r=dot(v,md);float disc=smoothstep(1.-.0055*luaK*luaK,1.-.0045*luaK*luaK,r);float cr=n(v.xy*46.)*.35;vec3 st=vec3(step(.9972,h(floor(v.xy*190.)+floor(v.z*7.))))*smoothstep(.15,.5,y);k+=st*.7*(1.-cl);k+=m*(pow(max(r,0.),60.)*.5+pow(max(r,0.),7.)*.13);k=mix(k,m*(1.9-cr*1.6),disc);k=mix(k,mix(b,c,.55)*.9+m*pow(max(r,0.),12.)*.4,cl*.7);k*=smoothstep(-.28,-.1,y);gl_FragColor=vec4(k,1.);}` }));
   return c; // abaixo do horizonte o céu é escuro: uma fresta no piso não vira ponto de luz
 }
 function makeWater(B, y) {
