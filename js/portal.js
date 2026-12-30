@@ -49,7 +49,7 @@ const SAIDA = {
     L.inter.push(o); L.saidas.push(o); return o;
   },
   monta(L) {
-    L.saidas = []; if (L.bio === 'porto') return; const r = RNG((L.seed ^ 0x5A1DA) >>> 0), bloq = ['cais', 'labirinto', 'milharal', 'cofre', 'escadaria'];
+    L.saidas = []; if (L.bio === 'porto') return; const r = RNG((L.seed ^ 0x5A1DA) >>> 0), bloq = ['cais', 'labirinto', 'milharal', 'cofre', 'escadaria', 'abismo'];
     const spot = R => { for (const s of L.wallSpots(R)) { const id = s.x + ',' + s.z, fx = s.x - DIRS[s.k][0], fz = s.z - DIRS[s.k][1]; if (L.used.has(id) || L.c(fx, fz) !== FLOOR || L.rdir[L.i(fx, fz)] >= 0 || L.fy[L.i(s.x, s.z)] !== L.fy[L.i(fx, fz)] || L.fy[L.i(s.x, s.z)]) continue; if (L.stairCell && L.stairCell.has(L.i(s.x, s.z))) continue; L.used.add(id); L.used.add(id + 'w' + s.k); return s; } return null; };
     const cais = L.rooms.find(R => R.tag === 'cais'), fora = []; if (cais) { for (let k = 0; k < 4; k++) { const s = spot(cais); if (!s) break; if (s.k === 2) continue; fora.push(s); } }
     const plano = []; for (let f = 0; f < (L.nf || 1); f++) { const C = r.shuffle(L.rooms.filter(R => (R.up || 0) === f && !bloq.includes(R.tag) && !R.inner)); C.sort((a, b) => (L.dist[L.i(b.cx, b.cz)] || 0) - (L.dist[L.i(a.cx, a.cz)] || 0)); const quer = f ? [1, 1] : [2, 2]; let nr = 0, nf = 0; for (const R of C) { if (nr >= quer[0] && nf >= quer[1]) break; const real = nr < quer[0] && (nf >= quer[1] || r() < .5); const s = spot(R); if (!s) continue; plano.push([s, real]); real ? nr++ : nf++; } }

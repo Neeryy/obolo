@@ -31,7 +31,7 @@ const ROUPA = {
   },
   braco(b, r, s, C, B) { const [M1, M2] = this.manga(r, C, B), P = (n, o) => b.peca(n, 0, 0, 0, 0, 0, 0, [s, 1, 1], { jit: 0, ...o }); if (r.corpo === 'armadura') P('bo_manga_ferro'); else P('bo_manga', { tintas: { papel: new THREE.Color(M1).multiplyScalar(1.05), pano: new THREE.Color(M2).multiplyScalar(1.05) } }); b.peca(s < 0 ? 'bo_mao_l' : 'bo_mao_r', 0, 0, 0, 0, 0, 0, 1, { jit: 0 }); },
   cabD(b, g, r, i, C, C2) { const h = r.cab, P = (n, y = 0, z = 0, e = 1, o) => b.peca(n, 0, y, z, 0, 0, 0, e, { g, jit: 0, ...o }), tintas = this.tons(C, C2);
-    if (h === 'grupo') P('bo_ch' + (i & 3), 0, 0, 1, { tintas }); else if (h === 'elmo') P('bo_h_elmo', 0, 0, 1, { tintas }); else if (h === 'coroa') P('coroa', .345, 0, 1.24); else if (h === 'abobora') P('abobora', -.075, .0, 1.5); else if (h !== 'nada') P('bo_h_' + h);
+    if (h === 'grupo') P('bo_ch' + (i & 3), 0, 0, 1, { tintas }); else if (h === 'elmo') P('bo_h_elmo', 0, 0, 1, { tintas }); else if (h === 'coroa') P('coroa', .345, 0, 1.24); else if (h === 'abobora') { if (!BOCA.tem()) P('abobora', -.075, .0, 1.5); } else if (h !== 'nada') P('bo_h_' + h);
   },
   // o boneco tem cabeça sem chapéu quando o capacete cobre tudo
   rosto(r) { return r.cab !== 'abobora' && r.cab !== 'elmo'; },

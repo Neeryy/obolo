@@ -2,7 +2,7 @@
 /* ===== Monstros modelados no Blender: malha contínua, esqueleto e texturas assadas =====
    Cada monstro tem 4 arquivos em modelos/: .json (malha, ossos e pesos), _cor, _nor (relevo) e _mat (brilho próprio, aspereza e metal). */
 const MODELOS = {
-  LISTA: ['lobisomem', 'vampiro', 'condefera', 'esqueleto', 'bruxa', 'noiva', 'noiva_veu', 'gorgona', 'gorgona_cauda', 'anjo', 'cavaleiro', 'zombeteiro'], d: {}, falhas: [],
+  LISTA: ['lobisomem', 'vampiro', 'condefera', 'esqueleto', 'bruxa', 'noiva', 'noiva_veu', 'gorgona', 'gorgona_cauda', 'anjo', 'cavaleiro', 'zombeteiro', 'demonio'], d: {}, falhas: [],
   async arq(u) { const r = await fetch('modelos/' + u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; },
   async foto(u) { const b = await (await this.arq(u)).blob(); if (window.createImageBitmap) try { return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { } return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(b); }); },
   textura(im, cor) { const t = new THREE.Texture(im); t.flipY = false; t.anisotropy = 4; t.colorSpace = cor ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; },

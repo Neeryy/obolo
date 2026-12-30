@@ -40,12 +40,12 @@ Object.assign(Level.prototype, {
   },
   // escadas: uma para subir em cada andar (menos o último) e uma para descer em cada andar de cima
   escadas() {
-    if (this.nf < 2) return; const r = this.r, spot = R => { for (const s of this.wallSpots(R)) { const id = s.x + ',' + s.z, fx = s.x - DIRS[s.k][0], fz = s.z - DIRS[s.k][1]; if (this.used.has(id) || this.c(fx, fz) !== FLOOR || this.rdir[this.i(fx, fz)] >= 0 || this.fy[this.i(s.x, s.z)] !== this.fy[this.i(fx, fz)]) continue; if (!this.block(s.x, s.z)) continue; this.used.add(id); this.used.add(id + 'w' + s.k); return s; } return null; };
+    if (this.nf < 2) return; const r = this.r, spot = R => { for (const s of this.wallSpots(R)) { const id = s.x + ',' + s.z, fx = s.x - DIRS[s.k][0], fz = s.z - DIRS[s.k][1]; if (this.used.has(id) || this.used.has(fx + ',' + fz) || this.c(fx, fz) !== FLOOR || this.rdir[this.i(fx, fz)] >= 0 || this.fy[this.i(s.x, s.z)] !== this.fy[this.i(fx, fz)]) continue; if (!this.block(s.x, s.z)) continue; this.used.add(id); this.used.add(id + 'w' + s.k); return s; } return null; };
     const mk = (s, up, f) => { const [a, c] = DIRS[s.k], o = { type: 'escada', up, f, to: up ? f + 1 : f - 1, X: s.X, Z: s.Z, x: s.X - a * 2.9, z: s.Z - c * 2.9, ry: s.ry, yaw: Math.atan2(a, c), on: true, gx: s.x, gz: s.z, k: s.k }; this.place(PROP.stairs, s.X, s.Z, s.ry, up, f); this.stairs.push(o); (this.stairCell || (this.stairCell = new Map())).set(this.i(s.x, s.z), o); return o; };
     const ups = [], downs = [];
     for (let f = 0; f < this.nf; f++) {
       if (f) { const L0 = this.bands[f].land, s = spot(L0); if (s) downs[f] = mk(s, false, f); }
-      if (f < this.nf - 1) { let C = this.rooms.filter(R => (R.up || 0) === f && !['cais', 'labirinto', 'milharal', 'cofre', 'escadaria'].includes(R.tag)); C.sort((a, b) => this.dist[this.i(a.cx, a.cz)] - this.dist[this.i(b.cx, b.cz)]); if (f === 0) C = [...C.slice(C.length >> 2), ...C.slice(0, C.length >> 2)]; else C.reverse(); for (const R of C) { const s = spot(R); if (s) { ups[f] = mk(s, true, f); break; } } }
+      if (f < this.nf - 1) { let C = this.rooms.filter(R => (R.up || 0) === f && !['cais', 'labirinto', 'milharal', 'cofre', 'escadaria', 'abismo'].includes(R.tag)); C.sort((a, b) => this.dist[this.i(a.cx, a.cz)] - this.dist[this.i(b.cx, b.cz)]); if (f === 0) C = [...C.slice(C.length >> 2), ...C.slice(0, C.length >> 2)]; else C.reverse(); for (const R of C) { const s = spot(R); if (s) { ups[f] = mk(s, true, f); break; } } }
     }
     for (let f = 0; f < this.nf - 1; f++) { const u = ups[f], d = downs[f + 1]; if (!u || !d) { if (u) u.on = false; if (d) d.on = false; continue; } u.dest = d; d.dest = u; }
     // as duas portas viram um portal: de uma você já vê o outro andar (o de baixo fica 1,3 m abaixo, no alto da escada)

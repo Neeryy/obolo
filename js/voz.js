@@ -94,7 +94,7 @@ const VOZ = (() => {
   };
   const forca = (an, b) => { an.getByteTimeDomainData(b); let s = 0; for (let i = 0; i < b.length; i++) { const v = (b[i] - 128) / 128; s += v * v; } return Math.sqrt(s / b.length); };
   const mistura = () => {
-    const t = agora(); for (const e of C.values()) { if (!e.g) continue; const o = e.o = escuta(e.id); if (o.al && e.gx === null) try { alem(e); } catch (x) { e.gx = false; console.warn('voz:', x && x.message); } suave(e.g.gain, o.al && e.gx ? 0 : o.v); if (e.gx) suave(e.gx.gain, o.al ? o.v * 1.25 : 0); suave(e.lp.frequency, o.ab ? 750 : 16000); if (e.pan) suave(e.pan.pan, o.l); if (forca(e.an, e.bf) > .018) e.fala = t + 350; }
+    const t = agora(); for (const e of C.values()) { if (!e.g) continue; const o = e.o = escuta(e.id); if (o.al && e.gx === null) try { alem(e); } catch (x) { e.gx = false; console.warn('voz:', x && x.message); } suave(e.g.gain, o.al && e.gx ? 0 : o.v); if (e.gx) suave(e.gx.gain, o.al ? o.v * 1.25 : 0); suave(e.lp.frequency, o.ab ? 750 : 16000); if (e.pan) suave(e.pan.pan, o.l); const q = forca(e.an, e.bf); e.niv = q; if (q > .018) e.fala = t + 350; }
     if (anEu) { nivel = forca(anEu, bfEu); if (nivel > .018 && passa()) falando = t + 350; } else nivel = 0;
   };
   const bfEu = new Uint8Array(512);
@@ -124,6 +124,7 @@ const VOZ = (() => {
     C, op, get mudo() { return mudo; }, get falando() { return falando > agora() && passa(); }, get estado() { return estado(); }, get falta() { return falta; }, escuta, painel, pinta,
     entra() { quer = true; mudo = false; ctx(); pede(); }, // criou ou entrou numa sala
     para() { quer = false; for (const e of C.values()) corta(e); C.clear(); for (const p of PEND.values()) try { p.c.close(); } catch (e) { } PEND.clear(); seg = false; solta(); },
+    nivel: id => { const e = C.get(id); return e && e.fala > agora() ? e.niv || 0 : 0; }, // de 0 a mais ou menos .3: mexe a boca do boneco
     fala: id => { const e = C.get(id); return !!(e && e.fala > agora()); },
     passo: seguro(dt => { if ((tl += dt) > .4) { tl = 0; if (NET.est !== 'fora' || NET.faz || C.size) liga(); } if ((tm += dt) > .07) { tm = 0; mistura(); barra(); tela(); } })
   };

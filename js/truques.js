@@ -24,7 +24,7 @@ const RITMO = {
   chama(T, f) {
     const L = G.L, livre = m => !m.loot && !m.hunt && m.stun <= 0 && !(m.largou > 0), C = G.mons.filter(m => !m.sum && livre(m) && L.andar(m.pos.x) === f).sort((a, b) => a.dist(T.pos) - b.dist(T.pos)), m = C.find(m => m.k !== 'anjo' && m.dist(T.pos) < 48);
     if (m) { m.goal = L.rnd(0, T.pos.x, T.pos.z, 6); m.gt = 22; m.path = null; m.isca = 8; return; }
-    const V = NET.gente(), o = G.mons.filter(m => m.sum).sort((a, b) => a.vida - b.vida)[0] || RND.pick(G.mons.filter(m => livre(m) && !V.some(q => m.dist(q.pos) < 20))); if (o) o.volta(T);
+    const V = NET.gente(), o = G.mons.filter(m => m.sum && !m.morto).sort((a, b) => a.vida - b.vida)[0] || RND.pick(G.mons.filter(m => livre(m) && !V.some(q => m.dist(q.pos) < 20))); if (o) o.volta(T);
   }
 };
 { const s0 = G.startNight; G.startNight = function (...a) { const r = s0.apply(this, a); RITMO.comeca(); return r; }; }

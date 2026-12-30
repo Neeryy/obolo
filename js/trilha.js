@@ -12,7 +12,7 @@ const PASSOS = {
     const L = G.L; if (!L || !L.at) return 'pedra'; try {
       if (L.noPorao && L.noPorao(X, Z) || L.at(X, Z) === BOAT) return 'conves'; if (L.mt && L.noMato && L.noMato(X, Z)) return 'folha';
       const i = L.i(L.gx(X), L.gz(Z)), k = L.kind[i], b = L.bio || G.bio, R = L.rid[i] >= 0 ? L.rooms[L.rid[i]] : null, t = R && R.tag, em = (...a) => a.includes(t);
-      if (k === 3) return 'marmore'; if (k === 2) return b === 'vale' ? 'madeira' : 'pedra';
+      if (k === 3) return 'marmore'; if (k === 2) return b === 'vale' ? 'madeira' : 'pedra'; if (t && NOVAS[t]) return NOVAS[t].som;
       if (L.ub[i] && b === 'vale') return em('cozinha', 'adega') ? 'pedra' : 'madeira'; if (L.ub[i] && b === 'ilha') return em('trofeus', 'galeria', 'escadaria') ? 'marmore' : 'pedra';
       if (b === 'porto') return i >= 18 * L.W ? 'conves' : 'pedra'; if (b === 'academia') return em('biblioteca', 'dormitorio', 'aula', 'trofeus') ? 'madeira' : em('estufa', 'patio') ? 'terra' : 'pedra';
       if (b === 'castelo') return em('quarto', 'biblioteca', 'jantar') ? 'madeira' : em('patio') ? 'neve' : em('baile', 'galeria', 'cais') ? 'marmore' : 'pedra';

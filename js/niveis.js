@@ -18,7 +18,7 @@ const NIVEL = {
   // quem carrega peso faz mais barulho: até 1,8 vez com 30 kg ou mais
   pesoK() { return 1 + Math.min(1, (G.kg || 0) / 30) * .8; },
   // a cada evento o lugar fica mais bravo
-  evento() { if (NET.cli || !G.L || G.port) return; G.perigo = (G.perigo || 0) + 1; G.rage0 = Math.min(1.6, (G.rage0 || 1) * 1.07); if (!(EVT.ativo && EVT.ativo.k === 'furia')) G.rage = G.rage0; const dorme = G.mons.filter(m => m.sum).sort((a, b) => a.vida - b.vida)[0]; if (dorme) dorme.vida = Math.min(dorme.vida, 4); G.q.push({ t: 2.5, f: () => G.pop('O lugar ficou mais bravo', '#c79aff') }); }
+  evento() { if (NET.cli || !G.L || G.port) return; G.perigo = (G.perigo || 0) + 1; G.rage0 = Math.min(1.6, (G.rage0 || 1) * 1.07); if (!(EVT.ativo && EVT.ativo.k === 'furia')) G.rage = G.rage0; const dorme = G.mons.filter(m => m.sum && !m.morto).sort((a, b) => a.vida - b.vida)[0]; if (dorme) dorme.vida = Math.min(dorme.vida, 4); G.q.push({ t: 2.5, f: () => G.pop('O lugar ficou mais bravo', '#c79aff') }); }
 };
 { const c0 = EVT.comeca.bind(EVT); EVT.comeca = function (k, d) { const r = c0(k, d); NIVEL.evento(); return r; }; }
 // Amigo (jogo em grupo): o capitão sabe quem carrega a relíquia amaldiçoada

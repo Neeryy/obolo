@@ -69,11 +69,13 @@ function makeDust(col, fall) {
     fragmentShader: 'varying float a;uniform vec3 c;void main(){gl_FragColor=vec4(c,a*.6);}' })); m.frustumCulled = false; return m;
 }
 // névoa rasteira: dois tapetes de ruído perto do chão
+// salas com abismo: a névoa do chão some ali, senão o buraco parece um lago (js/abismo.js)
+const ABIS_U = { abR: { value: Array.from({ length: 6 }, () => new THREE.Vector4(9999, 9999, 0, 0)) } }, ABIS_GL = 'uniform vec4 abR[6];float fAb(vec2 p){float k=1.;for(int i=0;i<6;i++){vec2 e=abs(p-abR[i].xy)-abR[i].zw;k*=.03+.97*smoothstep(-1.6,.2,max(e.x,e.y));}return k;}';
 function makeMist(B, W, D, k = 1) {
-  const G = new THREE.Group(); for (const [y, a] of [[.18, .5], [.62, .3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { t: TIME, c: { value: new THREE.Color(B.fog).lerp(new THREE.Color(B.moon[0]), .35) }, a: { value: a * k }, d: { value: B.dens } },
+  const G = new THREE.Group(); for (const [y, a] of [[.18, .5], [.62, .3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { t: TIME, c: { value: new THREE.Color(B.fog).lerp(new THREE.Color(B.moon[0]), .35) }, a: { value: a * k }, d: { value: B.dens }, ...ABIS_U },
     vertexShader: 'varying vec3 w;varying float z;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 v=viewMatrix*q;z=-v.z;gl_Position=projectionMatrix*v;}',
-    fragmentShader: `varying vec3 w;varying float z;uniform float t,a,d;uniform vec3 c;float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-    void main(){vec2 p=w.xz;float q=n(p*.16+vec2(t*.07,t*.03))*.6+n(p*.42-vec2(t*.09,-t*.05))*.4;q=smoothstep(.42,.85,q);gl_FragColor=vec4(c,q*a*smoothstep(.6,4.,z)*exp(-d*d*z*z));}` })); m.position.y = y; m.renderOrder = 2; G.add(m); } return G;
+    fragmentShader: `varying vec3 w;varying float z;uniform float t,a,d;uniform vec3 c;${ABIS_GL}float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    void main(){vec2 p=w.xz;float q=n(p*.16+vec2(t*.07,t*.03))*.6+n(p*.42-vec2(t*.09,-t*.05))*.4;q=smoothstep(.42,.85,q);q*=fAb(w.xz);gl_FragColor=vec4(c,q*a*smoothstep(.6,4.,z)*exp(-d*d*z*z));}` })); m.position.y = y; m.renderOrder = 2; G.add(m); } return G;
 }
 // fachos de luar que entram pelas janelas
 class Shafts {

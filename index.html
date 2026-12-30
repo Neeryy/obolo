@@ -59,14 +59,14 @@
 
 <dialog id="como">
   <h2>Como jogar</h2>
-  <p>Saia da barca, ache relíquias e volte para guardar na arca. Elas estão escondidas: abra baús, armários e gavetas, olhe atrás dos quadros e quebre vasos e caixotes. Cuidado com portas e relíquias falsas. Os lugares podem ter vários andares, e monstro não sobe escada. Não tem tempo para voltar: de tempos em tempos acontece um evento, bom ou ruim. Você tem três noites para juntar a meta. No porto, compre ajuda, armas e peças para a barca.</p>
+  <p>Saia da barca, ache relíquias e volte para guardar na arca. Elas estão escondidas: abra baús, armários e gavetas, olhe atrás dos quadros e quebre vasos e caixotes. Cuidado com portas e relíquias falsas. Os lugares podem ter vários andares, e monstro não sobe escada. Não tem tempo para voltar: de tempos em tempos acontece um evento, bom ou ruim. Cada noite tem uma meta, e ela só aumenta: juntou, você paga e segue; faltou, acabou. Quanto mais tempo você fica, mais monstros chegam. Olhe para o chão: tem buraco e armadilha. O pavio da lanterna acaba, e na barca tem um novo. No porto, compre ajuda, armas e peças para a barca.</p>
   <dl class="teclas">
     <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>andar</dd></div><div><dt><kbd>Shift</kbd></dt><dd>correr (faz barulho)</dd></div>
     <div><dt><kbd>C</kbd></dt><dd>agachar (silencioso)</dd></div><div><dt><kbd>E</kbd></dt><dd>usar, ou segurar para pegar</dd></div><div><dt><kbd>X</kbd></dt><dd>se esconder no armário, ou sair dele</dd></div>
     <div><dt><kbd>F</kbd></dt><dd>lanterna</dd></div><div><dt><kbd>Q</kbd></dt><dd>gritar</dd></div>
     <div><dt><kbd>Clique</kbd></dt><dd>atacar com o que está na mão</dd></div><div><dt><kbd>Botão direito</kbd></dt><dd>arremessar o que está na mão</dd></div><div><dt><kbd>G</kbd></dt><dd>soltar o que está na mão</dd></div>
-    <div><dt><kbd>1</kbd> a <kbd>6</kbd></dt><dd>escolher espaço (de novo: volta para a arma)</dd></div><div><dt><kbd>Espaço</kbd></dt><dd>pular</dd></div>
-    <div><dt><kbd>Tab</kbd></dt><dd>abrir o mapa</dd></div><div><dt><kbd>V</kbd></dt><dd>jogar a galinha (loja)</dd></div><div><dt><kbd>T</kbd></dt><dd>chamar o papagaio (loja)</dd></div><div><dt><kbd>Enter</kbd></dt><dd>escrever para o grupo</dd></div>
+    <div><dt><kbd>1</kbd> a <kbd>6</kbd></dt><dd>escolher espaço (de novo: volta para a arma)</dd></div><div><dt><kbd>Espaço</kbd></dt><dd>pular (com a carta do Pulo Duplo, de novo no ar)</dd></div>
+    <div><dt><kbd>Tab</kbd></dt><dd>abrir o mapa</dd></div><div><dt><kbd>V</kbd></dt><dd>jogar a galinha (loja)</dd></div><div><dt><kbd>T</kbd></dt><dd>chamar o papagaio (loja)</dd></div><div><dt><kbd>Z</kbd></dt><dd>apitar para o grupo (loja)</dd></div><div><dt><kbd>Y</kbd></dt><dd>virar um item, ou voltar (carta)</dd></div><div><dt><kbd>Enter</kbd></dt><dd>escrever para o grupo</dd></div>
     <div><dt><kbd>N</kbd></dt><dd>desligar e ligar seu microfone (em grupo)</dd></div>
     <div><dt><kbd>F</kbd></dt><dd>se morrer em grupo: virar alma ou só assistir</dd></div>
   </dl>
@@ -105,7 +105,7 @@
   <ul id="turma"></ul><ul id="conversa" aria-live="polite"></ul><input id="papo" type="text" maxlength="90" autocomplete="off" placeholder="Escreva e aperte Enter" aria-label="Mensagem para o grupo" hidden><p id="assiste" hidden></p>
   <div id="cartaEv" hidden></div>
 <div id="medalhaHud" hidden><i></i><span></span></div><div id="vidente" hidden></div><div id="bola"></div><div id="barqueiro" hidden></div><ul id="mochila"></ul><div id="cintura"></div>
-  <div id="dicas" hidden><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</p><p><kbd>Shift</kbd> correr, <kbd>C</kbd> agachar</p><p><kbd>E</kbd> usar, segurar para pegar</p><p><kbd>F</kbd> lanterna</p><p><kbd>Q</kbd> gritar</p><p><kbd>Clique</kbd> atacar, <kbd>Botão direito</kbd> arremessar</p><p><kbd>1</kbd> a <kbd>4</kbd> duas vezes: troca item e arma</p><p><kbd>G</kbd> soltar, <kbd>X</kbd> se esconder em armário</p><p><kbd>Tab</kbd> mapa</p></div>
+  <div id="dicas" hidden></div>
 </section>
 
 <section id="mini" hidden><div class="moldura"><header><b id="miniT"></b><span id="miniA"></span><span id="miniC"></span></header><canvas id="mc"></canvas></div><p id="miniD"></p></section>
@@ -128,20 +128,20 @@
 <script src="js/three.min.js"></script>
 <div id="provador" hidden></div>
 <script src="js/peerjs.min.js"></script><script src="js/util.js"></script><script src="js/env.js"></script><script src="js/forma.js"></script>
-<script src="js/art.js"></script><script src="js/cast.js"></script><script src="js/modelos.js"></script><script src="js/monstros3d.js"></script><script src="js/props.js"></script><script src="js/level.js"></script><script src="js/andares.js"></script><script src="js/segredos.js"></script><script src="js/gfx.js"></script><script src="js/polido.js"></script><script src="js/visual.js"></script><script src="js/monsters.js"></script><script src="js/mini.js"></script><script src="js/hub.js"></script><script src="js/ui.js"></script><script src="js/port.js"></script><script src="js/fun.js"></script><script src="js/reserva.js"></script><script src="js/sala.js"></script><script src="js/rede.js"></script><script src="js/game.js"></script><script src="js/acoes.js"></script><script src="js/armas.js"></script><script src="js/eventos.js"></script>
+<script src="js/art.js"></script><script src="js/cast.js"></script><script src="js/modelos.js"></script><script src="js/monstros3d.js"></script><script src="js/props.js"></script><script src="js/level.js"></script><script src="js/andares.js"></script><script src="js/segredos.js"></script><script src="js/salas.js"></script><script src="js/gfx.js"></script><script src="js/polido.js"></script><script src="js/visual.js"></script><script src="js/monsters.js"></script><script src="js/mini.js"></script><script src="js/hub.js"></script><script src="js/ui.js"></script><script src="js/port.js"></script><script src="js/fun.js"></script><script src="js/reserva.js"></script><script src="js/sala.js"></script><script src="js/rede.js"></script><script src="js/game.js"></script><script src="js/acoes.js"></script><script src="js/armas.js"></script><script src="js/eventos.js"></script>
 <script src="js/vidente.js"></script>
 <script src="js/porao.js"></script><script src="js/portal.js"></script>
 <script src="js/niveis.js"></script>
 <script src="js/mato.js"></script>
-<script src="js/roupa.js"></script><script src="js/demonio.js"></script><script src="js/praca.js"></script>
+<script src="js/roupa.js"></script><script src="js/boca.js"></script><script src="js/diabo.js"></script><script src="js/demonio.js"></script><script src="js/praca.js"></script><script src="js/guarda.js"></script>
 <script src="js/sustos.js"></script><script src="js/truques.js"></script><script src="js/morte.js"></script><script src="js/elenco.js"></script><script src="js/gritos.js"></script><script src="js/rostos.js"></script><script src="js/pavor.js"></script><script src="js/pelo.js"></script><script src="js/conde.js"></script><script src="js/holofote.js"></script>
 <script src="js/voz.js"></script><script src="js/alma.js"></script>
 <script src="js/arca.js"></script>
 <script src="js/realista.js"></script>
 <script src="js/somlista.js"></script><script src="js/som.js"></script><script src="js/trilha.js"></script><script src="js/palhaco.js"></script><script src="js/gato.js"></script>
 <script src="js/armario.js"></script>
-<script src="js/passagem.js"></script>
+<script src="js/passagem.js"></script><script src="js/juntos.js"></script><script src="js/morrer.js"></script><script src="js/cuidado.js"></script><script src="js/regras.js"></script><script src="js/buracos.js"></script><script src="js/abismo.js"></script><script src="js/pavio.js"></script><script src="js/tela.js"></script><script src="js/agacha.js"></script><script src="js/mensageiro.js"></script><script src="js/baralho.js"></script><script src="js/bancas.js"></script><script src="js/estaleiro.js"></script>
 <script src="js/main.js"></script>
-<div id="dem" hidden><p id="demAviso"></p><div id="demHud"><p id="demTempo"></p><p id="demDica"></p><div class="barra" hidden><i id="demBar"></i></div><p class="ajuda">Mouse olha · WASD voa · Espaço sobe · C desce · Shift arranco · E possuir</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><p id="demTxt"></p></div>
+<div id="dem" hidden><p id="demAviso"></p><div id="demRegra" hidden><h2>Esconde-esconde das almas</h2><p>O demônio sorteia uma coisa. Nela ele <b>não</b> vai procurar.</p><p>As vagas são contadas. Ache uma, chegue perto e aperte <b>E</b> para possuir.</p><p>Quem ficar sem vaga vira comida. A última alma ganha a medalha.</p></div><div id="demPlaca" hidden><small>O demônio não vai procurar em</small><b></b><span></span></div><div id="demTopo" hidden><div id="demAlmas"></div><p id="demTempo"></p></div><div id="demHud" hidden><p id="demDica"></p><p class="ajuda">Mouse olha · WASD anda · Shift arranco · E possuir ou sair</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><div id="demFim" hidden><b></b><span></span></div><p id="demTxt"></p><p id="demSegue" hidden></p><p id="demPula" hidden>Enter: pular</p></div>
 </body>
 </html>
