@@ -162,6 +162,27 @@ Object.assign(MON, {
   }
 });
 
+/* ---------- esculpidos no Blender (modelos/saci.json e texturas): quando o arquivo chega, substituem os de cima ---------- */
+MODELOS.LISTA.push('saci');
+const FOLK3D = {
+  saci() {
+    const v = MODELOS.cria('saci', { luz: 1.1 }), B = v.B, r = v.raiz, whirl = grupo(v.root), wm = VULTO();
+    part(whirl, b => { for (let i = 0; i < 8; i++) b.tor(.16 + i * .1, .045 + i * .012, i % 2 ? '#c8b08a' : '#8a7a5a', 0, .12 + i * .22, 0, 1.57, 0, 0, TAU * .8, 4, 18); for (let i = 0; i < 18; i++) { const a = i * 1.9, R = .2 + (i % 6) * .14; b.plate([[0, 0], [.04, .05], [0, .11], [-.04, .05]], .01, i % 3 ? '#8a5a1c' : '#6a7a2a', Math.sin(a) * R, .2 + i * .09, Math.cos(a) * R, i, a, i * .7); } }, 0, 0, 0, wm); whirl.visible = false;
+    let W = 0, gira = 0;
+    return { root: v.root, h: 1.38, r: .35, anim(dt, m) {
+      const t = m.t, hop = m.moving ? Math.abs(Math.sin(t * 9)) : 0, pousa = m.moving ? Math.max(0, -Math.cos(t * 18)) : 0; W = damp(W, m.ato === 1 ? 1 : 0, 6, dt); whirl.visible = W > .05; wm.opacity = .4 * W;
+      whirl.rotation.y += dt * (8 + 16 * W); whirl.scale.setScalar(.6 + W * .5); gira = W > .3 ? gira + dt * 22 * W : damp(gira, 0, 9, dt);
+      r.position.y = hop * .18 + W * .25 + (m.moving ? 0 : Math.sin(t * 2.4) * .01); r.rotation.y = gira; r.rotation.z = m.stun > 0 ? Math.sin(t * 20) * .15 : 0;
+      giro(B.quadril, m.moving ? .1 : 0, 0, Math.sin(t * 1.3) * .03); giro(B.coluna, .04 + pousa * .08, 0, 0); giro(B.peito, -pousa * .05, Math.sin(t * 1.1) * .06, 0);
+      giro(B.coxa, -.25 * hop - .1 * pousa, 0, 0); giro(B.canela, .45 * hop + .35 * pousa, 0, 0); giro(B.pe, -.2 * hop, 0, 0);
+      giro(B.cabeca, Math.sin(t * 1.7) * .08 - (m.hunt ? .12 : 0), Math.sin(t * .9) * .3, Math.sin(t * 2.1) * .08); giro(B.pescoco, .04, 0, 0);
+      giro(B.braco_e, m.moving ? -.5 - hop * .3 : .1 + Math.sin(t * 1.4) * .08, 0, .15 + W * 1.2); giro(B.antebraco_e, -.35 - hop * .4, 0, 0);
+      giro(B.braco_d, m.hunt ? -.9 : m.moving ? -.4 + hop * .3 : .1 - Math.sin(t * 1.4) * .08, 0, -.15 - W * 1.2); giro(B.antebraco_d, m.hunt ? -.6 : -.3, 0, 0);
+    } };
+  }
+};
+for (const k in FOLK3D) { const velho = MON[k]; MON[k] = () => MODELOS.d[k] ? FOLK3D[k]() : velho(); }
+
 /* ---------- como cada um age (roda no capitão ou em quem joga sozinho) ---------- */
 const sozinho = T => NET.gente().every(o => o === T || o.safe || Math.hypot(o.pos.x - T.pos.x, o.pos.z - T.pos.z) > 11);
 Object.assign(Mon.prototype, {

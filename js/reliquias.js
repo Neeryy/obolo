@@ -67,11 +67,21 @@ const RELIQ = {
   boia(dt) { const L = G.L; for (const it of G.items) { if (it.d.tr !== 'flutua' || it.st !== 'mundo' || it.box) continue; const P = it.pos, v = it.vel, alvo = L.floor(P.x, P.z) + 1.25 + Math.sin(it.t * 1.5) * .12; it.rest = false; v.y = (alvo - P.y) * 1.6 + 13 * dt; v.x *= 1 - dt * 1.5; v.z *= 1 - dt * 1.5; it.mesh.rotation.y += dt * .5; } }
 };
 
+/* ---------- relíquias esculpidas no Blender (modelos/r_*.json): quando o arquivo chega, trocam o desenho de cima ---------- */
+const RELIQ3D = { chorona: ['r_chorona', .62] };
+for (const k in RELIQ3D) MODELOS.LISTA.push(RELIQ3D[k][0]);
+RELIQ.veste = function (it) {
+  const q = RELIQ3D[it.k]; if (!q || !MODELOS.d[q[0]] || it.esc3d) return; it.esc3d = 1; const v = MODELOS.cria(q[0], { luz: 1.15 });
+  for (const o of it.mesh.children.slice()) if (o !== it.halo && o !== it.aura && !o.isSprite) it.mesh.remove(o);
+  v.root.scale.setScalar(q[1]); it.mesh.add(v.root);
+};
+
 /* ---------- ligações ---------- */
 { const d0 = G.damage; G.damage = function (it, f, at) { if (it && it.d && it.d.tr === 'explode' && !it.boom && f * (it.d.frag || 1) >= .3 && !it.nofrag) { it.boom = 1; if (NET.cli) return NET.ask('bm', it.id); return RELIQ.boom(it); } return d0.call(this, it, f, at); }; }
 PEDIDOS.bm = (a, id) => { const it = NET.item(id); if (it && !it.boom) { it.boom = 1; RELIQ.boom(it); } };
 PEDIDOS.sn = (a, x, z) => { if (nums([x, z]) && G.L && !G.port) RELIQ.chama(x, z); };
 AVISOS.bm = (x, y, z) => { if (nums([x, y, z]) && G.L) RELIQ.fx(x, y, z); };
+{ const s0 = G.spawn; G.spawn = function (...a) { const it = s0.apply(this, a); if (it && it.k && RELIQ3D[it.k]) RELIQ.veste(it); return it; }; }
 { const s0 = G.step; G.step = function (dt) { const on = this.state === 'noite' && !this.port && !this.dead && this.L && this.p; if (on) RELIQ.step(dt); return s0.call(this, dt); }; }
 { const w0 = G.world; G.world = function (dt) { if (this.L && !this.port) RELIQ.boia(dt); return w0.call(this, dt); }; }
 { const s0 = G.startNight; G.startNight = function (...a) { RELIQ.dica = {}; return s0.apply(this, a); }; }
