@@ -68,7 +68,7 @@ const RELIQ = {
 };
 
 /* ---------- relíquias esculpidas no Blender (modelos/r_*.json): quando o arquivo chega, trocam o desenho de cima ---------- */
-const RELIQ3D = { chorona: ['r_chorona', .62] };
+const RELIQ3D = { chorona: ['r_chorona', .56] };
 for (const k in RELIQ3D) MODELOS.LISTA.push(RELIQ3D[k][0]);
 RELIQ.veste = function (it) {
   const q = RELIQ3D[it.k]; if (!q || !MODELOS.d[q[0]] || it.esc3d) return; it.esc3d = 1; const v = MODELOS.cria(q[0], { luz: 1.15 });
