@@ -166,7 +166,7 @@ Object.assign(MON, {
 MODELOS.LISTA.push('saci');
 const FOLK3D = {
   saci() {
-    const v = MODELOS.cria('saci', { luz: 1.1 }), B = v.B, r = v.raiz, whirl = grupo(v.root), wm = VULTO();
+    const v = MODELOS.cria('saci', { luz: 1.35 }), B = v.B, r = v.raiz, whirl = grupo(v.root), wm = VULTO();
     part(whirl, b => { for (let i = 0; i < 8; i++) b.tor(.16 + i * .1, .045 + i * .012, i % 2 ? '#c8b08a' : '#8a7a5a', 0, .12 + i * .22, 0, 1.57, 0, 0, TAU * .8, 4, 18); for (let i = 0; i < 18; i++) { const a = i * 1.9, R = .2 + (i % 6) * .14; b.plate([[0, 0], [.04, .05], [0, .11], [-.04, .05]], .01, i % 3 ? '#8a5a1c' : '#6a7a2a', Math.sin(a) * R, .2 + i * .09, Math.cos(a) * R, i, a, i * .7); } }, 0, 0, 0, wm); whirl.visible = false;
     let W = 0, gira = 0;
     return { root: v.root, h: 1.38, r: .35, anim(dt, m) {
