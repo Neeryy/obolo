@@ -36,99 +36,128 @@ Object.assign(ABATE.JEITO, { saci: ['vira', '#ff4a3a', 'cinza', '#ff6a5a'], curu
 /* ---------- os bonecos ---------- */
 const VULTO = () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide });
 const grupo = (par, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; };
+// lambida de fogo: um cano que afina e entorta, em vez de um cone reto
+const CHAMA = (g, x, y, z, r, h, cor, k = 1, tor = .3) => g.tube([[x, y, z], [x + k * r * .5, y + h * .35, z - h * tor * .4], [x - k * r * .4, y + h * .7, z - h * tor * .8], [x + k * r * .2, y + h, z - h * tor]], r, r * .06, cor, 5);
+// mão com palma e dedos, apontando para baixo (k: lado, -1 esquerda, 1 direita); fecha: 0 aberta, 1 fechada
+const MAO = (b, x, y, z, s, col, k = 1, fecha = .3) => { b.sph(.045 * s, col, x, y, z, .9, 1, .55); for (let i = 0; i < 4; i++) { const a = (i - 1.5) * .022 * s, c = fecha * .05 * s; b.limb(x + a, y - .03 * s, z + .005 * s, x + a * 1.2, y - .085 * s + c * .3, z + .01 * s + c, .012 * s, .009 * s, col, 5); } b.limb(x - k * .035 * s, y - .005 * s, z + .015 * s, x - k * .055 * s, y - .045 * s, z + .04 * s, .013 * s, .01 * s, col, 5); };
+// olho: branco, íris que brilha e a pupila
+const OLHO = (b, g, x, y, z, r, cor, k = 3) => { b.sph(r, '#f0e8dc', x, y, z, 1, .9, .7); g.k = k; g.sph(r * .62, cor, x, y, z + r * .42, 1, 1, .5); b.sph(r * .28, '#0a0606', x, y, z + r * .68, 1, 1.2, .4); };
 Object.assign(MON, {
   saci() {
-    const root = new THREE.Group(), body = grupo(root), P = '#5a3424', P2 = '#46281a', V = '#c4202e';
+    const root = new THREE.Group(), body = grupo(root), P = '#5a3424', P2 = '#46281a', V = '#b81c26';
     part(body, b => {
-      b.sph(.19, P, 0, .78, 0, .95, 1.15, .8); b.cyl(.17, .2, .2, V, 0, .55, 0, 0, 0, 0, 10); b.box(.18, .05, .05, '#7a1418', 0, .66, .14);
-      b.limb(.05, .5, 0, .03, .1, .04, .065, .05, P); b.box(.1, .06, .2, P2, .03, .03, .07); for (let i = 0; i < 4; i++) b.sph(.022, P2, -.01 + i * .026, .03, .17);
+      b.em('pele'); b.lathe([[0, .52], [.12, .54], [.155, .62], [.165, .74], [.15, .86], [.12, .94], [.07, .99], [0, 1.0]], P, 0, 0, 0, 14); b.sph(.012, P2, 0, .7, .155); // tronco e umbigo
+      b.limb(.05, .5, 0, .045, .28, .02, .075, .06, P); b.sph(.055, P, .045, .28, .02); b.limb(.045, .28, .02, .035, .07, 0, .055, .042, P); // a única perna, com joelho
+      b.sph(.06, P2, .035, .04, .05, 1, .55, 1.6); for (let i = 0; i < 5; i++) b.sph(.017 - i * .002, P2, .005 + i * .016, .03, .135 - Math.abs(i - 1.5) * .008); // pé
+      b.em('pano'); b.lathe([[.13, .44], [.165, .47], [.175, .55], [.16, .63], [0, .63]], V, 0, 0, 0, 14); b.box(.18, .04, .03, '#7a1418', 0, .6, .155); b.cyl(.075, .085, .06, V, .05, .44, 0, 0, 0, 0, 10); b.cyl(.05, .05, .02, '#2a1208', -.06, .45, 0, 0, 0, 0, 8); // calção, com a perna que falta costurada
     });
-    const head = grupo(body, 0, 1.04, .02);
+    const head = grupo(body, 0, 1.05, .01);
     part(head, (b, g) => {
-      b.sph(.15, P, 0, .08, 0, .95, 1.05, 1); for (const s of [-1, 1]) b.sph(.045, P, s * .15, .09, -.01, .5, 1, .8); b.box(.1, .025, .02, '#f2e6d0', 0, .01, .14); b.box(.12, .012, .02, '#2a1208', 0, .028, .145);
-      b.sph(.03, P2, 0, .07, .15, 1, .8, 1); b.cone(.14, .34, V, .02, .32, -.04, -.35, 0, -.18, 10); b.tor(.13, .028, '#8a1018', 0, .18, -.01, 1.37, 0, -.1, TAU, 4, 14); b.sph(.035, '#e8e0d0', .1, .44, -.18);
-      g.k = 3.4; for (const s of [-1, 1]) g.sph(.026, '#ffd23a', s * .055, .1, .135);
+      b.em('pele'); b.cyl(.05, .06, .08, P, 0, -.04, 0); b.sph(.145, P, 0, .1, 0, .96, 1.02, .98); b.sph(.1, P, 0, .03, .04, 1.05, .8, .95); for (const s of [-1, 1]) { b.sph(.042, P, s * .145, .1, -.01, .45, 1, .8); b.sph(.03, '#6a3e2a', s * .07, .05, .11, 1, .8, .6); } // cabeça, queixo, orelhas e bochechas
+      b.sph(.032, P2, 0, .085, .145, 1.35, .9, .9); for (const s of [-1, 1]) b.sph(.01, '#1a0a04', s * .016, .075, .17); // nariz largo
+      b.em('liso'); b.tube([[-.07, .03, .118], [-.03, .005, .135], [.03, .005, .135], [.07, .03, .118]], .02, .02, '#2a0a08', 6); for (let i = 0; i < 6; i++) b.box(.016, .016, .008, '#f4ecd8', -.04 + i * .016, .026 - Math.abs(i - 2.5) * .004, .138); // sorriso de dentes
+      for (const s of [-1, 1]) { OLHO(b, g, s * .052, .12, .118, .034, '#ffd23a', 3.4); b.em('pelo'); b.box(.06, .014, .02, '#1a0a04', s * .052, .165, .12, 0, 0, -s * .3); b.em('liso'); }
+      b.em('pano'); b.tube([[0, .19, -.01], [0, .28, -.05], [.03, .33, -.15], [.08, .31, -.25], [.13, .24, -.31]], .15, .035, V, 12); b.tor(.142, .03, '#8a1018', 0, .2, -.015, 1.5, 0, 0, TAU, 5, 16); b.sph(.035, '#e8e0d0', .14, .22, -.33); // gorro mole caindo para trás
     });
-    const arm = s => { const g = grupo(body, s * .19, .93, 0); part(g, b => { b.limb(0, 0, 0, s * .1, -.24, .08, .05, .042, P); b.sph(.042, P2, s * .11, -.27, .1); }); return g; };
-    const L = arm(-1), R = arm(1);
-    part(R, (b, g) => { b.tube([[.11, -.27, .12], [.12, -.22, .26], [.15, -.18, .3]], .014, .012, '#4a2a14'); b.cyl(.03, .025, .06, '#3a1e0e', .15, -.15, .3); g.k = 4; g.sph(.022, '#ff7a1a', .15, -.12, .3); });
-    const whirl = grupo(root), wm = VULTO(); part(whirl, b => { for (let i = 0; i < 7; i++) b.tor(.18 + i * .1, .05 + i * .012, i % 2 ? '#c8b08a' : '#8a7a5a', 0, .15 + i * .24, 0, 1.57, 0, 0, TAU * .8, 4, 18); }, 0, 0, 0, wm); whirl.visible = false;
+    const arm = s => { const g = grupo(body, s * .155, .92, 0), f = grupo(g, s * .07, -.2, .02); part(g, b => { b.em('pele'); b.sph(.05, P, 0, 0, 0); b.limb(0, 0, 0, s * .07, -.2, .02, .048, .04, P); }); part(f, b => { b.em('pele'); b.sph(.04, P, 0, 0, 0); b.limb(0, 0, 0, s * .01, -.19, .06, .04, .032, P); MAO(b, s * .012, -.22, .07, 1.1, P, s, .6); }); return [g, f]; };
+    const [L, Lf] = arm(-1), [R, Rf] = arm(1);
+    part(Rf, (b, g) => { b.em('madeira'); b.tube([[.012, -.24, .1], [.02, -.22, .2], [.04, -.18, .25]], .011, .009, '#4a2a14'); b.cyl(.028, .022, .06, '#3a1e0e', .045, -.15, .25); g.k = 4; g.sph(.02, '#ff7a1a', .045, -.12, .25); g.k = 1; for (let i = 0; i < 4; i++) g.sph(.014 + i * .006, '#8a8090', .05 + i * .015, -.08 + i * .06, .25 - i * .01); }); // cachimbo e fumaça
+    const whirl = grupo(root), wm = VULTO(); part(whirl, b => { for (let i = 0; i < 8; i++) b.tor(.16 + i * .1, .045 + i * .012, i % 2 ? '#c8b08a' : '#8a7a5a', 0, .12 + i * .22, 0, 1.57, 0, 0, TAU * .8, 4, 18); for (let i = 0; i < 18; i++) { const a = i * 1.9, r = .2 + (i % 6) * .14; b.plate([[0, 0], [.04, .05], [0, .11], [-.04, .05]], .01, i % 3 ? '#8a5a1c' : '#6a7a2a', Math.sin(a) * r, .2 + i * .09, Math.cos(a) * r, i, a, i * .7); } }, 0, 0, 0, wm); whirl.visible = false;
     let W = 0;
     return { root, h: 1.38, r: .35, anim(dt, m) {
-      const t = m.t, hop = m.moving ? Math.abs(Math.sin(t * 9)) : 0; W = damp(W, m.ato === 1 ? 1 : 0, 6, dt); whirl.visible = W > .05; wm.opacity = .32 * W;
-      whirl.rotation.y += dt * (8 + 16 * W); whirl.scale.set(.6 + W * .5, .6 + W * .5, .6 + W * .5); body.rotation.y = W > .3 ? body.rotation.y + dt * 22 * W : damp(body.rotation.y, 0, 9, dt);
-      body.position.y = hop * .2 + W * .25 + (m.moving ? 0 : Math.sin(t * 2.4) * .015); body.rotation.x = m.moving ? .12 : 0; head.rotation.set(Math.sin(t * 1.7) * .08, Math.sin(t * .9) * .3, Math.sin(t * 2.1) * .06);
-      L.rotation.set(m.moving ? -.6 - hop * .3 : Math.sin(t * 1.4) * .1, 0, -.15 - W * 1.2); R.rotation.set(m.hunt ? -.9 : -.45 + Math.sin(t * 2) * .08, 0, .1 + W * 1.2); if (m.stun > 0) body.rotation.z = Math.sin(t * 20) * .15;
+      const t = m.t, hop = m.moving ? Math.abs(Math.sin(t * 9)) : 0; W = damp(W, m.ato === 1 ? 1 : 0, 6, dt); whirl.visible = W > .05; wm.opacity = .4 * W;
+      whirl.rotation.y += dt * (8 + 16 * W); whirl.scale.setScalar(.6 + W * .5); body.rotation.y = W > .3 ? body.rotation.y + dt * 22 * W : damp(body.rotation.y, 0, 9, dt);
+      body.position.y = hop * .2 + W * .25 + (m.moving ? 0 : Math.sin(t * 2.4) * .012); body.rotation.x = m.moving ? .12 : 0; head.rotation.set(Math.sin(t * 1.7) * .08 - (m.hunt ? .1 : 0), Math.sin(t * .9) * .3, Math.sin(t * 2.1) * .08);
+      L.rotation.set(m.moving ? -.6 - hop * .3 : .15 + Math.sin(t * 1.4) * .1, 0, -.2 - W * 1.2); Lf.rotation.x = -.3 - hop * .4; R.rotation.set(m.hunt ? -.9 : -.35 + Math.sin(t * 2) * .06, 0, .12 + W * 1.2); Rf.rotation.x = -1.1; if (m.stun > 0) body.rotation.z = Math.sin(t * 20) * .15;
     } };
   },
   curupira() {
-    const root = new THREE.Group(), body = grupo(root), P = '#7a4a2c', P2 = '#5e3820', F = '#3a5a24';
-    part(body, b => {
-      b.sph(.2, P, 0, .86, 0, .9, 1.12, .78); b.robe([[.3, .48], [.26, .66], [.2, .78]], F, { seg: 16, amp: .1, n: 9, rag: .25, in: '#2a3a18' });
-      for (let i = 0; i < 6; i++) { const a = i * 1.05; b.plate([[0, 0], [.05, -.12], [0, -.2], [-.05, -.12]], .012, i % 2 ? '#4a7a2a' : '#2f5a1c', Math.sin(a) * .27, .54, Math.cos(a) * .24, .2, a, 0); }
+    const root = new THREE.Group(), body = grupo(root), P = '#8a5634', P2 = '#5e3820', T = '#3a6a2a';
+    part(body, (b, g) => {
+      b.em('pele'); b.lathe([[0, .55], [.13, .57], [.15, .66], [.165, .8], [.15, .92], [.11, 1.03], [.06, 1.08], [0, 1.09]], P, 0, 0, 0, 14); for (const s of [-1, 1]) b.sph(.06, P, s * .06, .86, .1, 1, .8, .6);
+      g.k = 1.1; for (let i = 0; i < 3; i++) { g.tube([[-.13, .76 + i * .06, .07], [0, .74 + i * .06, .165], [.13, .76 + i * .06, .07]], .006, .006, '#7aff4a', 4); } // pintura que brilha no peito
+      b.em('folhas'); b.robe([[.2, .5], [.17, .62], [.155, .68]], T, { seg: 18, amp: .16, n: 11, rag: .3, in: '#24401a' }); for (let i = 0; i < 9; i++) { const a = i * .7; b.plate([[0, 0], [.05, -.1], [0, -.2], [-.05, -.1]], .01, i % 2 ? '#4a7a2a' : '#2f5a1c', Math.sin(a) * .19, .52, Math.cos(a) * .17, .25, a, 0); }
+      b.em('couro'); b.tor(.16, .018, '#4a3020', 0, .66, 0, 1.57, 0, 0, TAU, 4, 16); b.em('osso'); b.cone(.02, .07, '#e8dcc0', .1, .62, .12, 2.9, 0, .2, 5); b.cone(.02, .06, '#e8dcc0', -.08, .62, .13, 2.9, 0, -.2, 5); // cinto com dentes
     });
-    const leg = s => { const g = grupo(body, s * .1, .5, 0); part(g, b => { b.limb(0, 0, 0, 0, -.44, 0, .06, .05, P); b.box(.1, .06, .22, P2, 0, -.47, -.07); for (let i = 0; i < 4; i++) b.sph(.022, P2, -.035 + i * .024, -.47, -.18); b.sph(.035, P2, 0, -.46, .05); }); return g; };
+    const leg = s => { const g = grupo(body, s * .085, .54, 0); part(g, b => { b.em('pele'); b.sph(.06, P, 0, 0, 0); b.limb(0, 0, 0, 0, -.25, .02, .065, .05, P); b.sph(.048, P, 0, -.25, .02); b.limb(0, -.25, .02, 0, -.48, 0, .048, .038, P);
+      b.sph(.05, P2, 0, -.5, -.05, 1, .55, 1.5); for (let i = 0; i < 5; i++) b.sph(.016, P2, -.03 + i * .015, -.51, -.13 - Math.abs(i - 2) * .006); b.sph(.035, P2, 0, -.5, .04, 1, .7, 1); }); return g; }; // pé virado: dedos para trás, calcanhar na frente
     const LL = leg(-1), LR = leg(1);
-    const head = grupo(body, 0, 1.14, .02);
+    const head = grupo(body, 0, 1.15, .02);
     part(head, (b, g) => {
-      b.sph(.15, P, 0, .07, 0, .92, 1.05, .98); b.cone(.03, .07, P2, 0, .06, .16, 1.57, 0, 0, 5); b.box(.08, .015, .02, '#2a1208', 0, -.01, .14); for (const s of [-1, 1]) b.cone(.05, .14, P, s * .15, .1, 0, 0, 0, -s * 1.2, 5);
-      g.k = 3; for (const s of [-1, 1]) g.sph(.024, '#8aff3a', s * .055, .1, .13);
+      b.em('pele'); b.cyl(.045, .055, .08, P, 0, -.05, 0); b.sph(.14, P, 0, .08, 0, .92, 1.05, 1); b.sph(.09, P, 0, .01, .05, 1, .75, .9); for (const s of [-1, 1]) b.cone(.045, .17, P, s * .15, .12, -.01, 0, 0, -s * 1.15, 6); // cabeça e orelhas pontudas
+      b.cone(.03, .08, P2, 0, .065, .16, 1.4, 0, 0, 6); b.em('liso'); b.tube([[-.06, .005, .118], [0, -.01, .132], [.06, .005, .118]], .016, .016, '#2a0a08', 6); for (const x of [-.03, .03]) b.cone(.011, .03, '#f4ecd8', x, .0, .13, 3.14, 0, 0, 4); // nariz, boca e presas
+      for (const s of [-1, 1]) { OLHO(b, g, s * .05, .11, .112, .03, '#8aff3a', 3.4); b.em('pelo'); b.box(.06, .014, .02, '#5a2a0a', s * .05, .15, .12, 0, 0, s * .35); b.em('liso'); }
+      g.k = 1.4; for (const s of [-1, 1]) g.tube([[s * .09, .03, .1], [s * .12, .07, .07]], .006, .004, '#7aff4a', 3); // pintura no rosto
     });
-    const hair = part(head, (b, g) => { g.k = 2.6; for (let i = 0; i < 11; i++) { const a = -1.3 + i * .26; g.cone(.06, .22 + Math.sin(i * 2.1) * .07, i % 3 ? '#ff6a1a' : '#ffc03a', Math.sin(a) * .1, .22, Math.cos(a) * .08 - .04, -.35 + Math.cos(a) * .1, 0, -a * .35, 5); }
-    });
-    const arm = s => { const g = grupo(body, s * .2, 1.0, 0); part(g, b => { b.limb(0, 0, 0, s * .06, -.3, .06, .05, .04, P); for (let i = 0; i < 3; i++) b.limb(s * .06, -.3, .06, s * (.05 + i * .02), -.38, .1 + i * .015, .012, .008, P2); }); return g; };
-    const AL = arm(-1), AR = arm(1);
+    const hair = part(head, (b, g) => { g.k = 2.6; for (let i = 0; i < 14; i++) { const a = -1.5 + i * .23; g.cone(.055, .2 + Math.sin(i * 2.1) * .08, i % 3 ? '#ff6a1a' : '#ffc03a', Math.sin(a) * .1, .2, Math.cos(a) * .08 - .05, -.45 + Math.cos(a) * .1, 0, -a * .4, 5); } g.k = 4; for (let i = 0; i < 5; i++) { const a = -1 + i * .5; g.cone(.03, .12, '#fff0a0', Math.sin(a) * .07, .2, Math.cos(a) * .05 - .04, -.4, 0, -a * .3, 4); } });
+    const arm = s => { const g = grupo(body, s * .17, 1.0, 0), f = grupo(g, s * .05, -.22, .03); part(g, b => { b.em('pele'); b.sph(.05, P, 0, 0, 0); b.limb(0, 0, 0, s * .05, -.22, .03, .05, .04, P); }); part(f, b => { b.em('pele'); b.sph(.04, P, 0, 0, 0); b.limb(0, 0, 0, 0, -.2, .05, .04, .032, P); MAO(b, 0, -.23, .06, 1.15, P, s, .2); for (let i = 0; i < 4; i++) b.cone(.006, .025, '#2a1a0a', (i - 1.5) * .025, -.33, .07, 3.1, 0, 0, 4); }); return [g, f]; };
+    const [AL, ALf] = arm(-1), [AR, ARf] = arm(1);
     return { root, h: 1.5, r: .35, anim(dt, m) {
-      const t = m.t, w = t * (m.hunt ? 11 : 7), sn = Math.sin(w), V = m.moving ? 1 : 0; LL.rotation.x = sn * .7 * V; LR.rotation.x = -sn * .7 * V; AL.rotation.x = -sn * .6 * V - (m.hunt ? .5 : 0); AR.rotation.x = sn * .6 * V - (m.hunt ? .5 : 0);
-      body.position.y = Math.abs(Math.cos(w)) * .05 * V; body.rotation.x = m.hunt ? .22 : .05; head.rotation.set(m.hunt ? -.15 : 0, Math.sin(t * .8) * .4 * (1 - V), Math.sin(t * 1.3) * .05); if (hair) hair.scale.y = 1 + Math.sin(t * 13) * .08 + (m.hunt ? .15 : 0);
+      const t = m.t, w = t * (m.hunt ? 11 : 7), sn = Math.sin(w), V = m.moving ? 1 : 0; LL.rotation.x = sn * .7 * V; LR.rotation.x = -sn * .7 * V; AL.rotation.set(-sn * .6 * V - (m.hunt ? .7 : 0), 0, -.15); AR.rotation.set(sn * .6 * V - (m.hunt ? .7 : 0), 0, .15); ALf.rotation.x = ARf.rotation.x = m.hunt ? -.9 : -.25;
+      body.position.y = Math.abs(Math.cos(w)) * .05 * V; body.rotation.x = m.hunt ? .25 : .05; head.rotation.set(m.hunt ? -.2 : 0, Math.sin(t * .8) * .4 * (1 - V), Math.sin(t * 1.3) * .05); hair.scale.y = 1 + Math.sin(t * 13) * .08 + (m.hunt ? .15 : 0);
     } };
   },
   iara() {
-    const root = new THREE.Group(), body = grupo(root), P = '#c89a7a', C = '#1a1410', T = '#2a8a8a', T2 = '#1a6a70';
-    part(body, b => {
-      b.tube([[0, .95, 0], [0, .62, -.04], [.04, .32, -.2], [.0, .14, -.5], [-.06, .1, -.85]], .17, .05, T, 10); for (let i = 0; i < 10; i++) b.tor(.15 - i * .01, .012, T2, 0, .85 - i * .07, -.03 - i * .03, 1.4 + i * .05, 0, 0, TAU, 3, 12);
-      b.plate([[0, 0], [.24, .1], [.3, -.06], [.12, -.04], [0, -.14], [-.12, -.04], [-.3, -.06], [-.24, .1]], .015, '#3ab0a8', -.06, .1, -.92, -.1, 0, 0);
-      b.sph(.17, P, 0, 1.12, 0, .9, 1.15, .7); for (const s of [-1, 1]) b.sph(.06, '#3ab0a8', s * .07, 1.2, .1, 1, .8, .5); b.tor(.15, .02, '#e8f4ff', 0, 1.36, .01, 1.45, 0, 0, TAU, 3, 14);
+    const root = new THREE.Group(), body = grupo(root), P = '#d8a888', C = '#14201c', T = '#2a8a84', T2 = '#1a6a66';
+    part(body, (b, g) => {
+      b.em('escama'); b.tube([[0, .86, 0], [0, .62, -.02], [.03, .38, -.14], [0, .18, -.42], [-.05, .12, -.72], [-.08, .2, -.95]], .165, .05, T, 12); for (let i = 0; i < 9; i++) b.tor(.15 - i * .012, .01, T2, 0, .8 - i * .075, -.02 - i * .035, 1.4 + i * .06, 0, 0, TAU, 3, 14);
+      b.plate([[0, 0], [.22, .14], [.32, .02], [.2, -.03], [.06, -.02], [0, -.08], [-.06, -.02], [-.2, -.03], [-.32, .02], [-.22, .14]], .012, '#3ab0a8', -.08, .22, -1.02, -.6, 0, 0); g.k = .6; for (let i = 0; i < 12; i++) g.sph(.012, '#7af0e8', Math.sin(i) * .1, .75 - i * .055, .05 + Math.cos(i * 1.3) * .03 - i * .03);
+      b.em('pele'); b.lathe([[0, .84], [.14, .86], [.12, .96], [.11, 1.04], [.15, 1.16], [.16, 1.26], [.12, 1.34], [.06, 1.38], [0, 1.39]], P, 0, 0, 0, 16); b.sph(.012, '#a87858', 0, .95, .118); // tronco com cintura
+      b.em('ceramica'); for (const s of [-1, 1]) { b.sph(.085, '#f4d8e4', s * .068, 1.2, .1, 1.05, .95, .6); for (let i = 0; i < 6; i++) { const a = -1.1 + i * .44; b.limb(s * .068, 1.15, .15, s * .068 + Math.sin(a) * .075, 1.15 + Math.cos(a) * .075, .145, .007, .004, '#c890a8', 3); } } b.tube([[-.15, 1.28, -.02], [-.07, 1.25, .13], [0, 1.22, .14], [.07, 1.25, .13], [.15, 1.28, -.02]], .008, .008, '#e8c0d0', 4); // conchas e a alça
+      g.k = 1.6; for (let i = 0; i < 13; i++) { const a = -1.1 + i * .18; g.sph(.014, '#f0f8ff', Math.sin(a) * .1, 1.33 - Math.cos(a) * .06, Math.cos(a) * .085); } // colar de pérolas
     });
-    const head = grupo(body, 0, 1.42, .01);
+    const head = grupo(body, 0, 1.42, .005);
     part(head, (b, g) => {
-      b.cyl(.04, .05, .1, P, 0, -.04, 0); b.sph(.12, P, 0, .1, 0, .88, 1.12, .95); b.sph(.13, C, 0, .15, -.03, 1, .95, 1); for (let i = 0; i < 12; i++) { const a = 2 + i * .2; b.tube([[Math.sin(a) * .1, .18, Math.cos(a) * .1 - .03], [Math.sin(a) * .16, -.1, Math.cos(a) * .15 - .08], [Math.sin(a) * .14, -.5, Math.cos(a) * .12 - .16], [Math.sin(a) * .1, -.8, -.22]], .03, .012, C, 5); }
-      b.box(.05, .012, .015, '#8a3a3a', 0, .03, .11); g.k = 2.4; for (const s of [-1, 1]) g.sph(.016, '#7af0ff', s * .045, .11, .105); g.k = 1.4; for (let i = 0; i < 5; i++) g.sph(.02, '#e8f4ff', -.08 + i * .04, .24, .05 - Math.abs(i - 2) * .02);
+      b.em('pele'); b.cyl(.038, .046, .1, P, 0, -.04, 0); b.sph(.11, P, 0, .1, 0, .86, 1.12, .95); b.sph(.075, P, 0, .03, .03, .9, .8, .9); b.cone(.018, .05, '#c89878', 0, .09, .108, 1.5, 0, 0, 5);
+      b.em('liso'); b.sph(.018, '#b85a6a', 0, .035, .1, 1.5, .55, .6); for (const s of [-1, 1]) { b.sph(.03, '#f0e8dc', s * .042, .115, .085, 1.15, .7, .5); g.k = 2.6; g.sph(.017, '#5af0ff', s * .042, .115, .1, 1, 1, .5); b.box(.045, .008, .012, '#1a1410', s * .042, .14, .095, 0, 0, -s * .15); }
+      b.em('pelo'); b.sph(.12, C, 0, .15, -.03, 1, .95, 1); for (let i = 0; i < 16; i++) { const a = 1.7 + i * .19, fr = i < 2 || i > 13; b.tube([[Math.sin(a) * .1, .2, Math.cos(a) * .09 - .03], [Math.sin(a) * .15, .02, Math.cos(a) * .13 - .06], [Math.sin(a) * (fr ? .16 : .14), -.35, Math.cos(a) * (fr ? .14 : .1) - .1], [Math.sin(a) * .1, -.7 - (i % 3) * .08, -.18]], .03, .01, i % 2 ? C : '#1e2e28', 6); }
+      b.em('ceramica'); for (let i = 0; i < 3; i++) b.cone(.025, .05, '#f0d8c8', .08 + i * .02, .2 + i * .015, -.02 - i * .02, 0, 0, -.6, 5); g.k = 1.2; g.sph(.02, '#ff9ac8', .1, .22, -.01); // concha e flor no cabelo
     });
-    const arm = s => { const g = grupo(body, s * .17, 1.3, 0); part(g, b => { b.limb(0, 0, 0, s * .05, -.28, .04, .045, .035, P); b.limb(s * .05, -.28, .04, s * .03, -.5, .12, .035, .028, P); b.sph(.03, P, s * .03, -.53, .13); }); return g; };
-    const AL = arm(-1), AR = arm(1); let S = 0;
+    const arm = s => { const g = grupo(body, s * .15, 1.3, 0), f = grupo(g, s * .04, -.26, .02); part(g, b => { b.em('pele'); b.sph(.042, P, 0, 0, 0); b.limb(0, 0, 0, s * .04, -.26, .02, .04, .032, P); }); part(f, b => { b.em('pele'); b.limb(0, 0, 0, s * .01, -.22, .07, .032, .026, P); MAO(b, s * .012, -.245, .08, 1, P, s, .15); g_brac(b, s); }); return [g, f]; };
+    const g_brac = (b, s) => { b.em('ouro'); b.tor(.032, .006, '#c8a040', s * .008, -.17, .055, 1.4, 0, 0, TAU, 3, 12); };
+    const [AL, ALf] = arm(-1), [AR, ARf] = arm(1); let S = 0;
     return { root, h: 1.65, r: .4, anim(dt, m) {
-      const t = m.t; S = damp(S, m.ato === 1 || m.sing ? 1 : 0, 3, dt); body.position.y = .08 + Math.sin(t * 1.6) * .05; body.rotation.z = Math.sin(t * 1.1) * .05; body.rotation.x = m.moving ? .18 : -.05 * S;
-      head.rotation.set(-.4 * S + Math.sin(t * .7) * .05, Math.sin(t * .5) * .2 * (1 - S), Math.sin(t * 2) * .1 * S); AL.rotation.set(-.3 - S * 1.6, 0, -.2 - S * .6 + Math.sin(t * 2.2) * .1 * S); AR.rotation.set(-.3 - S * 1.6, 0, .2 + S * .6 - Math.sin(t * 2.2) * .1 * S);
+      const t = m.t; S = damp(S, m.ato === 1 || m.sing ? 1 : 0, 3, dt); body.position.y = .08 + Math.sin(t * 1.6) * .05; body.rotation.z = Math.sin(t * 1.1) * .05; body.rotation.x = m.moving ? .18 : -.06 * S;
+      head.rotation.set(-.35 * S + Math.sin(t * .7) * .05, Math.sin(t * .5) * .2 * (1 - S), Math.sin(t * 2) * .1 * S); AL.rotation.set(-.2 - S * 1.3, 0, -.15 - S * .7 + Math.sin(t * 2.2) * .1 * S); AR.rotation.set(-.2 - S * 1.3, 0, .15 + S * .7 - Math.sin(t * 2.2) * .1 * S); ALf.rotation.x = ARf.rotation.x = -.4 - S * .3;
     } };
   },
   boitata() {
-    const root = new THREE.Group(), N = 15, seg = [];
-    const head = grupo(root, 0, .5, 0);
-    part(head, (b, g) => { b.sph(.3, '#5a1a06', 0, 0, .05, 1, .7, 1.3); b.cone(.2, .4, '#3a1004', 0, -.04, .38, 1.57, 0, 0, 8); g.k = 3.4; g.sph(.29, '#ff6a1a', 0, .02, 0, 1.05, .72, 1.25); g.k = 9; for (const s of [-1, 1]) g.sph(.12, '#fff0a0', s * .17, .12, .24, 1, 1.1, .9); g.k = 2; g.cone(.05, .2, '#ffd23a', 0, -.02, .62, 1.57, 0, 0, 5); });
-    for (let i = 0; i < N; i++) { const r = .27 * (1 - i / N * .8), o = part(root, (b, g) => { g.k = 2.4 + (i % 3) * .5; g.sph(r, i % 2 ? '#ff7a1a' : '#ffa030', 0, 0, 0, 1, .8, 1); g.k = 1.4; g.sph(r * .7, '#ff3a0a', 0, r * .35, 0, 1, .6, 1); }); seg.push(o); }
-    const fag = part(root, (b, g) => { g.k = 3; for (let i = 0; i < 10; i++) g.sph(.04 + (i % 3) * .015, '#ffd23a', Math.sin(i * 2.3) * .5, .5 + (i % 4) * .3, -i * .4); });
-    return { root, h: .9, r: .5, anim(dt, m) {
-      const t = m.t, sp = m.moving ? (m.hunt ? 9 : 5) : 2, A = m.moving ? .32 : .12; head.position.y = .5 + Math.sin(t * 3) * .06 + (m.hunt ? .12 : 0); head.rotation.y = Math.sin(t * sp * .5) * .2; head.rotation.x = m.hunt ? -.15 : 0;
-      for (let i = 0; i < N; i++) { const z = -.35 - i * .36, ph = t * sp - i * .55, o = seg[i]; o.position.set(Math.sin(ph) * A * Math.min(1, (i + 2) / 5), .42 - i * .018 + Math.sin(ph * .5) * .05, z); const s = 1 + Math.sin(t * 17 + i) * .07; o.scale.set(s, s, s); }
+    const root = new THREE.Group(), N = 16, seg = [];
+    const head = grupo(root, 0, .55, 0), jaw = grupo(head, 0, -.06, .1);
+    part(head, (b, g) => {
+      b.em('escama'); b.sph(.3, '#4a1408', 0, 0, .05, 1, .62, 1.25); b.sph(.22, '#3a1006', 0, -.02, .38, .9, .5, 1.1); for (const s of [-1, 1]) b.cone(.06, .22, '#2a0a04', s * .16, .14, -.12, -.9, 0, s * .4, 5); // crânio, focinho e chifres de brasa
+      g.k = 2.2; for (let i = 0; i < 7; i++) g.tube([[-.25 + i * .08, .16, -.1], [-.2 + i * .07, .19, .2], [-.12 + i * .04, .1, .48]], .008, .004, '#ff7a1a', 3); // rachaduras de fogo
+      for (const s of [-1, 1]) { b.sph(.13, '#1a0602', s * .18, .13, .25, 1, 1, .8); g.k = 9; g.sph(.12, '#fff0a0', s * .18, .13, .3, 1, 1.05, .72); b.box(.025, .17, .02, '#1a0602', s * .18, .13, .385); } // os olhões
+      g.k = 4; for (let i = 0; i < 9; i++) { const a = -1.2 + i * .3; CHAMA(g, Math.sin(a) * .15, .14, -.05 - Math.cos(a) * .05, .05, .24 + (i % 2) * .12, i % 2 ? '#ff6a1a' : '#ffb030', i % 2 ? 1 : -1, .6); } // crista de fogo
+    });
+    part(jaw, (b, g) => { b.em('escama'); b.sph(.2, '#3a1006', 0, -.04, .25, .85, .3, 1.1); b.em('osso'); for (const s of [-1, 1]) { b.cone(.022, .1, '#f0e4c8', s * .1, .07, .44, 3.14, 0, 0, 5); b.cone(.014, .06, '#f0e4c8', s * .06, .04, .5, 3.14, 0, 0, 4); } g.k = 3; g.sph(.12, '#ff3a0a', 0, 0, .24, .8, .25, 1); g.plate([[0, 0], [.02, .2], [.05, .3], [0, .24], [-.05, .3], [-.02, .2]], .01, '#ff4a1a', 0, -.01, .3, 1.5, 0, 0); });
+    for (let i = 0; i < N; i++) { const r = .27 * (1 - i / N * .78), o = part(root, (b, g) => { b.em('escama'); b.sph(r, i % 2 ? '#3a1006' : '#4a1408', 0, r * .12, 0, .95, .7, 1.3); g.k = 3.2; g.sph(r * .9, '#ff6a1a', 0, -r * .2, 0, 1.08, .62, 1.35); g.k = 2.2; for (const s of [-1, 1]) for (const q of [-.5, .5]) g.tube([[s * r * .85, r * .15, r * (q - .45)], [s * r * .62, r * .62, r * q], [s * r * .85, r * .15, r * (q + .45)]], .007, .007, '#ffa03a', 3);
+      g.k = 3.4 + (i % 3) * .6; CHAMA(g, 0, r * .4, 0, r * .42, r * 2.4, i % 2 ? '#ff5a1a' : '#ff7a1a', i % 2 ? 1 : -1, .45); if (i % 2 === 0) for (const s of [-1, 1]) CHAMA(g, s * r * .4, r * .35, r * .2, r * .26, r * 1.5, '#ffa030', s, .3); g.k = 6; CHAMA(g, 0, r * .5, r * .1, r * .2, r * 1.4, '#fff0a0', -1, .35); }); seg.push(o); }
+    const fag = part(root, (b, g) => { g.k = 3; for (let i = 0; i < 14; i++) g.sph(.03 + (i % 3) * .015, i % 2 ? '#ffd23a' : '#ff7a1a', Math.sin(i * 2.3) * .5, .6 + (i % 4) * .3, -i * .4); });
+    return { root, h: .95, r: .5, anim(dt, m) {
+      const t = m.t, sp = m.moving ? (m.hunt ? 9 : 5) : 2, A = m.moving ? .32 : .12; head.position.y = .55 + Math.sin(t * 3) * .05 + (m.hunt ? .14 : 0); head.rotation.y = Math.sin(t * sp * .5) * .18; head.rotation.x = m.hunt ? -.12 : .04; jaw.rotation.x = (m.hunt ? .45 : .12) + Math.sin(t * 7) * .05;
+      for (let i = 0; i < N; i++) { const z = -.36 - i * .3, ph = t * sp - i * .5, o = seg[i]; o.position.set(Math.sin(ph) * A * Math.min(1, (i + 2) / 5), .42 - i * .016 + Math.sin(ph * .5) * .04, z); o.rotation.y = Math.cos(ph) * A * .8; const s = 1 + Math.sin(t * 17 + i) * .05; o.scale.set(s, 1, s); }
       fag.position.y = (t * 1.5) % 1; fag.rotation.y = Math.sin(t) * .3;
     } };
   },
   mula() {
-    const root = new THREE.Group(), body = grupo(root), M = '#3a2418', M2 = '#24160e';
+    const root = new THREE.Group(), body = grupo(root), M = '#4a2e1e', M2 = '#2e1c12';
     part(body, b => {
-      b.sph(.45, M, 0, 1.25, 0, .85, .8, 1.6); b.sph(.32, M2, 0, 1.3, -.5, 1, .9, 1); b.tube([[0, 1.3, .55], [0, 1.6, .78], [0, 1.78, .88]], .22, .17, M, 8); b.cyl(.18, .19, .06, '#5a2010', 0, 1.82, .9, -.4, 0, 0, 10);
-      b.tube([[0, 1.4, -.78], [0, 1.1, -1.0], [0, .75, -1.05]], .06, .02, M2, 5); for (let i = 0; i < 6; i++) b.tube([[0, 1.0 - i * .04, -1.02], [Math.sin(i) * .06, .6 - i * .03, -1.08]], .02, .008, '#140a06', 3);
-      b.box(.5, .1, .4, '#5a2a1a', 0, 1.62, 0); b.box(.52, .04, .42, '#c89a3a', 0, 1.56, 0); for (const s of [-1, 1]) { b.limb(s * .25, 1.56, 0, s * .28, 1.15, 0, .012, .012, '#8a8a92'); b.tor(.05, .012, '#9a9aa2', s * .28, 1.1, 0, 0, 1.57, 0, TAU, 3, 10); }
-      for (let i = 0; i < 4; i++) b.tor(.04, .012, '#6a6a72', 0, 1.74 - i * .1, .8 - i * .06, .5, 0, 0, TAU, 3, 8);
+      b.em('pelo'); b.sph(.44, M, 0, 1.22, 0, .85, .82, 1.5); b.sph(.39, M, 0, 1.28, .52, .9, .95, .85); b.sph(.4, M, 0, 1.3, -.5, .95, .95, .9); b.sph(.3, M2, 0, 1.02, 0, .8, .5, 1.3); // barriga, peito e garupa
+      b.tube([[0, 1.42, .62], [0, 1.66, .82], [0, 1.86, .94]], .24, .17, M, 10); b.em('pele'); b.cyl(.17, .18, .05, '#5a1a10', 0, 1.88, .95, -.45, 0, 0, 12); b.em('pelo');
+      for (let i = 0; i < 9; i++) b.tube([[(i - 4) * .012, 1.48, -.82], [(i - 4) * .03, 1.2, -1.02 - (i % 3) * .03], [(i - 4) * .05, .85 - (i % 2) * .1, -1.04]], .025, .008, i % 2 ? '#140a06' : '#24140c', 4); // rabo
+      b.em('couro'); b.box(.52, .08, .48, '#4a2414', 0, 1.6, 0); b.box(.6, .3, .5, '#6a1a1a', 0, 1.45, 0); b.box(.62, .04, .52, '#c89a3a', 0, 1.31, 0); // sela e manta
+      b.em('ferro'); for (const s of [-1, 1]) { b.limb(s * .27, 1.6, 0, s * .3, 1.08, 0, .008, .008, '#7a7a82'); b.tor(.05, .012, '#8a8a92', s * .3, 1.04, 0, 0, 1.57, 0, TAU, 3, 10); }
+      for (let i = 0; i < 6; i++) b.tor(.035, .01, '#5a5a62', (i % 2 ? .02 : -.02), 1.8 - i * .09, .86 - i * .05, i % 2 ? 0 : 1.57, 0, 0, TAU, 3, 8); // corrente do freio pendurada
     });
-    const fogo = part(body, (b, g) => { g.k = 4; for (let i = 0; i < 9; i++) { const a = i * .7; g.cone(.1 + (i % 3) * .03, .45 + (i % 4) * .12, i % 2 ? '#ff5a1a' : '#ffb030', Math.sin(a) * .08, .22, Math.cos(a) * .08, Math.cos(a) * .3, 0, -Math.sin(a) * .3, 5); } g.k = 8; g.sph(.12, '#fff0a0', 0, .06, 0); }, 0, 1.82, .9);
-    const leg = (x, z) => { const g = grupo(body, x, 1.05, z); part(g, b => { b.limb(0, 0, 0, 0, -.5, .03, .11, .07, M); b.limb(0, -.5, .03, 0, -.95, 0, .06, .055, M2); b.cyl(.075, .085, .1, '#1a1a1e', 0, -1.0, .01, 0, 0, 0, 8); }); return g; };
-    const L = [leg(-.22, .5), leg(.22, .5), leg(-.22, -.5), leg(.22, -.5)]; let A = 0, C = 0;
+    const fogo = part(body, (b, g) => { g.k = 2.6; for (let i = 0; i < 14; i++) { const a = i * .45, d = .11 + (i % 2) * .03, h = .3 + (i % 5) * .08; CHAMA(g, Math.sin(a) * d, 0, Math.cos(a) * d, .055 + (i % 3) * .012, h, i % 3 ? '#ff4a1a' : '#e8301a', i % 2 ? 1 : -1, .35); } g.k = 4; for (let i = 0; i < 8; i++) { const a = i * .8 + .3; CHAMA(g, Math.sin(a) * .05, .02, Math.cos(a) * .05, .05, .38 + (i % 3) * .1, '#ff9a2a', i % 2 ? -1 : 1, .3); } g.k = 7; for (let i = 0; i < 4; i++) CHAMA(g, Math.sin(i * 1.6) * .03, .02, Math.cos(i * 1.6) * .03, .035, .26, '#ffe080', i % 2 ? 1 : -1, .2); g.k = 9; g.sph(.11, '#fff0a0', 0, .04, 0, 1, .5, 1); }, 0, 1.88, .95);
+    const brasa = part(body, (b, g) => { g.k = 3; for (let i = 0; i < 8; i++) g.sph(.02, '#ffb030', Math.sin(i * 2.4) * .2, .5 + i * .12, Math.cos(i * 2.4) * .15); }, 0, 1.88, .95);
+    const leg = (x, z, tras) => { const g = grupo(body, x, 1.12, z); part(g, b => { b.em('pelo'); if (tras) { b.limb(0, .05, 0, 0, -.38, -.12, .17, .1, M); b.sph(.085, M2, 0, -.4, -.12); b.limb(0, -.4, -.12, 0, -.9, -.04, .068, .055, M2); } else { b.limb(0, .05, 0, 0, -.42, .04, .15, .09, M); b.sph(.08, M2, 0, -.44, .04); b.limb(0, -.44, .04, 0, -.9, .02, .062, .055, M2); } b.sph(.055, M2, 0, -.92, .02); b.em('ferro'); b.cyl(.07, .085, .1, '#1a1a1e', 0, -1.02, .03, 0, 0, 0, 10); b.tor(.075, .012, '#9a9aa2', 0, -1.07, .03, 1.57, 0, 0, TAU * .8, 3, 10); }); return g; };
+    const L = [leg(-.2, .5), leg(.2, .5), leg(-.2, -.5, 1), leg(.2, -.5, 1)]; let A = 0, C = 0;
     return { root, h: 1.9, r: .6, anim(dt, m) {
       const t = m.t; A = damp(A, m.ato === 1 ? 1 : 0, 8, dt); C = damp(C, m.ato === 2 ? 1 : 0, 10, dt); const V = m.moving ? 1 : 0, w = t * (7 + C * 9), sn = Math.sin(w);
       L[0].rotation.x = sn * .6 * V - A * (Math.sin(t * 14) > 0 ? 1.1 : .2); L[1].rotation.x = -sn * .6 * V; L[2].rotation.x = -sn * .6 * V * (1 - C) + Math.sin(w + 1) * .7 * C; L[3].rotation.x = sn * .6 * V * (1 - C) + Math.sin(w + 1.3) * .7 * C;
-      body.position.y = Math.abs(Math.cos(w)) * (.06 + C * .12) * V + A * .08; body.rotation.x = -A * .18 + C * .1 + sn * .03 * V; const f = 1 + A * .7 + C * .4 + Math.sin(t * 23) * .12; fogo.scale.set(1 + A * .3, f, 1 + A * .3);
+      body.position.y = Math.abs(Math.cos(w)) * (.06 + C * .12) * V + A * .08; body.rotation.x = -A * .18 + C * .1 + sn * .03 * V; const f = 1 + A * .6 + C * .3 + Math.sin(t * 23) * .1; fogo.scale.set(1 + A * .3, f, 1 + A * .3); brasa.position.y = 1.88 + (t * 1.2) % .8; brasa.rotation.y = t;
     } };
   }
 });
