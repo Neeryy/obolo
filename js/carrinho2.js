@@ -31,7 +31,9 @@ const CARRO2 = {
     c.pos.x += v.x * dt; c.pos.z += v.z * dt; if (L.collide(c.pos, .55, 'p', L.floor(c.pos.x, c.pos.z))) { v.x = (c.pos.x - ox) / dt * .3; v.z = (c.pos.z - oz) / dt * .3; }
     c.wy = (c.wy || 0) * k; c.yaw += c.wy * dt;
   },
-  teto(x, z) { const L = G.L, i = L.i(L.gx(x), L.gz(z)), fl = L.floor(x, z), coberto = (L.indoor || (L.ub && L.ub[i])) && !(L.sky_ && L.sky_[i]); return coberto ? fl + Math.max(.3, L.h[i] - 1.15) : fl + 6; },
+  teto(x, z) { const L = G.L, fl = L.floor(x, z), X = L.gx(x), Z = L.gz(z); if ((L.in && !L.in(X, Z)) || !L.h) return fl + 6; const i = L.i(X, Z), h = L.h[i], coberto = (L.indoor || (L.ub && L.ub[i])) && !(L.sky_ && L.sky_[i]); return coberto && h > 0 ? fl + Math.max(.3, h - 1.15) : fl + 6; },
+  // nada de número quebrado: se a conta der errado, o carrinho volta para o chão em vez de sumir
+  sao(c) { const L = G.L; if (!isFinite(c.pos.x) || !isFinite(c.pos.z)) { const p = G.p; c.pos.x = p.pos.x; c.pos.z = p.pos.z - 1.4; } if (c.v && !(isFinite(c.v.x) && isFinite(c.v.z))) c.v = { x: 0, z: 0 }; if (!isFinite(c.vy)) c.vy = 0; if (c.fy !== undefined && !isFinite(c.fy)) c.fy = L.floor(c.pos.x, c.pos.z); if (!isFinite(c.yaw)) c.yaw = 0; if (!isFinite(c.wy)) c.wy = 0; },
   // na varinha: mola em três eixos até a mira
   voa(c, dt) {
     const L = G.L, P = LEVITA.ponto; if (!P) return; c.v = c.v || { x: 0, z: 0 }; c.vy = c.vy || 0; if (c.fy === undefined) c.fy = L.floor(c.pos.x, c.pos.z);
@@ -65,7 +67,7 @@ CARRO.pinta = function (c) { const p = G.p; CARRO2.hud(c, !!p && !G.port && (c.h
   let era = false;
   if (c.held && c.mon < 0) { if (c.voa) CARRO2.voa(c, dt); else CARRO2.empurra(c, dt); era = c.held; c.held = false; }
   else if (!c.by && c.mon < 0) { CARRO2.rola(c, dt); if (!c.voa) CARRO2.cai(c, dt); }
-  try { s0.call(this, dt); } finally { if (era && this.cart === c) c.held = true; }
+  CARRO2.sao(c); try { s0.call(this, dt); } finally { if (era && this.cart === c) c.held = true; }
   if (this.cart !== c) return; if (c.by && c.mon < 0) { const a = NET.A.get(c.by); c.fy = a && a.cy > 0 ? damp(c.fy ?? a.cy, a.cy, 12, dt) : undefined; }
   if (c.m.parent && c.m.position.x === c.pos.x) { c.m.rotation.y = c.yaw + Math.PI; CARRO2.pose(c, dt); } CARRO.pinta(c);
 }; }
