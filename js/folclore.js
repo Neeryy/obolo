@@ -163,7 +163,7 @@ Object.assign(MON, {
 });
 
 /* ---------- esculpidos no Blender (modelos/saci.json e texturas): quando o arquivo chega, substituem os de cima ---------- */
-MODELOS.LISTA.push('saci');
+MODELOS.LISTA.push('saci', 'curupira', 'iara', 'boitata', 'mula');
 const FOLK3D = {
   saci() {
     const v = MODELOS.cria('saci', { luz: 1.35 }), B = v.B, r = v.raiz, whirl = grupo(v.root), wm = VULTO();
@@ -178,6 +178,52 @@ const FOLK3D = {
       giro(B.cabeca, Math.sin(t * 1.7) * .08 - (m.hunt ? .12 : 0), Math.sin(t * .9) * .3, Math.sin(t * 2.1) * .08); giro(B.pescoco, .04, 0, 0);
       giro(B.braco_e, m.moving ? -.5 - hop * .3 : .1 + Math.sin(t * 1.4) * .08, 0, .15 + W * 1.2); giro(B.antebraco_e, -.35 - hop * .4, 0, 0);
       giro(B.braco_d, m.hunt ? -.9 : m.moving ? -.4 + hop * .3 : .1 - Math.sin(t * 1.4) * .08, 0, -.15 - W * 1.2); giro(B.antebraco_d, m.hunt ? -.6 : -.3, 0, 0);
+    } };
+  },
+  curupira() {
+    const v = MODELOS.cria('curupira', { luz: 1.3 }), B = v.B, r = v.raiz;
+    return { root: v.root, h: 1.45, r: .35, anim(dt, m) {
+      const t = m.t, w = t * (m.hunt ? 11 : 7), sn = Math.sin(w), V = m.moving ? 1 : 0;
+      r.position.y = Math.abs(Math.cos(w)) * .04 * V + (V ? 0 : Math.sin(t * 2) * .008); r.rotation.z = m.stun > 0 ? Math.sin(t * 20) * .15 : 0;
+      giro(B.quadril, m.hunt ? .12 : .03, Math.sin(w) * .08 * V, 0); giro(B.peito, m.hunt ? .1 : 0, -Math.sin(w) * .1 * V, 0);
+      giro(B.coxa_e, -sn * .6 * V, 0, 0); giro(B.coxa_d, sn * .6 * V, 0, 0); giro(B.canela_e, Math.max(0, sn) * .7 * V, 0, 0); giro(B.canela_d, Math.max(0, -sn) * .7 * V, 0, 0);
+      giro(B.braco_e, sn * .5 * V - (m.hunt ? .8 : 0), 0, .1); giro(B.braco_d, -sn * .5 * V - (m.hunt ? .8 : 0), 0, -.1); giro(B.antebraco_e, m.hunt ? -.7 : -.2, 0, 0); giro(B.antebraco_d, m.hunt ? -.7 : -.2, 0, 0);
+      giro(B.cabeca, m.hunt ? -.15 : Math.sin(t * 1.3) * .05, Math.sin(t * .8) * .4 * (1 - V), Math.sin(t * 1.1) * .05);
+    } };
+  },
+  iara() {
+    const v = MODELOS.cria('iara', { luz: 1.3 }), B = v.B, r = v.raiz; let S = 0;
+    return { root: v.root, h: 1.65, r: .4, anim(dt, m) {
+      const t = m.t; S = damp(S, m.ato === 1 || m.sing ? 1 : 0, 3, dt);
+      r.position.y = .05 + Math.sin(t * 1.6) * .04; r.rotation.z = Math.sin(t * 1.1) * .03;
+      giro(B.quadril, m.moving ? .08 : 0, Math.sin(t * 1.4) * .08, 0); giro(B.coluna, -.05 * S, 0, Math.sin(t * 1.2) * .04); giro(B.peito, -.08 * S, Math.sin(t * .9) * .06, 0);
+      for (let i = 1; i <= 5; i++) giro(B['cauda' + i], 0, Math.sin(t * 2.2 - i * .7) * .08 * (m.moving ? 1.6 : 1), Math.sin(t * 1.8 - i * .6) * .05);
+      giro(B.cabeca, -.3 * S + Math.sin(t * .7) * .05, Math.sin(t * .5) * .2 * (1 - S), Math.sin(t * 2) * .08 * S);
+      giro(B.braco_e, -S * .35, 0, S * .12 + Math.sin(t * 2.2) * .04 * S); giro(B.braco_d, -S * .35, 0, -S * .12 - Math.sin(t * 2.2) * .04 * S); giro(B.antebraco_e, -.6 * S, 0, 0); giro(B.antebraco_d, -.6 * S, 0, 0);
+    } };
+  },
+  boitata() {
+    const v = MODELOS.cria('boitata', { luz: 1.5 }), B = v.B, r = v.raiz;
+    return { root: v.root, h: 1.6, r: .55, anim(dt, m) {
+      const t = m.t, sp = m.moving ? (m.hunt ? 8 : 4.5) : 1.8, A = m.moving ? 1 : .4;
+      r.rotation.y = Math.sin(t * sp * .5) * .08 * A; r.position.y = Math.sin(t * sp) * .02;
+      giro(B.corpo, 0, Math.sin(t * sp * .5 + 1) * .05 * A, 0);
+      giro(B.pescoco1, (m.hunt ? -.1 : 0) + Math.sin(t * 1.5) * .03, Math.sin(t * sp * .5 - .5) * .12 * A, 0);
+      giro(B.pescoco2, Math.sin(t * 1.5 - .6) * .04, Math.sin(t * sp * .5 - 1) * .12 * A, 0);
+      giro(B.pescoco3, (m.hunt ? .15 : 0) + Math.sin(t * 1.5 - 1.2) * .05, Math.sin(t * sp * .5 - 1.5) * .1 * A, 0);
+      giro(B.cabeca, (m.hunt ? -.1 : .03) + Math.sin(t * 3) * .03, Math.sin(t * .7) * .15, Math.sin(t * 1.1) * .05);
+    } };
+  },
+  mula() {
+    const v = MODELOS.cria('mula', { luz: 1.5 }), B = v.B, r = v.raiz; let A = 0, C = 0;
+    return { root: v.root, h: 2.3, r: .6, anim(dt, m) {
+      const t = m.t; A = damp(A, m.ato === 1 ? 1 : 0, 8, dt); C = damp(C, m.ato === 2 ? 1 : 0, 10, dt); const V = m.moving ? 1 : 0, w = t * (7 + C * 9), sn = Math.sin(w), s2 = Math.sin(w + 1.2);
+      r.position.y = Math.abs(Math.cos(w)) * (.05 + C * .1) * V + A * .06; r.rotation.z = m.stun > 0 ? Math.sin(t * 20) * .1 : 0;
+      giro(B.corpo, -A * .15 + C * .06 + sn * .03 * V, 0, 0);
+      giro(B.coxa_fe, sn * .5 * V - A * (Math.sin(t * 14) > 0 ? .9 : .2), 0, 0); giro(B.coxa_fd, -sn * .5 * V, 0, 0); giro(B.canela_fe, Math.max(0, -sn) * .6 * V + A * .5, 0, 0); giro(B.canela_fd, Math.max(0, sn) * .6 * V, 0, 0);
+      giro(B.coxa_te, -s2 * .5 * V, 0, 0); giro(B.coxa_td, s2 * .5 * V, 0, 0); giro(B.canela_te, -Math.max(0, s2) * .5 * V, 0, 0); giro(B.canela_td, -Math.max(0, -s2) * .5 * V, 0, 0);
+      giro(B.pescoco, -.1 * A + sn * .05 * V, Math.sin(t * .8) * .1, 0); giro(B.cauda, Math.sin(t * 3) * .1, Math.sin(t * 2.3) * .3, 0);
+      const f = 1 + A * .35 + C * .2 + Math.sin(t * 23) * .06; B.fogo.scale.set(1 + A * .15, f, 1 + A * .15); giro(B.fogo, Math.sin(t * 9) * .06, 0, Math.sin(t * 11) * .06);
     } };
   }
 };
