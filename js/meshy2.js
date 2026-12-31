@@ -15,7 +15,8 @@ const fase = () => { let p = 0; return (dt, hz) => (p += Math.min(Math.max(dt, 0
 const MESHY2 = {
   carrasco() {
     const v = MODELOS.cria('carrasco2', { luz: 1.1 }), B = v.B, r = v.raiz, ph = fase(); let V = 0, E = 0, S = 0;
-    const ax = MODELOS.d.machado2 ? MODELOS.cria('machado2', { luz: 1.05 }) : null; if (ax) { B.mao_d.add(ax.root); ax.root.position.set(0, -.12, .04); ax.malha.frustumCulled = false; }
+    const ax = MODELOS.d.machado2 ? MODELOS.cria('machado2', { luz: 1.05 }) : null, pega = new THREE.Group(); B.mao_d.add(pega); pega.position.set(-.005, -.07, -.05); // o cabo passa pelo meio dos dedos e gira em volta da mão
+    if (ax) { pega.add(ax.root); ax.root.position.set(-.037, .017, -.014); ax.malha.frustumCulled = false; }
     return fluido({ root: v.root, h: 2.3, r: .6, anim(dt, m) {
       const t = m.t; V = damp(V, m.moving ? 1 : 0, 4, dt); E = damp(E, m.ato === 1 ? 1 : 0, m.ato === 1 ? 4.2 : 12, dt); S = damp(S, m.ato === 2 ? 1 : 0, m.ato === 2 ? 22 : 4, dt); const w = ph(dt, 3.1), sn = Math.sin(w), cs = Math.cos(w), ar = Math.sin(t * 1.5), L = Math.max(E, S), q = 1 - L;
       r.position.set(sn * V * .05 * q, Math.abs(cs) * V * .05 - S * .14, S * .1); r.rotation.set(0, 0, sn * V * .035 * q);
@@ -23,7 +24,7 @@ const MESHY2 = {
       giro(B.pescoco, .05 - S * .25 + E * .08, 0, 0); giro(B.cabeca, .06 - S * .3 + E * .18, Math.sin(t * .6) * .18 * q, Math.sin(t * .45) * .1 + sn * V * .04); giro(B.capuz, V * Math.abs(cs) * .08 - S * .15, 0, -sn * V * .08 + Math.sin(t * 1.1) * .03);
       for (const [l, k] of [['_e', 1], ['_d', -1]]) { const p = sn * k, d = Math.max(0, cs * k); giro(B['coxa' + l], -p * V * .4 - d * V * .1 - S * .45 * (k > 0 ? 1.4 : -.4), 0, 0); giro(B['canela' + l], d * V * .6 + S * (k > 0 ? .6 : .4)); giro(B['pe' + l], p * V * .2 - d * V * .2); }
       // braço direito arrasta o machado; no golpe ele sobe por cima da cabeça e desce no chão
-      giro(B.braco_d, -E * 2.6 - S * .95 + sn * V * .06 * q, 0, -E * .15); giro(B.antebraco_d, -E * .5 - S * .2 - .1, 0, 0); giro(B.mao_d, -E * .3 + S * .1, 0, 0); if (ax) giro(ax.root, -E * 1.1 + S * .15 + V * Math.abs(cs) * .06 * q, 0, 0);
+      giro(B.braco_d, -E * 2.6 - S * .95 + sn * V * .06 * q, 0, -E * .15); giro(B.antebraco_d, -E * .5 - S * .2 - .1, 0, 0); giro(B.mao_d, -E * .3 + S * .1, 0, 0); giro(pega, -E * 1.1 + S * .15 + V * Math.abs(cs) * .06 * q, 0, 0);
       giro(B.braco_e, sn * V * .35 * q - E * .25 - S * .2, 0, (.04 + ar * .01) * q); giro(B.antebraco_e, -.2 * q - V * .15 * q - E * .5 - S * .3, 0, 0); giro(B.mao_e, -.1 * L);
       giro(B.avental, -Math.abs(sn) * V * .18 + .02 - S * .3, 0, sn * V * .04);
     } }, 13);
