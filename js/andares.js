@@ -1,7 +1,7 @@
 'use strict';
 /* ===== Andares: cada fase pode ter de 1 a 6 andares. =====
    Os andares de cima ficam na mesma grade, em faixas separadas por rocha, e escadas levam de um para o outro.
-   Monstro não sobe escada: cada um fica no andar onde nasceu. */
+   Monstro também sobe escada (js/escadas2.js). */
 const BAND_W = 26, BAND_GAP = 14;
 function andares(seed) { const v = RNG((seed ^ 0xA11D5) >>> 0)(); return v < .14 ? 1 : v < .36 ? 2 : v < .58 ? 3 : v < .76 ? 4 : v < .9 ? 5 : 6; }
 const andarNome = f => f ? `${f}º andar` : 'Térreo';

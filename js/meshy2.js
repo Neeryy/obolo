@@ -5,7 +5,7 @@
 MODELOS.LISTA.push('carrasco2', 'bruxa2', 'gorgona2', 'lobisomem2', 'machado2', 'vassoura2');
 // movimento fluido: cada osso segue a pose calculada com um pouco de atraso, sem trancos quando o monstro troca de passo ou de ação
 function fluido(v, k = 14) {
-  const os = []; v.root.traverse(o => { if (o.isBone) os.push(o); }); if (v.root.children[0] && !os.includes(v.root.children[0])) os.push(v.root.children[0]);
+  if (!v || v.__fl) return v; v.__fl = true; const os = []; v.root.traverse(o => { if (o.isBone) os.push(o); }); if (v.root.children[0] && !os.includes(v.root.children[0])) os.push(v.root.children[0]);
   const Q = os.map(o => o.quaternion.clone()), P = os.map(o => o.position.clone()), an = v.anim; let ini = false;
   v.anim = (dt, m) => { an(dt, m); const f = ini ? 1 - Math.exp(-k * Math.min(Math.max(dt, 0), .1)) : 1; ini = true; for (let i = 0; i < os.length; i++) { const o = os[i]; Q[i].slerp(o.quaternion, f); o.quaternion.copy(Q[i]); P[i].lerp(o.position, f); o.position.copy(P[i]); } };
   return v;
@@ -21,11 +21,11 @@ const MESHY2 = {
     return fluido({ root: v.root, h: 2.3, r: .6, anim(dt, m) {
       const t = m.t; V = damp(V, m.moving ? 1 : 0, 4, dt); E = damp(E, m.ato === 1 ? 1 : 0, m.ato === 1 ? 4.2 : 12, dt); S = damp(S, m.ato === 2 ? 1 : 0, m.ato === 2 ? 22 : 4, dt); const w = ph(dt, 3.1), sn = Math.sin(w), cs = Math.cos(w), ar = Math.sin(t * 1.5), L = Math.max(E, S), q = 1 - L;
       r.position.set(sn * V * .05 * q, Math.abs(cs) * V * .05 - S * .14, S * .1); r.rotation.set(0, 0, sn * V * .035 * q);
-      giro(B.quadril, V * .05 + S * .35 - E * .08, sn * V * .1 * q, 0); giro(B.coluna, ar * .012 + S * .3 - E * .1, -sn * V * .1 * q, sn * V * .04); giro(B.peito, ar * .018 + S * .18 - E * .1, -sn * V * .06 - E * .1, 0);
+      giro(B.quadril, V * .05 + S * .35 - E * .08, sn * V * .1 * q, 0); giro(B.coluna, ar * .012 + S * .3 - E * .1, -sn * V * .1 * q, sn * V * .04); giro(B.peito, ar * .018 + S * .18 - E * .2, -sn * V * .06 - E * .1, 0);
       giro(B.pescoco, .05 - S * .25 + E * .08, 0, 0); giro(B.cabeca, .06 - S * .3 + E * .18, Math.sin(t * .6) * .18 * q, Math.sin(t * .45) * .1 + sn * V * .04); giro(B.capuz, V * Math.abs(cs) * .08 - S * .15, 0, -sn * V * .08 + Math.sin(t * 1.1) * .03);
       for (const [l, k] of [['_e', 1], ['_d', -1]]) { const p = sn * k, d = Math.max(0, cs * k); giro(B['coxa' + l], -p * V * .4 - d * V * .1 - S * .45 * (k > 0 ? 1.4 : -.4), 0, 0); giro(B['canela' + l], d * V * .6 + S * (k > 0 ? .6 : .4)); giro(B['pe' + l], p * V * .2 - d * V * .2); }
       // braço direito arrasta o machado; no golpe ele sobe por cima da cabeça e desce no chão
-      giro(B.braco_d, -E * 2.6 - S * .95 + sn * V * .06 * q, 0, -E * .15); giro(B.antebraco_d, -E * .5 + S * .35 - .1, 0, 0); giro(B.mao_d, .55 * q - E * .1 + S * .7 + V * Math.abs(cs) * .05 * q, 0, 0);
+      giro(B.braco_d, -E * 2.25 - S * .95 + sn * V * .06 * q, 0, -E * .15); giro(B.antebraco_d, -E * .85 + S * .35 - .1, 0, 0); giro(B.mao_d, .55 * q - E * .1 + S * .7 + V * Math.abs(cs) * .05 * q, 0, 0);
       giro(B.braco_e, sn * V * .35 * q - E * .25 - S * .2, 0, (.04 + ar * .01) * q); giro(B.antebraco_e, -.2 * q - V * .15 * q - E * .5 - S * .3, 0, 0); giro(B.mao_e, -.1 * L);
       giro(B.avental, -Math.abs(sn) * V * .18 + .02 - S * .3, 0, sn * V * .04);
     } }, 13);
@@ -71,3 +71,6 @@ const MESHY2 = {
 for (const k in MESHY2) { const velho = MON[k]; MON[k] = () => MODELOS.d[k + '2'] ? MESHY2[k]() : velho(); }
 // os do folclore feitos no Meshy também ganham o movimento fluido
 for (const k of ['saci', 'curupira', 'iara', 'boitata', 'mula']) { const f = MON[k]; MON[k] = () => { const v = f(); return MODELOS.d[k] ? fluido(v, 13) : v; }; }
+// os rostos de susto na cara foram feitos para os modelos antigos: osso que o modelo novo não tem vira um osso de mentira, sem quebrar o susto
+{ const FALSOS = new WeakMap(), falso = () => { const v = () => { const o = new THREE.Vector3(); return o; }, o = { rotation: new THREE.Euler(), position: v(), scale: new THREE.Vector3(1, 1, 1), userData: { p0: v() } }; o.scale.setScalar = function (s) { return this.set(s, s, s); }; return o; };
+  for (const k of Object.keys(PAVOR.POSE)) { const f = PAVOR.POSE[k]; PAVOR.POSE[k] = function (B, a, F) { let fs = FALSOS.get(B); if (!fs) FALSOS.set(B, fs = {}); const S = new Proxy(B, { get: (t, n) => (n in t || typeof n !== 'string' ? t[n] : fs[n] || (fs[n] = falso())) }); try { return f.call(this, S, a, F); } catch (e) { } }; } }
