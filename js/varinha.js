@@ -68,11 +68,25 @@ const LEVITA = {
     if (NET.host) for (const it of G.items) if (it.st === 'voa' && it.own !== NET.me && G.t - (it.voaT || 0) > 3) { G.pousa(it, it.pos.x, it.pos.y, it.pos.z, 0, 0, 0, it.mesh.rotation.y); NET.tell('sl', it.id, NET.me, ...NET.vet(it)); }
     this.desenha(dt); this.hud();
   },
-  // o raio azul da varinha até o que flutua, para mim e para os amigos
+  // da ponta da varinha até o que flutua sobe um fio de almazinhas, e outras rodam em volta do que está no ar (para mim e para os amigos)
+  // tudo numa malha só, de bolinhas que brilham: barato de desenhar
+  NA: 16, NR: 12,
   raio(k, A, B) {
-    let r = this.raios.get(k); if (!r) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: '#8fe8ff', transparent: true, opacity: .75, depthWrite: false })); l.frustumCulled = false; const b = make((b, g) => { g.k = 3; g.sph(.07, '#bff4ff', 0, 0, 0); }); r = { l, b }; this.raios.set(k, r); }
-    if (!A) { if (r.l.parent) { GFX.scene.remove(r.l); GFX.scene.remove(r.b); } return; } if (!r.l.parent) { GFX.scene.add(r.l); GFX.scene.add(r.b); }
-    const a = r.l.geometry.attributes.position; a.setXYZ(0, A.x, A.y, A.z); a.setXYZ(1, B.x, B.y, B.z); a.needsUpdate = true; r.l.material.opacity = .55 + Math.sin(G.t * 20) * .2; r.b.position.set(B.x, B.y, B.z);
+    let r = this.raios.get(k); if (!r) { const n = (this.NA + this.NR) * 2, geo = new THREE.IcosahedronGeometry(1, 1), mat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending }), m = new THREE.InstancedMesh(geo, mat, n), c = new THREE.Color();
+      for (let i = 0; i < n; i++) { const q = i % (this.NA + this.NR), rabo = i >= this.NA + this.NR; c.set(q < this.NA ? (q % 3 ? '#6fd8ff' : '#c8f6ff') : (q % 4 === 0 ? '#ffe6b0' : q % 2 ? '#9fe0ff' : '#e8fbff')); if (rabo) c.multiplyScalar(.45); m.setColorAt(i, c); } m.frustumCulled = false; m.renderOrder = 4;
+      const b = make((b, g) => { g.k = 1.6; g.sph(.045, '#d8f8ff', 0, 0, 0); }); r = { m, b, M: new THREE.Matrix4(), Q: new THREE.Quaternion(), S: new THREE.Vector3(), P: new THREE.Vector3(), t0: Math.random() * 9 }; this.raios.set(k, r); }
+    if (!A) { if (r.m.parent) { GFX.scene.remove(r.m); GFX.scene.remove(r.b); } return; } if (!r.m.parent) { GFX.scene.add(r.m); GFX.scene.add(r.b); }
+    const t = G.t + r.t0, dx = B.x - A.x, dy = B.y - A.y, dz = B.z - A.z, d = Math.hypot(dx, dy, dz) || 1, px = -dz / d, pz = dx / d, mx = A.x + dx * .5, my = A.y + dy * .5 + Math.min(.45, d * .12), mz = A.z + dz * .5;
+    const T = this.NA + this.NR, ant = r.ant || (r.ant = new Float32Array(T * 3)), poe = (i, x, y, z, s) => { r.P.set(x, y, z); r.S.setScalar(Math.max(.001, s)); r.M.compose(r.P, r.Q, r.S); r.m.setMatrixAt(i, r.M); const o = i * 3, lx = ant[o], ly = ant[o + 1], lz = ant[o + 2], pula = Math.hypot(x - lx, y - ly, z - lz) > .4; r.P.set(pula ? x : (x + lx) / 2, pula ? y : (y + ly) / 2, pula ? z : (z + lz) / 2); r.S.setScalar(Math.max(.001, s * .7)); r.M.compose(r.P, r.Q, r.S); r.m.setMatrixAt(T + i, r.M); ant[o] = lerp(lx, x, .5); ant[o + 1] = lerp(ly, y, .5); ant[o + 2] = lerp(lz, z, .5); }; // cada uma deixa um rastrinho
+    for (let i = 0; i < this.NA; i++) { // o fio: cada almazinha vai da varinha até a relíquia, em espiral, e nasce de novo na ponta
+      const u = (t * .85 + i / this.NA) % 1, a = 1 - u, x = a * a * A.x + 2 * a * u * mx + u * u * B.x, y = a * a * A.y + 2 * a * u * my + u * u * B.y, z = a * a * A.z + 2 * a * u * mz + u * u * B.z, w = Math.sin(u * Math.PI), e = Math.sin(u * 14 - t * 7) * .07 * w;
+      poe(i, x + px * e, y + Math.cos(u * 14 - t * 7) * .05 * w, z + pz * e, (.014 + .02 * w) * (.8 + .2 * Math.sin(t * 9 + i)));
+    }
+    for (let j = 0; j < this.NR; j++) { // a roda: sobem e descem em volta, como almas dançando
+      const q = j / this.NR, ang = t * (1.6 + (j % 3) * .35) + q * Math.PI * 2, R = .3 + Math.sin(t * 1.3 + j) * .05, h = Math.sin(ang * 2 + j) * .14 + (q - .5) * .18;
+      poe(this.NA + j, B.x + Math.cos(ang) * R, B.y + h, B.z + Math.sin(ang) * R, .016 + .012 * (.5 + .5 * Math.sin(t * 6 + j * 1.7)));
+    }
+    r.m.instanceMatrix.needsUpdate = true; r.m.material.opacity = .7 + Math.sin(t * 5) * .12; r.b.position.set(B.x, B.y, B.z); r.b.scale.setScalar(1 + Math.sin(t * 4) * .2);
   },
   desenha() {
     const O = GFX.cam.position, f = G.fwd, L = G.L, eu = this.it || this.a; let B = null;
