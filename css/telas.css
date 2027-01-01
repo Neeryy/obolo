@@ -1,0 +1,106 @@
+/* ===== Tela de início, travessia (carregamento) e a prancha (derrota) ===== */
+
+/* ---------- tela de início: o nome, uma ação principal e um menu em coluna ---------- */
+#titulo{display:block;padding:0}
+#titulo::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#12060ee6 0,#1c0d18b3 26%,#1c0d1833 50%,#0000 64%),linear-gradient(0deg,#0c050acc 0,#0000 22%)}
+#titulo .cartaz{position:absolute;left:clamp(24px,7vw,120px);top:50%;transform:translateY(-50%);max-width:520px;display:grid;gap:0}
+#titulo .cartaz h1{font-size:clamp(92px,13vw,196px);line-height:.8;margin:0 0 .12em -.04em;animation:tNome 1.6s cubic-bezier(.2,.7,.2,1) both,tVela 7s 1.6s ease-in-out infinite}
+#titulo .lema{font-size:clamp(17px,1.35vw,21px);color:#e8d6c2;max-width:26em;opacity:.9;margin-bottom:clamp(22px,4vh,40px);animation:tSobe .9s .35s both}
+#titulo .menu{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0}
+#titulo .menu button{position:relative;background:none;border:0;border-radius:0;min-height:40px;padding:6px 0 6px 38px;font:600 clamp(20px,1.6vw,25px)/1.15 var(--txt);color:#d9c6b3;text-align:left;text-shadow:0 2px 0 #12060e,0 0 16px #12060e;transition:color .18s,transform .18s;animation:tSobe .7s both}
+#titulo .menu button:nth-child(1){animation-delay:.5s}#titulo .menu button:nth-child(2){animation-delay:.58s}#titulo .menu button:nth-child(3){animation-delay:.66s}#titulo .menu button:nth-child(4){animation-delay:.74s}#titulo .menu button:nth-child(5){animation-delay:.82s}#titulo .menu button:nth-child(6){animation-delay:.9s}
+#titulo .menu button::before{content:"";position:absolute;left:4px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#c98a18 0 30%,#ffd365 31% 42%,#e3a127 43% 68%,#8f5c0c 69%);box-shadow:0 0 14px #ffc23d88;transform:scale(0) rotate(-90deg);transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+#titulo .menu button:hover,#titulo .menu button:focus-visible{color:var(--osso);transform:translateX(6px);background:none}
+#titulo .menu button:hover::before,#titulo .menu button:focus-visible::before{transform:scale(1) rotate(0)}
+#titulo .menu button:focus-visible{outline:0}
+#titulo .menu button.forte{font:700 clamp(34px,3.2vw,50px)/1 var(--got);color:var(--osso);padding:8px 0 12px 48px;margin-bottom:8px;text-shadow:0 3px 0 #6d1f2c,0 0 26px #12060e}
+#titulo .menu button.forte::before{width:32px;height:32px;margin-top:-14px;transform:scale(1);animation:tMoeda 3.2s ease-in-out infinite}
+#titulo .menu button.forte:hover,#titulo .menu button.forte:focus-visible{color:#ffe9c8;text-shadow:0 3px 0 #6d1f2c,0 0 30px #e8503f99}
+#tCont:not([hidden])~#tNovo{font:600 clamp(20px,1.6vw,25px)/1.15 var(--txt);padding:6px 0 6px 38px;margin:0;text-shadow:0 2px 0 #12060e,0 0 16px #12060e;color:#d9c6b3}
+#tCont:not([hidden])~#tNovo::before{width:22px;height:22px;margin-top:-11px;transform:scale(0) rotate(-90deg);animation:none}
+#tCont:not([hidden])~#tNovo:hover::before,#tCont:not([hidden])~#tNovo:focus-visible::before{transform:scale(1) rotate(0)}
+#titulo .cantos{position:absolute;right:clamp(16px,2.4vw,36px);bottom:clamp(14px,2.4vh,30px);display:flex;gap:8px;animation:tSobe .7s 1.1s both}
+#titulo .cantos button{min-height:34px;padding:7px 13px;font:600 14.5px/1 var(--txt);color:#e6d3c2;background:#1c0d1899;border:1px solid #efe3cb26;border-radius:4px;backdrop-filter:blur(3px)}
+#titulo .cantos button:hover{background:#341528cc;border-color:#efe3cb55}
+#titulo>.nota,#titulo #tCarga{position:absolute;left:clamp(24px,7vw,120px);font-size:14.5px;color:#c9b3a6;animation:tSobe .7s 1.1s both}
+#titulo>.nota{bottom:clamp(14px,2.4vh,30px)}
+#titulo #tCarga{bottom:calc(clamp(14px,2.4vh,30px) + 22px)}
+@keyframes tNome{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes tSobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tVela{0%,100%{text-shadow:0 6px 0 #6d1f2c,0 12px 34px #1c0d18cc}48%{text-shadow:0 6px 0 #6d1f2c,0 12px 34px #1c0d18cc,0 0 40px #e8503f44}52%{text-shadow:0 6px 0 #6d1f2c,0 12px 34px #1c0d18cc,0 0 60px #ff8a5a55}}
+@keyframes tMoeda{0%,100%{transform:scale(1) rotateY(0)}50%{transform:scale(1) rotateY(180deg)}}
+@media (max-width:820px){#titulo::before{background:linear-gradient(0deg,#12060ef0 0,#1c0d18b3 55%,#0000 85%)}#titulo .cartaz{top:auto;bottom:86px;transform:none;left:22px;right:22px}#titulo .cartaz h1{font-size:clamp(76px,22vw,120px)}#titulo .lema{display:none}#titulo .cantos{right:12px;bottom:12px}#titulo>.nota{display:none}}
+@media (max-height:640px) and (min-width:821px){#titulo .cartaz h1{font-size:clamp(70px,10vw,130px)}#titulo .lema{margin-bottom:14px}#titulo .menu button{min-height:34px;padding-block:3px}#titulo .menu button.forte{font-size:34px}}
+
+/* ---------- a travessia: a barca de Caronte no Estige enquanto o lugar monta ---------- */
+/* só transform e opacity nas animações: elas seguem rodando mesmo quando o jogo trava montando o mapa */
+#zarpa{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(180deg,#06030a 0,#140818 38%,#2a0e22 58%,#3e1428 62%,#12060e 63%,#07030a 100%);transition:opacity .6s}
+#zarpa.sai{opacity:0;pointer-events:none}
+#zarpa>*{position:absolute;pointer-events:none}
+#zarpa .estrelas{inset:0 0 40% 0;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#f3e6c4,#0000),radial-gradient(1px 1px at 27% 8%,#f3e6c4aa,#0000),radial-gradient(1.6px 1.6px at 44% 26%,#f3e6c4,#0000),radial-gradient(1px 1px at 58% 12%,#f3e6c4bb,#0000),radial-gradient(1.3px 1.3px at 71% 30%,#f3e6c4,#0000),radial-gradient(1px 1px at 86% 16%,#f3e6c4aa,#0000),radial-gradient(1.2px 1.2px at 93% 34%,#f3e6c4,#0000),radial-gradient(1px 1px at 6% 36%,#f3e6c4aa,#0000),radial-gradient(1.5px 1.5px at 36% 40%,#f3e6c4,#0000),radial-gradient(1px 1px at 64% 44%,#f3e6c499,#0000);animation:zPisca 4s ease-in-out infinite alternate}
+#zarpa .lua{left:62%;top:14%;width:clamp(90px,13vw,190px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 40%,#fff3da 0,#f3d6a4 40%,#d9a070 70%,#b7735a 100%);box-shadow:0 0 60px 18px #e8705a33,0 0 160px 60px #e8505a1c;animation:zLua 6s ease-in-out infinite}
+#zarpa .montes{left:-5%;right:-5%;top:43%;height:20%;background:radial-gradient(60% 100% at 18% 100%,#240c1e 60%,#0000 61%),radial-gradient(44% 80% at 52% 100%,#1c0a18 60%,#0000 61%),radial-gradient(50% 95% at 88% 100%,#200b1c 60%,#0000 61%);opacity:.95}
+#zarpa .brilho{left:62%;top:62.5%;width:clamp(90px,13vw,190px);height:34%;transform-origin:50% 0;background:repeating-linear-gradient(180deg,#ffd9a040 0 2px,#0000 2px 10px);-webkit-mask:linear-gradient(180deg,#000,#0000);mask:linear-gradient(180deg,#000,#0000);animation:zReflexo 2.4s ease-in-out infinite alternate}
+#zarpa .onda{left:0;width:200%;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14'%3E%3Cpath d='M0 7 Q30 1 60 7 T120 7 T180 7 T240 7' fill='none' stroke='%23e8d9b0' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0/240px 14px;animation:zOnda 7s linear infinite}
+#zarpa .onda.o1{top:63.5%;opacity:.34;animation-duration:9s}
+#zarpa .onda.o2{top:67%;opacity:.26;animation-duration:7s;background-size:320px 18px;height:18px}
+#zarpa .onda.o3{top:73%;opacity:.18;animation-duration:5.5s;background-size:420px 22px;height:22px}
+#zarpa .onda.o4{top:82%;opacity:.12;animation-duration:4.2s;background-size:560px 28px;height:28px}
+#zarpa .nevoa{left:-50%;width:200%;height:22%;background:radial-gradient(40% 50% at 20% 50%,#c88aa040,#0000 70%),radial-gradient(34% 44% at 56% 60%,#b4708c33,#0000 70%),radial-gradient(38% 50% at 84% 46%,#c88aa038,#0000 70%);filter:blur(8px);animation:zNevoa 16s linear infinite}
+#zarpa .nevoa.n1{top:50%}
+#zarpa .nevoa.n2{top:60%;height:26%;animation-duration:11s;animation-direction:reverse;opacity:.8}
+#zarpa{--bw:clamp(320px,46vw,680px)}
+#zarpa .barca{left:50%;bottom:calc(37% - var(--bw) / 2.2 * .3);width:var(--bw);aspect-ratio:2.2;margin-left:calc(var(--bw) / -2);transform-origin:50% 78%;animation:zBalanca 3.4s ease-in-out infinite}
+#zarpa .barca svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#zarpa .barca svg path,#zarpa .barca svg circle{fill:#0c050a}#zarpa .barca svg .vela{fill:#4a1420}#zarpa .barca svg .rasgo{fill:#e8d9b0;opacity:.14}#zarpa .barca svg .faixa{fill:#e8503f}#zarpa .barca svg .osso{fill:#d9c8a2}#zarpa .barca svg .olho{fill:#4dffd8}
+#zarpa .vara{position:absolute;left:23.6%;top:17%;width:1.1%;height:92%;background:#0c050a;border-radius:2px;transform-origin:50% 12%;animation:zRema 3.4s ease-in-out infinite}
+#zarpa .lume{position:absolute;left:79.6%;top:33%;width:9%;aspect-ratio:1;margin:-4.5% 0 0 -4.5%;border-radius:50%;background:radial-gradient(circle,#c8fff2 0,#4dffd8 18%,#4dffd866 34%,#0000 70%);animation:zLume 1.7s ease-in-out infinite alternate}
+#zarpa .lume.l2{left:14.5%;top:30%;width:6%;margin:-3% 0 0 -3%;animation-duration:2.3s}
+#zarpa .rastro{left:50%;top:64%;width:var(--bw);height:6%;margin-left:calc(var(--bw) / -2);background:radial-gradient(50% 50% at 50% 50%,#4dffd81c,#0000 70%);animation:zLume 2.4s ease-in-out infinite alternate}
+#zarpa .alma{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#c8fff2 0,#5fe0cc 40%,#0000 72%);animation:zAlma 9s linear infinite}
+#zarpa .alma:nth-of-type(1){top:70%;left:8%;animation-duration:10s}
+#zarpa .alma:nth-of-type(2){top:78%;left:30%;animation-duration:8s;animation-delay:-3s}
+#zarpa .alma:nth-of-type(3){top:74%;left:70%;animation-duration:11s;animation-delay:-6s}
+#zarpa .alma:nth-of-type(4){top:86%;left:88%;animation-duration:9s;animation-delay:-1s}
+#zarpa .alma:nth-of-type(5){top:90%;left:46%;animation-duration:12s;animation-delay:-8s}
+#zarpa .carrega{left:0;right:0;bottom:7%;display:grid;justify-items:center;gap:10px;text-align:center}
+#zarpa .obolo{position:relative;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#c98a18 0 30%,#ffd365 31% 42%,#e3a127 43% 68%,#8f5c0c 69%);box-shadow:0 0 22px #ffc23d66,inset 3px 3px 0 #ffe6a0;animation:zMoeda 1.6s linear infinite}
+#zarpa .carrega b{position:static;font:700 clamp(28px,3.4vw,48px)/1 var(--got);color:#e8d9b0;letter-spacing:.03em;text-shadow:0 2px 0 #3a1a24,0 0 18px #000}
+#zarpa .dica{font:italic 400 clamp(15px,1.25vw,19px)/1.35 var(--txt);color:#cdb8a8;max-width:min(680px,88vw);min-height:1.35em;text-shadow:0 1px 0 #000;transition:opacity .5s}
+#zarpa .dica.troca{opacity:0}
+#zarpa .vinheta{inset:0;background:radial-gradient(120% 90% at 50% 45%,#0000 55%,#000a 100%)}
+@keyframes zPisca{from{opacity:.55}to{opacity:1}}
+@keyframes zLua{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes zReflexo{from{transform:scaleX(.8);opacity:.7}to{transform:scaleX(1.15);opacity:1}}
+@keyframes zOnda{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes zNevoa{from{transform:translateX(0)}to{transform:translateX(25%)}}
+@keyframes zBalanca{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(5px) rotate(1.4deg)}}
+@keyframes zRema{0%,100%{transform:rotate(-16deg)}45%{transform:rotate(14deg)}55%{transform:rotate(14deg)}}
+@keyframes zLume{from{opacity:.55;transform:scale(.9)}to{opacity:1;transform:scale(1.08)}}
+@keyframes zAlma{0%{transform:translate(0,0);opacity:0}15%{opacity:1}50%{transform:translate(-40px,-10px)}85%{opacity:1}100%{transform:translate(-90px,4px);opacity:0}}
+@keyframes zMoeda{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+
+/* ---------- a prancha: o fim do contrato em 3D, com o epitáfio entrando por cima ---------- */
+#over{background:none}
+#over #prancha{display:none}
+#over::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 60%,#0000 45%,#0009 100%)}
+#over .epitafio{opacity:0;transform:translateY(12px);transition:opacity 1.2s,transform 1.2s;pointer-events:none}
+#over.fim .epitafio{opacity:1;transform:none;pointer-events:auto}
+#over .fala{position:absolute;left:0;right:0;top:8%;text-align:center;font:700 clamp(26px,3.2vw,46px)/1.1 var(--got);color:#e8d9b0;text-shadow:0 2px 0 #3a1a24,0 0 20px #000;opacity:0;transition:opacity .6s;pointer-events:none;padding:0 20px}
+#over .fala.on{opacity:1}
+#over .fala i{display:block;margin-top:8px;font:italic 400 clamp(15px,1.3vw,20px)/1.3 var(--txt);color:#cdb8a8}
+#over .pula{position:absolute;right:20px;bottom:18px;min-height:34px;padding:7px 13px;font:600 14.5px/1 var(--txt);background:#1c0d1899;border:1px solid #efe3cb26}
+#over.fim .pula{display:none}
+
+/* a barca de verdade (foto tirada do 3D do jogo, com as cores do estaleiro) */
+#zarpa{--bw2:clamp(440px,74vw,1240px);--hb:calc(var(--bw2) / 2.2)}
+#zarpa .barcaR{display:none;left:50%;top:0;width:var(--bw2);height:100%;margin-left:calc(var(--bw2) / -2)}
+#zarpa.real .barcaR{display:block}
+#zarpa.real .barca{display:none}
+#zarpa .barcaR .casco{position:absolute;left:0;width:100%;height:var(--hb);top:calc(63% - var(--hb) * var(--agua));transform-origin:50% calc(var(--agua) * 100%);animation:zBalanca2 4.2s ease-in-out infinite;filter:drop-shadow(0 0 18px #0008)}
+#zarpa .barcaR .casco img{display:block;width:100%;height:100%}
+#zarpa .barcaR .reflexo{position:absolute;left:0;width:100%;height:var(--hb);top:calc(63% - var(--hb) * (1 - var(--agua)));transform:scaleY(-1);opacity:.2;filter:blur(2px) brightness(.8) saturate(1.3);-webkit-mask:linear-gradient(0deg,#0000 0,#0000 calc((1 - var(--agua)) * 100% - 14%),#000 calc((1 - var(--agua)) * 100%));mask:linear-gradient(0deg,#0000 0,#0000 calc((1 - var(--agua)) * 100% - 14%),#000 calc((1 - var(--agua)) * 100%));animation:zReflexo2 2.2s ease-in-out infinite alternate}
+#zarpa .lumeR{position:absolute;width:calc(var(--s) * 7%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#e0fff8 0,#4dffd8 14%,#4dffd855 32%,#0000 68%);mix-blend-mode:screen;animation:zLume 1.9s ease-in-out infinite alternate}
+#zarpa .lumeR:nth-child(3){animation-duration:2.4s}#zarpa .lumeR:nth-child(4){animation-duration:1.6s}
+@keyframes zBalanca2{0%,100%{transform:translateY(0) rotate(-.9deg)}50%{transform:translateY(4px) rotate(.8deg)}}
+@keyframes zReflexo2{from{transform:scaleY(-1) scaleX(1)}to{transform:scaleY(-1.03) scaleX(1.01) translateY(-3px)}}

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/voz.css">
 <link rel="stylesheet" href="css/alma.css">
 <link rel="stylesheet" href="css/terror.css">
+<link rel="stylesheet" href="css/telas.css">
 </head>
 <body data-tela="carga">
 <canvas id="tela" aria-label="Óbolo, jogo em 3D"></canvas>
@@ -21,18 +22,17 @@
   <div class="cartaz">
     <h1>Óbolo</h1>
     <p class="lema">Você morreu devendo. O barqueiro cobra a passagem em relíquias, e seu cartão foi recusado.</p>
-    <nav>
+    <nav class="menu" aria-label="Menu principal">
+      <button id="tCont" class="forte" hidden>Continuar a dívida</button>
       <button id="tNovo" class="forte" data-foco>Assinar o contrato</button>
-      <button id="tCont" hidden>Continuar a dívida</button>
       <button id="tGrupo">Jogar em grupo</button>
       <button id="tRoupa">Provador de roupas</button>
       <button id="tComo">Como jogar</button>
       <button id="tAlbum">Álbum</button>
-      <button id="tVis">Visual: clássico</button>
-      <button class="cheia">Tela cheia</button>
     </nav>
-    <p class="nota">Sozinho ou em grupo de até 4. Use fones, teclado e mouse.</p>
   </div>
+  <div class="cantos"><button id="tVis">Visual: clássico</button><button class="cheia">Tela cheia</button></div>
+  <p class="nota">Sozinho ou em grupo de até 4. Use fones, teclado e mouse.</p>
 </section>
 
 <section id="grupo" hidden>
@@ -148,7 +148,7 @@
 <script src="js/somlista.js"></script><script src="js/som.js"></script><script src="js/trilha.js"></script><script src="js/palhaco.js"></script><script src="js/gato.js"></script>
 <script src="js/armario.js"></script>
 <script src="js/passagem.js"></script><script src="js/juntos.js"></script><script src="js/morrer.js"></script><script src="js/cuidado.js"></script><script src="js/regras.js"></script><script src="js/buracos.js"></script><script src="js/abismo.js"></script><script src="js/pavio.js"></script><script src="js/tela.js"></script><script src="js/agacha.js"></script><script src="js/mensageiro.js"></script><script src="js/baralho.js"></script><script src="js/bancas.js"></script><script src="js/estaleiro.js"></script>
-<script src="js/folclore.js"></script><script src="js/meshy2.js"></script><script src="js/reliquias.js"></script><script src="js/leitor.js"></script><script src="js/clipe.js"></script><script src="js/heranca.js"></script><script src="js/tema.js"></script><script src="js/regra.js"></script><script src="js/carga.js"></script><script src="js/main.js"></script><script src="js/convite.js"></script><script src="js/lista.js"></script><script src="js/carrinho.js"></script><script src="js/varinha.js"></script><script src="js/carrinho2.js"></script><script src="js/escadas2.js"></script><script src="js/fisica.js"></script><script src="js/polimento2.js"></script>
+<script src="js/folclore.js"></script><script src="js/meshy2.js"></script><script src="js/reliquias.js"></script><script src="js/leitor.js"></script><script src="js/clipe.js"></script><script src="js/heranca.js"></script><script src="js/tema.js"></script><script src="js/regra.js"></script><script src="js/carga.js"></script><script src="js/main.js"></script><script src="js/convite.js"></script><script src="js/lista.js"></script><script src="js/carrinho.js"></script><script src="js/varinha.js"></script><script src="js/carrinho2.js"></script><script src="js/escadas2.js"></script><script src="js/fisica.js"></script><script src="js/polimento2.js"></script><script src="js/telas.js"></script>
 <div id="dem" hidden><p id="demAviso"></p><div id="demRegra" hidden><h2>Esconde-esconde das almas</h2><p>O demônio sorteia uma coisa. Nela ele <b>não</b> vai procurar.</p><p>As vagas são contadas. Ache uma, chegue perto e aperte <b>E</b> para possuir.</p><p>Quem ficar sem vaga vira comida. A última alma ganha a medalha.</p></div><div id="demPlaca" hidden><small>O demônio não vai procurar em</small><b></b><span></span></div><div id="demTopo" hidden><div id="demAlmas"></div><p id="demTempo"></p></div><div id="demHud" hidden><p id="demDica"></p><p class="ajuda">Mouse olha · WASD anda · Shift arranco · E possuir ou sair</p></div><div id="demMed" hidden><div class="med"><i></i></div><small>A alma mais corajosa</small><b></b><span></span></div><div id="demFim" hidden><b></b><span></span></div><p id="demTxt"></p><p id="demSegue" hidden></p><p id="demPula" hidden>Enter: pular</p></div>
 </body>
 </html>
