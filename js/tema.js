@@ -131,7 +131,7 @@ const TEMAS = {
     decora(L, r) { TEMA.centro(L, r, ['cemiterio', 'horta'], (b, g, LL) => PROP.fountain(b, g, LL)); TEMA.espalha(L, r, [{ p: 'tomb', n: 4, raio: .45 }, { p: 'statue', n: 1, em: ['cemiterio', 'igreja'], raio: .6 }, { p: 'gargoyle', n: 1, raio: .6 }, { p: TEMA.velas, n: 1, solto: 1 }], 40); }
   },
   baile: {
-    bio: { base: 'castelo', nome: 'Baile do Conde', sub: 'Festa de gala. O anfitrião não gosta de luz na cara', risco: 4, mult: 1.8, trava: 1, mon: ['vampiro', 'vampiro', 'noiva'], fog: '#2a1430', dens: .03, hemi: ['#d090e0', '#3a1838', .8], moon: ['#ffc8f0', .8], sky: ['#120614', '#3a1440', '#a04a90'], water: ['#1a0a1c', '#e07ad0'], grade: [1.06, .94, 1.08], dust: '#ffc8f8', lamp: '#ff6ac0',
+    bio: { base: 'castelo', nome: 'Baile do Conde', sub: 'Festa de gala. O anfitrião não gosta de luz na cara', risco: 4, mult: 1.8, trava: 1, mon: ['vampiro', 'baile', 'noiva'], fog: '#2a1430', dens: .03, hemi: ['#d090e0', '#3a1838', .8], moon: ['#ffc8f0', .8], sky: ['#120614', '#3a1440', '#a04a90'], water: ['#1a0a1c', '#e07ad0'], grade: [1.06, .94, 1.08], dust: '#ffc8f8', lamp: '#ff6ac0',
       salas: [['jantar', 7, 5, 6.8], ['galeria', 9, 4, 6.4], ['teatro', 6, 5, 7], ['galeria', 7, 4, 6.4], ['patio', 8, 7, 10, 1], ['biblioteca', 6, 6, 7], ['adega', 5, 5, 5.2]], comuns: ['quarto', 'galeria', 'jantar', 'quarto', 'galeria', 'adega'] },
     regra: 'Baile do Conde: muita luz rosa, e o anfitrião detesta lanterna na cara. Use isso.',
     decora(L, r) { TEMA.espalha(L, r, [{ p: TEMA.globo, n: 1, em: ['baile', 'galeria', 'jantar', 'teatro'], solto: 1 }, { p: 'candelabra', n: 2, raio: .35 }, { p: 'mirror', n: 1, raio: .5 }, { p: TEMA.baloes, n: 1, solto: 1 }], 36); }
